@@ -34,6 +34,7 @@ class LoadWorkOrders {
         WorkOrderStatus.pending => 0,
         WorkOrderStatus.accepted ||
         WorkOrderStatus.enRoute ||
+        WorkOrderStatus.onSite ||
         WorkOrderStatus.repairing ||
         WorkOrderStatus.waitingParts ||
         WorkOrderStatus.awaitingCustomerConfirm =>

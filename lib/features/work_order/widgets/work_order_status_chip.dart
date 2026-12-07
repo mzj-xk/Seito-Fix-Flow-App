@@ -35,6 +35,7 @@ class WorkOrderStatusChip extends StatelessWidget {
         WorkOrderStatus.pending => colors.warning,
         WorkOrderStatus.accepted ||
         WorkOrderStatus.enRoute ||
+        WorkOrderStatus.onSite ||
         WorkOrderStatus.repairing =>
           colors.primary,
         WorkOrderStatus.waitingParts => colors.warning,

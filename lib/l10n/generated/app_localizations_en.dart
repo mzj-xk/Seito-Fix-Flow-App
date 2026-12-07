@@ -108,6 +108,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get workOrderStatusEnRoute => 'On the way';
 
   @override
+  String get workOrderStatusOnSite => 'On site';
+
+  @override
   String get workOrderStatusRepairing => 'Repairing';
 
   @override
@@ -157,6 +160,43 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get workOrderStatusLabel => 'Status';
+
+  @override
+  String get workOrderActionAccept => 'Accept';
+
+  @override
+  String get workOrderActionDepart => 'Depart';
+
+  @override
+  String get workOrderActionArrive => 'Arrive';
+
+  @override
+  String get workOrderActionStartRepair => 'Start repair';
+
+  @override
+  String get workOrderActionWaitForParts => 'Waiting for parts';
+
+  @override
+  String get workOrderActionResumeRepair => 'Resume repair';
+
+  @override
+  String get workOrderActionSubmitForConfirm => 'Submit for confirmation';
+
+  @override
+  String get workOrderActionCustomerConfirm => 'Customer confirmed';
+
+  @override
+  String get workOrderActionRework => 'Rework';
+
+  @override
+  String get workOrderActionReassign => 'Reassign';
+
+  @override
+  String get workOrderActionCancel => 'Cancel';
+
+  @override
+  String get errorIllegalTransition =>
+      'This action is not allowed for the current status.';
 
   @override
   String get errorAccountRequired => 'Please enter your account';

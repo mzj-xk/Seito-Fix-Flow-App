@@ -14,6 +14,7 @@ enum WorkOrderStatus {
   pending,                 // 待接单
   accepted,                // 已接单
   enRoute,                 // 前往中
+  onSite,                  // 已到场
   repairing,               // 维修中
   waitingParts,            // 待料
   awaitingCustomerConfirm, // 待客户确认
@@ -25,6 +26,7 @@ enum WorkOrderStatus {
 enum WorkOrderAction {
   accept,
   depart,
+  arrive,
   startRepair,
   waitForParts,
   resumeRepair,
@@ -61,6 +63,11 @@ class WorkOrderStateMachine {
       WorkOrderAction.cancel: WorkOrderStatus.cancelled,
     },
     WorkOrderStatus.enRoute: {
+      WorkOrderAction.arrive: WorkOrderStatus.onSite,
+      WorkOrderAction.reassign: WorkOrderStatus.pending,
+      WorkOrderAction.cancel: WorkOrderStatus.cancelled,
+    },
+    WorkOrderStatus.onSite: {
       WorkOrderAction.startRepair: WorkOrderStatus.repairing,
       WorkOrderAction.reassign: WorkOrderStatus.pending,
       WorkOrderAction.cancel: WorkOrderStatus.cancelled,
@@ -116,6 +123,12 @@ class IllegalWorkOrderTransition implements Exception {
   「这个状态能不能做这个动作」。
 - 表里**只能出现 `status → action → status`**，不写副作用；副作用放 UseCase。
 - 终态（`completed` / `cancelled` / `unknown`）必须显式给空 Map，不许省略，方便测试穷举。
+
+> **主流程与主按钮**：当前 App 只暴露主流程的单个前进动作（`primaryActionFor`）：
+> `pending → accept → accepted → depart → enRoute → arrive → onSite → startRepair →
+> repairing → submitForConfirm → awaitingCustomerConfirm → customerConfirm → completed`。
+> 次按钮（改派 / 待料 / 返工 / 取消）不在 PDF v0.3 的主流程里，但现实外勤会遇到；
+> 迁移先保留，UI 暂不暴露。等流程优化后再决定是打开还是删除，**不要直接删**。
 
 ### 3.3 Guard：表管「能不能走」，Guard 管「条件够不够」
 

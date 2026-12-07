@@ -4,6 +4,7 @@ import 'package:seito_fix_flow/features/work_order/bloc/work_order_list_bloc.dar
 import 'package:seito_fix_flow/features/work_order/bloc/work_order_list_event.dart';
 import 'package:seito_fix_flow/features/work_order/bloc/work_order_list_state.dart';
 import 'package:seito_fix_flow/features/work_order/data/repositories/fake_work_order_repository.dart';
+import 'package:seito_fix_flow/features/work_order/domain/repositories/work_order_repository.dart';
 import 'package:seito_fix_flow/features/work_order/domain/usecases/load_work_orders.dart';
 import 'package:seito_fix_flow/features/work_order/views/work_order_detail_page.dart';
 import 'package:seito_fix_flow/features/work_order/widgets/work_order_card.dart';
@@ -19,30 +20,42 @@ class WorkOrderListPage extends StatelessWidget {
     super.key,
     required this.user,
     required this.onLogout,
+    this.repository,
     this.loadWorkOrders,
   });
 
   final User user;
   final VoidCallback onLogout;
+  final WorkOrderRepository? repository;
   final LoadWorkOrders? loadWorkOrders;
 
   @override
   Widget build(BuildContext context) {
+    final workOrderRepository = repository ?? FakeWorkOrderRepository();
+
     return BlocProvider(
       create: (_) => WorkOrderListBloc(
-        loadWorkOrders:
-            loadWorkOrders ?? LoadWorkOrders(const FakeWorkOrderRepository()),
+        loadWorkOrders: loadWorkOrders ?? LoadWorkOrders(workOrderRepository),
       )..add(const WorkOrderListStarted()),
-      child: _WorkOrderListBody(user: user, onLogout: onLogout),
+      child: _WorkOrderListBody(
+        user: user,
+        onLogout: onLogout,
+        repository: workOrderRepository,
+      ),
     );
   }
 }
 
 class _WorkOrderListBody extends StatelessWidget {
-  const _WorkOrderListBody({required this.user, required this.onLogout});
+  const _WorkOrderListBody({
+    required this.user,
+    required this.onLogout,
+    required this.repository,
+  });
 
   final User user;
   final VoidCallback onLogout;
+  final WorkOrderRepository repository;
 
   @override
   Widget build(BuildContext context) {
@@ -84,7 +97,10 @@ class _WorkOrderListBody extends StatelessWidget {
                         .read<WorkOrderListBloc>()
                         .add(const WorkOrderListStarted()),
                   ),
-                WorkOrderListLoaded() => _LoadedView(state: state),
+                WorkOrderListLoaded() => _LoadedView(
+                    state: state,
+                    repository: repository,
+                  ),
               },
             ),
           ),
@@ -95,9 +111,10 @@ class _WorkOrderListBody extends StatelessWidget {
 }
 
 class _LoadedView extends StatelessWidget {
-  const _LoadedView({required this.state});
+  const _LoadedView({required this.state, required this.repository});
 
   final WorkOrderListLoaded state;
+  final WorkOrderRepository repository;
 
   Future<void> _refresh(BuildContext context) async {
     final bloc = context.read<WorkOrderListBloc>();
@@ -149,11 +166,20 @@ class _LoadedView extends StatelessWidget {
                       final order = orders[index];
                       return WorkOrderCard(
                         order: order,
-                        onTap: () => Navigator.of(context).push(
-                          MaterialPageRoute<void>(
-                            builder: (_) => WorkOrderDetailPage(order: order),
-                          ),
-                        ),
+                        onTap: () async {
+                          await Navigator.of(context).push<void>(
+                            MaterialPageRoute<void>(
+                              builder: (_) => WorkOrderDetailPage(
+                                order: order,
+                                repository: repository,
+                              ),
+                            ),
+                          );
+                          if (!context.mounted) return;
+                          context
+                              .read<WorkOrderListBloc>()
+                              .add(const WorkOrderListRefreshed());
+                        },
                       );
                     },
                   ),

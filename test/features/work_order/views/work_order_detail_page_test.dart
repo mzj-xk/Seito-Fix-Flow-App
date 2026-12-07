@@ -1,0 +1,63 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:seito_fix_flow/features/work_order/data/repositories/fake_work_order_repository.dart';
+import 'package:seito_fix_flow/features/work_order/domain/entities/work_order.dart';
+import 'package:seito_fix_flow/features/work_order/domain/repositories/work_order_repository.dart';
+import 'package:seito_fix_flow/features/work_order/views/work_order_detail_page.dart';
+import 'package:seito_fix_flow/l10n/l10n.dart';
+import 'package:seito_fix_flow/shared/l10n/locale_cubit.dart';
+import 'package:seito_fix_flow/shared/theme/app_theme.dart';
+
+import '../../../support/fake_locale_storage.dart';
+
+Widget _app({
+  required WorkOrder order,
+  required WorkOrderRepository repository,
+}) {
+  return BlocProvider<LocaleCubit>(
+    create: (_) => LocaleCubit(FakeLocaleStorage()),
+    child: BlocBuilder<LocaleCubit, Locale?>(
+      builder: (context, locale) => MaterialApp(
+        theme: AppTheme.light(),
+        locale: locale ?? const Locale('en'),
+        localizationsDelegates: const [
+          AppLocalizations.delegate,
+          ...GlobalMaterialLocalizations.delegates,
+        ],
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: WorkOrderDetailPage(order: order, repository: repository),
+      ),
+    ),
+  );
+}
+
+void main() {
+  testWidgets('shows the primary action and advances the status',
+      (tester) async {
+    final repository = FakeWorkOrderRepository(delay: Duration.zero);
+    final order = await repository.findById('1');
+
+    await tester.pumpWidget(_app(order: order, repository: repository));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Accept'), findsOneWidget);
+
+    await tester.tap(find.text('Accept'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Accepted'), findsWidgets);
+    expect(find.text('Depart'), findsOneWidget);
+  });
+
+  testWidgets('shows no action for a completed order', (tester) async {
+    final repository = FakeWorkOrderRepository(delay: Duration.zero);
+    final order = await repository.findById('8');
+
+    await tester.pumpWidget(_app(order: order, repository: repository));
+    await tester.pumpAndSettle();
+
+    expect(find.byType(FilledButton), findsNothing);
+  });
+}

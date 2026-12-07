@@ -7,11 +7,12 @@ import 'package:seito_fix_flow/features/work_order/bloc/work_order_list_state.da
 import 'package:seito_fix_flow/features/work_order/data/repositories/fake_work_order_repository.dart';
 import 'package:seito_fix_flow/features/work_order/domain/entities/work_order.dart';
 import 'package:seito_fix_flow/features/work_order/domain/failures/work_order_exception.dart';
-import 'package:seito_fix_flow/features/work_order/domain/repositories/work_order_repository.dart';
 import 'package:seito_fix_flow/features/work_order/domain/usecases/load_work_orders.dart';
 import 'package:seito_fix_flow/shared/error/failure.dart';
 
-class _FailingWorkOrderRepository implements WorkOrderRepository {
+class _FailingWorkOrderRepository extends FakeWorkOrderRepository {
+  _FailingWorkOrderRepository() : super(delay: Duration.zero);
+
   @override
   Future<List<WorkOrder>> loadWorkOrders() async {
     throw const WorkOrderException(Failure(FailureCode.unknown));
@@ -46,7 +47,7 @@ void main() {
 
   setUp(() {
     load = LoadWorkOrders(
-      const FakeWorkOrderRepository(delay: Duration.zero),
+      FakeWorkOrderRepository(delay: Duration.zero),
     );
   });
 
@@ -95,10 +96,17 @@ void main() {
 
   blocTest<WorkOrderListBloc, WorkOrderListState>(
     'should drop duplicate started events while loading',
-    build: () => WorkOrderListBloc(loadWorkOrders: load),
+    build: () => WorkOrderListBloc(
+      loadWorkOrders: LoadWorkOrders(
+        FakeWorkOrderRepository(
+          delay: const Duration(milliseconds: 20),
+        ),
+      ),
+    ),
     act: (bloc) => bloc
       ..add(const WorkOrderListStarted())
       ..add(const WorkOrderListStarted()),
+    wait: const Duration(milliseconds: 100),
     expect: () => [
       isA<WorkOrderListLoading>(),
       isA<WorkOrderListLoaded>(),
@@ -107,11 +115,18 @@ void main() {
 
   blocTest<WorkOrderListBloc, WorkOrderListState>(
     'should drop duplicate refresh events',
-    build: () => WorkOrderListBloc(loadWorkOrders: load),
+    build: () => WorkOrderListBloc(
+      loadWorkOrders: LoadWorkOrders(
+        FakeWorkOrderRepository(
+          delay: const Duration(milliseconds: 20),
+        ),
+      ),
+    ),
     seed: () => WorkOrderListLoaded(orders: _orders),
     act: (bloc) => bloc
       ..add(const WorkOrderListRefreshed())
       ..add(const WorkOrderListRefreshed()),
+    wait: const Duration(milliseconds: 100),
     expect: () => [
       isA<WorkOrderListLoaded>()
           .having((state) => state.isRefreshing, 'isRefreshing', true),

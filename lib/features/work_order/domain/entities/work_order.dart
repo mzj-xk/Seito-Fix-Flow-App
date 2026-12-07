@@ -4,6 +4,7 @@ enum WorkOrderStatus {
   pending,
   accepted,
   enRoute,
+  onSite,
   repairing,
   waitingParts,
   awaitingCustomerConfirm,
@@ -33,6 +34,17 @@ class WorkOrder extends Equatable {
   final WorkOrderPriority priority;
   final DateTime scheduledAt;
   final String summary;
+
+  WorkOrder copyWith({WorkOrderStatus? status}) => WorkOrder(
+        id: id,
+        jobNo: jobNo,
+        customerName: customerName,
+        address: address,
+        status: status ?? this.status,
+        priority: priority,
+        scheduledAt: scheduledAt,
+        summary: summary,
+      );
 
   @override
   List<Object?> get props => [

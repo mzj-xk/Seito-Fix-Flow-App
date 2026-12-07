@@ -292,6 +292,12 @@ abstract class AppLocalizations {
   /// **'On the way'**
   String get workOrderStatusEnRoute;
 
+  /// Work order status: on site
+  ///
+  /// In en, this message translates to:
+  /// **'On site'**
+  String get workOrderStatusOnSite;
+
   /// Work order status: repairing
   ///
   /// In en, this message translates to:
@@ -393,6 +399,78 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Status'**
   String get workOrderStatusLabel;
+
+  /// Work order action: accept
+  ///
+  /// In en, this message translates to:
+  /// **'Accept'**
+  String get workOrderActionAccept;
+
+  /// Work order action: depart
+  ///
+  /// In en, this message translates to:
+  /// **'Depart'**
+  String get workOrderActionDepart;
+
+  /// Work order action: arrive
+  ///
+  /// In en, this message translates to:
+  /// **'Arrive'**
+  String get workOrderActionArrive;
+
+  /// Work order action: start repair
+  ///
+  /// In en, this message translates to:
+  /// **'Start repair'**
+  String get workOrderActionStartRepair;
+
+  /// Work order action: wait for parts
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for parts'**
+  String get workOrderActionWaitForParts;
+
+  /// Work order action: resume repair
+  ///
+  /// In en, this message translates to:
+  /// **'Resume repair'**
+  String get workOrderActionResumeRepair;
+
+  /// Work order action: submit for confirmation
+  ///
+  /// In en, this message translates to:
+  /// **'Submit for confirmation'**
+  String get workOrderActionSubmitForConfirm;
+
+  /// Work order action: customer confirmed
+  ///
+  /// In en, this message translates to:
+  /// **'Customer confirmed'**
+  String get workOrderActionCustomerConfirm;
+
+  /// Work order action: rework
+  ///
+  /// In en, this message translates to:
+  /// **'Rework'**
+  String get workOrderActionRework;
+
+  /// Work order action: reassign
+  ///
+  /// In en, this message translates to:
+  /// **'Reassign'**
+  String get workOrderActionReassign;
+
+  /// Work order action: cancel
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel'**
+  String get workOrderActionCancel;
+
+  /// Illegal work order transition
+  ///
+  /// In en, this message translates to:
+  /// **'This action is not allowed for the current status.'**
+  String get errorIllegalTransition;
 
   /// Validation: account is empty
   ///

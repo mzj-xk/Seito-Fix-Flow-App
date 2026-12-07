@@ -54,6 +54,7 @@ final class WorkOrderListLoaded extends WorkOrderListState {
   static const _inProgressStatuses = {
     WorkOrderStatus.accepted,
     WorkOrderStatus.enRoute,
+    WorkOrderStatus.onSite,
     WorkOrderStatus.repairing,
     WorkOrderStatus.waitingParts,
     WorkOrderStatus.awaitingCustomerConfirm,

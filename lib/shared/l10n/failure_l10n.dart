@@ -8,6 +8,7 @@ extension FailureL10n on BuildContext {
         FailureCode.passwordRequired => l10n.errorPasswordRequired,
         FailureCode.passwordTooShort => l10n.errorPasswordTooShort,
         FailureCode.invalidCredentials => l10n.errorInvalidCredentials,
+        FailureCode.illegalTransition => l10n.errorIllegalTransition,
         FailureCode.network => l10n.errorNetwork,
         FailureCode.unknown => l10n.errorUnknown,
       };

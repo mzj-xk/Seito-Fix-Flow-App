@@ -17,22 +17,32 @@ import '../../../support/fake_locale_storage.dart';
 
 const _user = User(id: 'E001', name: 'Mike Mai', role: UserRole.engineer);
 
-class _EmptyRepository implements WorkOrderRepository {
+class _EmptyRepository extends FakeWorkOrderRepository {
+  _EmptyRepository() : super(delay: Duration.zero);
+
   @override
   Future<List<WorkOrder>> loadWorkOrders() async => [];
 }
 
-class _CountingRepository implements WorkOrderRepository {
+class _CountingRepository extends FakeWorkOrderRepository {
+  _CountingRepository() : super(delay: Duration.zero);
+
   int calls = 0;
 
   @override
   Future<List<WorkOrder>> loadWorkOrders() {
     calls++;
-    return const FakeWorkOrderRepository(delay: Duration.zero).loadWorkOrders();
+    return super.loadWorkOrders();
   }
 }
 
-Widget _app({LoadWorkOrders? loadWorkOrders}) {
+FakeWorkOrderRepository _repository() =>
+    FakeWorkOrderRepository(delay: Duration.zero);
+
+Widget _app({
+  LoadWorkOrders? loadWorkOrders,
+  WorkOrderRepository? repository,
+}) {
   return BlocProvider<LocaleCubit>(
     create: (_) => LocaleCubit(FakeLocaleStorage()),
     child: BlocBuilder<LocaleCubit, Locale?>(
@@ -47,6 +57,7 @@ Widget _app({LoadWorkOrders? loadWorkOrders}) {
         home: WorkOrderListPage(
           user: _user,
           onLogout: () {},
+          repository: repository,
           loadWorkOrders: loadWorkOrders,
         ),
       ),
@@ -56,11 +67,11 @@ Widget _app({LoadWorkOrders? loadWorkOrders}) {
 
 void main() {
   testWidgets('renders the mock work orders', (tester) async {
+    final repository = _repository();
     await tester.pumpWidget(
       _app(
-        loadWorkOrders: LoadWorkOrders(
-          const FakeWorkOrderRepository(delay: Duration.zero),
-        ),
+        repository: repository,
+        loadWorkOrders: LoadWorkOrders(repository),
       ),
     );
     await tester.pumpAndSettle();
@@ -71,11 +82,11 @@ void main() {
   });
 
   testWidgets('filters pending work orders', (tester) async {
+    final repository = _repository();
     await tester.pumpWidget(
       _app(
-        loadWorkOrders: LoadWorkOrders(
-          const FakeWorkOrderRepository(delay: Duration.zero),
-        ),
+        repository: repository,
+        loadWorkOrders: LoadWorkOrders(repository),
       ),
     );
     await tester.pumpAndSettle();
@@ -90,7 +101,10 @@ void main() {
 
   testWidgets('shows the empty state', (tester) async {
     await tester.pumpWidget(
-      _app(loadWorkOrders: LoadWorkOrders(_EmptyRepository())),
+      _app(
+        repository: _repository(),
+        loadWorkOrders: LoadWorkOrders(_EmptyRepository()),
+      ),
     );
     await tester.pumpAndSettle();
 
@@ -98,11 +112,11 @@ void main() {
   });
 
   testWidgets('opens the detail page', (tester) async {
+    final repository = _repository();
     await tester.pumpWidget(
       _app(
-        loadWorkOrders: LoadWorkOrders(
-          const FakeWorkOrderRepository(delay: Duration.zero),
-        ),
+        repository: repository,
+        loadWorkOrders: LoadWorkOrders(repository),
       ),
     );
     await tester.pumpAndSettle();
@@ -117,7 +131,10 @@ void main() {
   testWidgets('reloads the list when pulled down', (tester) async {
     final repository = _CountingRepository();
     await tester.pumpWidget(
-      _app(loadWorkOrders: LoadWorkOrders(repository)),
+      _app(
+        repository: repository,
+        loadWorkOrders: LoadWorkOrders(repository),
+      ),
     );
     await tester.pumpAndSettle();
 

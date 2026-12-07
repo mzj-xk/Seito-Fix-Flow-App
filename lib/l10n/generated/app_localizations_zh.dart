@@ -107,6 +107,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get workOrderStatusEnRoute => '前往中';
 
   @override
+  String get workOrderStatusOnSite => '已到場';
+
+  @override
   String get workOrderStatusRepairing => '維修中';
 
   @override
@@ -156,6 +159,42 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get workOrderStatusLabel => '狀態';
+
+  @override
+  String get workOrderActionAccept => '接單';
+
+  @override
+  String get workOrderActionDepart => '出發';
+
+  @override
+  String get workOrderActionArrive => '到場';
+
+  @override
+  String get workOrderActionStartRepair => '開始維修';
+
+  @override
+  String get workOrderActionWaitForParts => '待料';
+
+  @override
+  String get workOrderActionResumeRepair => '繼續維修';
+
+  @override
+  String get workOrderActionSubmitForConfirm => '提交客戶確認';
+
+  @override
+  String get workOrderActionCustomerConfirm => '客戶確認';
+
+  @override
+  String get workOrderActionRework => '返工';
+
+  @override
+  String get workOrderActionReassign => '改派';
+
+  @override
+  String get workOrderActionCancel => '取消';
+
+  @override
+  String get errorIllegalTransition => '目前狀態不允許此操作';
 
   @override
   String get errorAccountRequired => '請輸入帳號';
@@ -279,6 +318,9 @@ class AppLocalizationsZhCn extends AppLocalizationsZh {
   String get workOrderStatusEnRoute => '前往中';
 
   @override
+  String get workOrderStatusOnSite => '已到场';
+
+  @override
   String get workOrderStatusRepairing => '维修中';
 
   @override
@@ -328,6 +370,42 @@ class AppLocalizationsZhCn extends AppLocalizationsZh {
 
   @override
   String get workOrderStatusLabel => '状态';
+
+  @override
+  String get workOrderActionAccept => '接单';
+
+  @override
+  String get workOrderActionDepart => '出发';
+
+  @override
+  String get workOrderActionArrive => '到场';
+
+  @override
+  String get workOrderActionStartRepair => '开始维修';
+
+  @override
+  String get workOrderActionWaitForParts => '待料';
+
+  @override
+  String get workOrderActionResumeRepair => '继续维修';
+
+  @override
+  String get workOrderActionSubmitForConfirm => '提交客户确认';
+
+  @override
+  String get workOrderActionCustomerConfirm => '客户确认';
+
+  @override
+  String get workOrderActionRework => '返工';
+
+  @override
+  String get workOrderActionReassign => '改派';
+
+  @override
+  String get workOrderActionCancel => '取消';
+
+  @override
+  String get errorIllegalTransition => '当前状态不允许此操作';
 
   @override
   String get errorAccountRequired => '请输入账号';
@@ -451,6 +529,9 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
   String get workOrderStatusEnRoute => '前往中';
 
   @override
+  String get workOrderStatusOnSite => '已到場';
+
+  @override
   String get workOrderStatusRepairing => '維修中';
 
   @override
@@ -500,6 +581,42 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
 
   @override
   String get workOrderStatusLabel => '狀態';
+
+  @override
+  String get workOrderActionAccept => '接單';
+
+  @override
+  String get workOrderActionDepart => '出發';
+
+  @override
+  String get workOrderActionArrive => '到場';
+
+  @override
+  String get workOrderActionStartRepair => '開始維修';
+
+  @override
+  String get workOrderActionWaitForParts => '待料';
+
+  @override
+  String get workOrderActionResumeRepair => '繼續維修';
+
+  @override
+  String get workOrderActionSubmitForConfirm => '提交客戶確認';
+
+  @override
+  String get workOrderActionCustomerConfirm => '客戶確認';
+
+  @override
+  String get workOrderActionRework => '返工';
+
+  @override
+  String get workOrderActionReassign => '改派';
+
+  @override
+  String get workOrderActionCancel => '取消';
+
+  @override
+  String get errorIllegalTransition => '目前狀態不允許此操作';
 
   @override
   String get errorAccountRequired => '請輸入帳號';

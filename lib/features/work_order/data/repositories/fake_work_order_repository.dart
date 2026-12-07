@@ -1,22 +1,62 @@
 // =============================================================================
 // MOCK DATA — 演示用假实现，接入真实接口时替换为 HttpWorkOrderRepository。
-// 数据仅用于 UI 联调，不代表真实客户/地址。
+// 数据仅用于 UI 联调，不代表真实客户/地址；状态变更保存在内存中。
 // =============================================================================
 
 import 'package:seito_fix_flow/features/work_order/domain/entities/work_order.dart';
+import 'package:seito_fix_flow/features/work_order/domain/failures/work_order_exception.dart';
 import 'package:seito_fix_flow/features/work_order/domain/repositories/work_order_repository.dart';
+import 'package:seito_fix_flow/shared/error/failure.dart';
 
-/// MOCK：返回固定的 8 条演示工单。
+/// MOCK：返回固定的 8 条演示工单，状态变更写回内存。
 class FakeWorkOrderRepository implements WorkOrderRepository {
-  const FakeWorkOrderRepository({
+  FakeWorkOrderRepository({
     this.delay = const Duration(milliseconds: 600),
-  });
+  }) : _orders = _seed();
 
   final Duration delay;
+  final List<WorkOrder> _orders;
 
   @override
   Future<List<WorkOrder>> loadWorkOrders() async {
-    await Future<void>.delayed(delay);
+    await _wait();
+    return List.unmodifiable(_orders);
+  }
+
+  @override
+  Future<WorkOrder> findById(String orderId) async {
+    await _wait();
+    return _find(orderId);
+  }
+
+  @override
+  Future<WorkOrder> updateStatus({
+    required String orderId,
+    required WorkOrderStatus status,
+  }) async {
+    await _wait();
+    final index = _orders.indexWhere((order) => order.id == orderId);
+    if (index == -1) {
+      throw const WorkOrderException(Failure(FailureCode.unknown));
+    }
+
+    final updated = _orders[index].copyWith(status: status);
+    _orders[index] = updated;
+    return updated;
+  }
+
+  Future<void> _wait() => delay == Duration.zero
+      ? Future<void>.value()
+      : Future<void>.delayed(delay);
+
+  WorkOrder _find(String orderId) {
+    for (final order in _orders) {
+      if (order.id == orderId) return order;
+    }
+    throw const WorkOrderException(Failure(FailureCode.unknown));
+  }
+
+  static List<WorkOrder> _seed() {
     final now = DateTime.now();
 
     return [
@@ -75,9 +115,9 @@ class FakeWorkOrderRepository implements WorkOrderRepository {
         jobNo: 'WO-2026-006',
         customerName: '7-Eleven (Wan Chai)',
         address: 'Shop A, 99 Hennessy Road, Wan Chai',
-        status: WorkOrderStatus.waitingParts,
+        status: WorkOrderStatus.onSite,
         priority: WorkOrderPriority.normal,
-        scheduledAt: now.add(const Duration(hours: 4)),
+        scheduledAt: now.subtract(const Duration(minutes: 5)),
         summary: 'Cash drawer will not open.',
       ),
       WorkOrder(

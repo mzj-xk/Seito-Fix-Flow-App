@@ -5,6 +5,7 @@ enum FailureCode {
   passwordRequired,
   passwordTooShort,
   invalidCredentials,
+  illegalTransition,
   network,
   unknown,
 }
