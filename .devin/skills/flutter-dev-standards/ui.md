@@ -110,3 +110,6 @@ for (final action in WorkOrderStateMachine.actionsFrom(order.status))
     onPressed: () => onAction(action),
   )
 ```
+
+> 布局与尺寸规则（固定 vs 自适应、页面骨架、断点、安全区、双端）见
+> [layout.md](layout.md) §4.4–§4.13。
