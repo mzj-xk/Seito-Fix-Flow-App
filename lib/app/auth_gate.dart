@@ -6,7 +6,7 @@ import 'package:seito_fix_flow/features/auth/bloc/auth_state.dart';
 import 'package:seito_fix_flow/features/auth/data/repositories/fake_auth_repository.dart';
 import 'package:seito_fix_flow/features/auth/domain/usecases/login.dart';
 import 'package:seito_fix_flow/features/auth/views/login_page.dart';
-import 'package:seito_fix_flow/features/home/views/home_page.dart';
+import 'package:seito_fix_flow/features/work_order/views/work_order_list_page.dart';
 
 class AuthGate extends StatelessWidget {
   const AuthGate({super.key, this.login});
@@ -32,7 +32,7 @@ class _AuthGateBody extends StatelessWidget {
     return BlocBuilder<AuthBloc, AuthState>(
       builder: (context, state) {
         return switch (state) {
-          AuthAuthenticated(:final user) => HomePage(
+          AuthAuthenticated(:final user) => WorkOrderListPage(
               user: user,
               onLogout: () => context
                   .read<AuthBloc>()

@@ -3,10 +3,10 @@ name: flutter-dev-standards
 description: >-
   seito_fix_flow（POS 售后维修 App）的 Flutter 开发规范入口，只管「怎么写」，不管「做什么」。
   本文件是索引与硬规则速查；详细内容按主题拆在 architecture / bloc / state-machine / ui /
-  layout / theme / i18n / testing / logging / commands 十个分册。
+  layout / theme / i18n / testing / logging / commands / comments 十一个分册。
   当用户要新增/修改功能、写 Bloc/Cubit、改工单状态流转、写页面或布局、定尺寸/适配双端、
-  定颜色/建主题、写测试或修 bug、加日志/埋点、加文案或多语言、做代码审查、
-  拆分 UI 与业务时，先读本文件，再按索引打开对应分册。
+  定颜色/建主题、写测试或修 bug、加日志/埋点、加文案或多语言、写注释或标记 TODO/MOCK、
+  做代码审查、拆分 UI 与业务时，先读本文件，再按索引打开对应分册。
 ---
 
 # Flutter 开发规范（seito_fix_flow）
@@ -24,6 +24,7 @@ description: >-
    - 写页面 / 拆组件 → [ui.md](ui.md)
    - 写布局 / 定尺寸 / 适配双端 → [layout.md](layout.md)
    - 定颜色 / 建主题 / 改设计 token → [theme.md](theme.md)
+   - 写注释 / 标记 TODO·MOCK → [comments.md](comments.md)
    - 加文案 / 加语言 → [i18n.md](i18n.md)
    - 写测试 / 修 bug → [testing.md](testing.md)
    - 加日志 / 埋点 → [logging.md](logging.md)
@@ -42,6 +43,7 @@ description: >-
 | [testing.md](testing.md) | TDD 红绿、测试分层、回归、覆盖率、架构守卫 | 写测试 / 修 bug / 配 CI |
 | [logging.md](logging.md) | 重要事件清单、BlocObserver、PII 红线、日志落地 | 加日志 / 埋点 / 排查 |
 | [commands.md](commands.md) | 依赖安装、gen-l10n、analyze、测试、覆盖率、lint | 记不住命令 / 配 CI |
+| [comments.md](comments.md) | 文件头、标记词、文档注释、禁止项 | 写注释 / 标记 TODO·MOCK |
 
 ## 版本前提
 
@@ -92,7 +94,7 @@ bloc 本身就是「事件 → 状态」，再叠一层会产生两套状态源�
 5. 业务代码先写失败测试再写实现；没有测试的业务逻辑不算完成。
 6. 重要事件必须留结构化日志，但日志不记隐私。
 
-## 审查口诀
+## 10. 审查口诀
 
 > Widget 不发请求、不算业务，只画状态；
 > Bloc 不碰 context、不写文案，只编排；
@@ -119,6 +121,7 @@ bloc 本身就是「事件 → 状态」，再叠一层会产生两套状态源�
 10. 日志里出现客户姓名、电话、地址、Token 等 PII，或用字符串拼接日志。
 11. 用 `Cubit` 承载工单流转或其他会写服务端的业务动作。
 12. 用 `flutter_screenutil` 或「屏宽 × 系数」做尺寸适配。
+13. 重要按钮事件（登录 / 提交 / 刷新 / 状态流转）没有 `droppable()` / `sequential()` 保护。
 
 ## 提交前必跑
 
@@ -136,7 +139,8 @@ flutter test
 
 - **新规则按主题加进对应分册**，不要堆回本页；本页只放总则、索引、否决项。
 - 分册内部沿用固定编号（§1 架构、§2 Bloc、§3 状态机、§4 UI / 布局 / 主题、§5 i18n、§6 测试、
-  §7 日志、§8 守卫）；§4.1–§4.3 在 [ui.md](ui.md)，§4.4–§4.13 在 [layout.md](layout.md)，
-  §4.14–§4.20 在 [theme.md](theme.md)。
+  §7 日志、§8 守卫、§9 命令、§10 审查口诀、§11 注释）；§4.1–§4.3 在 [ui.md](ui.md)，
+  §4.4–§4.13 在 [layout.md](layout.md)，§4.14–§4.20 在 [theme.md](theme.md)，
+  §9 在 [commands.md](commands.md)，§11 在 [comments.md](comments.md)。
   跨分册引用时写「文件 + §号」，例如 `[state-machine.md](state-machine.md) §3.2`。
 - 改规则时同步检查：分册索引的「什么时候读」是否还准确、否决项是否要增删。

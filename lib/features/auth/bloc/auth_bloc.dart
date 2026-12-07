@@ -1,3 +1,4 @@
+import 'package:bloc_concurrency/bloc_concurrency.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:seito_fix_flow/features/auth/bloc/auth_event.dart';
 import 'package:seito_fix_flow/features/auth/bloc/auth_state.dart';
@@ -8,7 +9,7 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
   AuthBloc({required Login login})
       : _login = login,
         super(const AuthInitial()) {
-    on<AuthLoginSubmitted>(_onLoginSubmitted);
+    on<AuthLoginSubmitted>(_onLoginSubmitted, transformer: droppable());
     on<AuthLogoutRequested>(_onLogoutRequested);
   }
 
@@ -18,8 +19,6 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
     AuthLoginSubmitted event,
     Emitter<AuthState> emit,
   ) async {
-    if (state is AuthSubmitting) return;
-
     emit(const AuthSubmitting());
     try {
       final user = await _login(

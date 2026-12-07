@@ -83,6 +83,81 @@ class AppLocalizationsZh extends AppLocalizations {
   String get homeEmptySubtitle => '新工單會顯示在這裡。';
 
   @override
+  String get workOrderTitle => '維修工單';
+
+  @override
+  String get workOrderFilterAll => '全部';
+
+  @override
+  String get workOrderFilterPending => '待接單';
+
+  @override
+  String get workOrderFilterInProgress => '進行中';
+
+  @override
+  String get workOrderFilterCompleted => '已完成';
+
+  @override
+  String get workOrderStatusPending => '待接單';
+
+  @override
+  String get workOrderStatusAccepted => '已接單';
+
+  @override
+  String get workOrderStatusEnRoute => '前往中';
+
+  @override
+  String get workOrderStatusRepairing => '維修中';
+
+  @override
+  String get workOrderStatusWaitingParts => '待料';
+
+  @override
+  String get workOrderStatusAwaitingCustomerConfirm => '待客戶確認';
+
+  @override
+  String get workOrderStatusCompleted => '已完成';
+
+  @override
+  String get workOrderStatusCancelled => '已取消';
+
+  @override
+  String get workOrderPriorityUrgent => '急件';
+
+  @override
+  String get workOrderEmptyTitle => '暫無工單';
+
+  @override
+  String get workOrderEmptySubtitle => '新工單會顯示在這裡。';
+
+  @override
+  String get workOrderErrorTitle => '工單載入失敗';
+
+  @override
+  String get workOrderRetry => '重試';
+
+  @override
+  String get workOrderDetailTitle => '工單詳情';
+
+  @override
+  String get workOrderJobNo => '工單編號';
+
+  @override
+  String get workOrderCustomer => '客戶';
+
+  @override
+  String get workOrderAddress => '地址';
+
+  @override
+  String get workOrderSummary => '問題';
+
+  @override
+  String get workOrderScheduledAt => '預約時間';
+
+  @override
+  String get workOrderStatusLabel => '狀態';
+
+  @override
   String get errorAccountRequired => '請輸入帳號';
 
   @override
@@ -180,6 +255,81 @@ class AppLocalizationsZhCn extends AppLocalizationsZh {
   String get homeEmptySubtitle => '新工单会显示在这里。';
 
   @override
+  String get workOrderTitle => '维修工单';
+
+  @override
+  String get workOrderFilterAll => '全部';
+
+  @override
+  String get workOrderFilterPending => '待接单';
+
+  @override
+  String get workOrderFilterInProgress => '进行中';
+
+  @override
+  String get workOrderFilterCompleted => '已完成';
+
+  @override
+  String get workOrderStatusPending => '待接单';
+
+  @override
+  String get workOrderStatusAccepted => '已接单';
+
+  @override
+  String get workOrderStatusEnRoute => '前往中';
+
+  @override
+  String get workOrderStatusRepairing => '维修中';
+
+  @override
+  String get workOrderStatusWaitingParts => '待料';
+
+  @override
+  String get workOrderStatusAwaitingCustomerConfirm => '待客户确认';
+
+  @override
+  String get workOrderStatusCompleted => '已完成';
+
+  @override
+  String get workOrderStatusCancelled => '已取消';
+
+  @override
+  String get workOrderPriorityUrgent => '急件';
+
+  @override
+  String get workOrderEmptyTitle => '暂无工单';
+
+  @override
+  String get workOrderEmptySubtitle => '新工单会显示在这里。';
+
+  @override
+  String get workOrderErrorTitle => '工单加载失败';
+
+  @override
+  String get workOrderRetry => '重试';
+
+  @override
+  String get workOrderDetailTitle => '工单详情';
+
+  @override
+  String get workOrderJobNo => '工单编号';
+
+  @override
+  String get workOrderCustomer => '客户';
+
+  @override
+  String get workOrderAddress => '地址';
+
+  @override
+  String get workOrderSummary => '问题';
+
+  @override
+  String get workOrderScheduledAt => '预约时间';
+
+  @override
+  String get workOrderStatusLabel => '状态';
+
+  @override
   String get errorAccountRequired => '请输入账号';
 
   @override
@@ -275,6 +425,81 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
 
   @override
   String get homeEmptySubtitle => '新工單會顯示在這裡。';
+
+  @override
+  String get workOrderTitle => '維修工單';
+
+  @override
+  String get workOrderFilterAll => '全部';
+
+  @override
+  String get workOrderFilterPending => '待接單';
+
+  @override
+  String get workOrderFilterInProgress => '進行中';
+
+  @override
+  String get workOrderFilterCompleted => '已完成';
+
+  @override
+  String get workOrderStatusPending => '待接單';
+
+  @override
+  String get workOrderStatusAccepted => '已接單';
+
+  @override
+  String get workOrderStatusEnRoute => '前往中';
+
+  @override
+  String get workOrderStatusRepairing => '維修中';
+
+  @override
+  String get workOrderStatusWaitingParts => '待料';
+
+  @override
+  String get workOrderStatusAwaitingCustomerConfirm => '待客戶確認';
+
+  @override
+  String get workOrderStatusCompleted => '已完成';
+
+  @override
+  String get workOrderStatusCancelled => '已取消';
+
+  @override
+  String get workOrderPriorityUrgent => '急件';
+
+  @override
+  String get workOrderEmptyTitle => '暫無工單';
+
+  @override
+  String get workOrderEmptySubtitle => '新工單會顯示在這裡。';
+
+  @override
+  String get workOrderErrorTitle => '工單載入失敗';
+
+  @override
+  String get workOrderRetry => '重試';
+
+  @override
+  String get workOrderDetailTitle => '工單詳情';
+
+  @override
+  String get workOrderJobNo => '工單編號';
+
+  @override
+  String get workOrderCustomer => '客戶';
+
+  @override
+  String get workOrderAddress => '地址';
+
+  @override
+  String get workOrderSummary => '問題';
+
+  @override
+  String get workOrderScheduledAt => '預約時間';
+
+  @override
+  String get workOrderStatusLabel => '狀態';
 
   @override
   String get errorAccountRequired => '請輸入帳號';

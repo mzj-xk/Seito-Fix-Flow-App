@@ -244,6 +244,156 @@ abstract class AppLocalizations {
   /// **'New work orders will appear here.'**
   String get homeEmptySubtitle;
 
+  /// Work order list title
+  ///
+  /// In en, this message translates to:
+  /// **'Work Orders'**
+  String get workOrderTitle;
+
+  /// Work order filter: all
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get workOrderFilterAll;
+
+  /// Work order filter: pending
+  ///
+  /// In en, this message translates to:
+  /// **'Pending'**
+  String get workOrderFilterPending;
+
+  /// Work order filter: in progress
+  ///
+  /// In en, this message translates to:
+  /// **'In progress'**
+  String get workOrderFilterInProgress;
+
+  /// Work order filter: completed
+  ///
+  /// In en, this message translates to:
+  /// **'Completed'**
+  String get workOrderFilterCompleted;
+
+  /// Work order status: pending
+  ///
+  /// In en, this message translates to:
+  /// **'Pending'**
+  String get workOrderStatusPending;
+
+  /// Work order status: accepted
+  ///
+  /// In en, this message translates to:
+  /// **'Accepted'**
+  String get workOrderStatusAccepted;
+
+  /// Work order status: en route
+  ///
+  /// In en, this message translates to:
+  /// **'On the way'**
+  String get workOrderStatusEnRoute;
+
+  /// Work order status: repairing
+  ///
+  /// In en, this message translates to:
+  /// **'Repairing'**
+  String get workOrderStatusRepairing;
+
+  /// Work order status: waiting for parts
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for parts'**
+  String get workOrderStatusWaitingParts;
+
+  /// Work order status: awaiting customer confirmation
+  ///
+  /// In en, this message translates to:
+  /// **'Awaiting confirmation'**
+  String get workOrderStatusAwaitingCustomerConfirm;
+
+  /// Work order status: completed
+  ///
+  /// In en, this message translates to:
+  /// **'Completed'**
+  String get workOrderStatusCompleted;
+
+  /// Work order status: cancelled
+  ///
+  /// In en, this message translates to:
+  /// **'Cancelled'**
+  String get workOrderStatusCancelled;
+
+  /// Work order priority: urgent
+  ///
+  /// In en, this message translates to:
+  /// **'Urgent'**
+  String get workOrderPriorityUrgent;
+
+  /// Work order list empty title
+  ///
+  /// In en, this message translates to:
+  /// **'No work orders'**
+  String get workOrderEmptyTitle;
+
+  /// Work order list empty subtitle
+  ///
+  /// In en, this message translates to:
+  /// **'New work orders will appear here.'**
+  String get workOrderEmptySubtitle;
+
+  /// Work order list error title
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to load work orders'**
+  String get workOrderErrorTitle;
+
+  /// Retry action
+  ///
+  /// In en, this message translates to:
+  /// **'Retry'**
+  String get workOrderRetry;
+
+  /// Work order detail title
+  ///
+  /// In en, this message translates to:
+  /// **'Work Order'**
+  String get workOrderDetailTitle;
+
+  /// Job number label
+  ///
+  /// In en, this message translates to:
+  /// **'Job No.'**
+  String get workOrderJobNo;
+
+  /// Customer label
+  ///
+  /// In en, this message translates to:
+  /// **'Customer'**
+  String get workOrderCustomer;
+
+  /// Address label
+  ///
+  /// In en, this message translates to:
+  /// **'Address'**
+  String get workOrderAddress;
+
+  /// Issue summary label
+  ///
+  /// In en, this message translates to:
+  /// **'Issue'**
+  String get workOrderSummary;
+
+  /// Scheduled time label
+  ///
+  /// In en, this message translates to:
+  /// **'Scheduled'**
+  String get workOrderScheduledAt;
+
+  /// Status label
+  ///
+  /// In en, this message translates to:
+  /// **'Status'**
+  String get workOrderStatusLabel;
+
   /// Validation: account is empty
   ///
   /// In en, this message translates to:

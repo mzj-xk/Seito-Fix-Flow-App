@@ -5,7 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:seito_fix_flow/app/auth_gate.dart';
 import 'package:seito_fix_flow/features/auth/data/repositories/fake_auth_repository.dart';
 import 'package:seito_fix_flow/features/auth/domain/usecases/login.dart';
-import 'package:seito_fix_flow/features/home/views/home_page.dart';
+import 'package:seito_fix_flow/features/work_order/views/work_order_list_page.dart';
 import 'package:seito_fix_flow/l10n/l10n.dart';
 import 'package:seito_fix_flow/shared/l10n/locale_cubit.dart';
 import 'package:seito_fix_flow/shared/theme/app_theme.dart';
@@ -56,7 +56,7 @@ void main() {
     await tester.pumpWidget(_app());
     await _signIn(tester);
 
-    expect(find.byType(HomePage), findsOneWidget);
+    expect(find.byType(WorkOrderListPage), findsOneWidget);
     expect(find.text('Welcome, Mike Mai'), findsOneWidget);
   });
 

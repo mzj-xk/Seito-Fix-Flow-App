@@ -204,8 +204,13 @@ class WorkOrderBloc extends Bloc<WorkOrderEvent, WorkOrderState> {
 
 1. **每个 `await` 之后、`emit` 之前必须判 `emit.isDone`**（bloc 9 的 `Emitter.isDone`），
    否则 Bloc 已 `close()` 时 emit 会抛 `StateError`。
-2. **防重入**：提交类 handler 入口检查 `state.isSubmitting`；同一工单需要严格串行时用
-   `bloc_concurrency` 的 `sequential()` / `droppable()` 作 `transformer`，不要自己写锁。
+2. **防重入用 `EventTransformer`，不要只靠 `state.isSubmitting`**：按钮用 `droppable()`，
+   有顺序要求的用 `sequential()`，搜索用 `restartable()` / `debounce()`。详见 §2.10。
+
+   ```dart
+   on<AuthLoginSubmitted>(_onLoginSubmitted, transformer: droppable());
+   on<WorkOrderActionRequested>(_onAction, transformer: sequential());
+   ```
 3. **禁止在 handler 里做导航 / 弹窗 / Toast**，这些是 UI 副作用（见 §2.4）。
 4. **禁止在 handler 里 `throw` 未捕获异常**。网络/解析错误在 `data` 层转成 `WorkOrderException`，
    Bloc 统一 `catch` 成 `Failure`。
@@ -331,3 +336,56 @@ bloc 官方架构文档明确要求：**任何 bloc 都不应该知道另一个 
 
 本项目补充：跨 feature 的编排放 `app/` 层（[architecture.md](architecture.md) §1.2），
 不要在一个 feature 的 Bloc 里直接 import 另一个 feature 的 Bloc。
+
+### 2.10 事件并发模式（EventTransformer）
+
+`bloc_concurrency` 提供四种现成模式，用 `on<Event>(..., transformer: ...)` 指定：
+
+| 模式 | 行为 | 用在哪 | 反例 |
+|---|---|---|---|
+| `concurrent()`（默认） | 所有事件并行处理 | 互不影响的独立事件 | 登录按钮（会重复提交） |
+| `sequential()` | 排队，一个接一个，顺序不丢 | 工单状态流转、必须按顺序执行的动作 | 搜索框（会积压） |
+| `droppable()` | 处理中丢弃新事件 | 按钮：登录、提交、刷新、接单/完工 | 搜索框（用户输入会被吞） |
+| `restartable()` | 取消上一个，只处理最新 | 搜索、筛选、自动补全 | 支付/提交（会取消进行中的请求） |
+
+`debounce()` 不在 `bloc_concurrency` 里，需要自己写 transformer（或用 `stream_transform`）：
+
+```dart
+EventTransformer<T> debounce<T>(Duration duration) {
+  return (events, mapper) =>
+      events.debounceTime(duration).flatMap(mapper);
+}
+
+on<WorkOrderSearchChanged>(
+  _onSearchChanged,
+  transformer: debounce(const Duration(milliseconds: 300)),
+);
+```
+
+**选择规则（按顺序问）：**
+
+1. 这个事件会写服务端 / 不能重复执行？→ `droppable()`（按钮）或 `sequential()`（有顺序）。
+2. 这个事件是高频输入，只关心最后一次？→ `restartable()` 或 `debounce()`。
+3. 以上都不是 → 默认 `concurrent()`。
+
+**三个坑：**
+
+- **transformer 按事件类型注册**：`droppable()` 只挡同一事件类型的并发；不同事件类型仍会并行。
+  需要跨事件串行时，合并成一个事件或加显式互斥。
+- **`droppable()` 不是防抖**：它不延迟第一次执行，只在处理中丢弃后续事件。
+  按钮连点用它；输入框用 `debounce`。
+- **UI 禁用 + transformer 是两层**：按钮 `onPressed: null` 是体验层，`droppable()` 是逻辑层，
+  两者都要有。
+
+**测试要求**：每个重要事件至少一条「连续 `add` 两次，只产生一组状态」的用例：
+
+```dart
+blocTest<AuthBloc, AuthState>(
+  'should drop duplicate login events',
+  build: () => AuthBloc(login: login),
+  act: (bloc) => bloc
+    ..add(const AuthLoginSubmitted(account: 'mm', password: '123456'))
+    ..add(const AuthLoginSubmitted(account: 'mm', password: '123456')),
+  expect: () => [isA<AuthSubmitting>(), isA<AuthAuthenticated>()],
+);
+```

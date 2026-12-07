@@ -77,6 +77,18 @@ void main() {
   );
 
   blocTest<AuthBloc, AuthState>(
+    'should drop duplicate login events while one is running',
+    build: () => AuthBloc(login: login),
+    act: (bloc) => bloc
+      ..add(const AuthLoginSubmitted(account: 'mm', password: '123456'))
+      ..add(const AuthLoginSubmitted(account: 'mm', password: '123456')),
+    expect: () => [
+      isA<AuthSubmitting>(),
+      isA<AuthAuthenticated>(),
+    ],
+  );
+
+  blocTest<AuthBloc, AuthState>(
     'should emit initial when logout is requested',
     build: () => AuthBloc(login: login),
     seed: () => const AuthAuthenticated(

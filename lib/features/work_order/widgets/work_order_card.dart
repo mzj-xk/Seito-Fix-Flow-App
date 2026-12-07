@@ -1,0 +1,118 @@
+import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
+import 'package:seito_fix_flow/features/work_order/domain/entities/work_order.dart';
+import 'package:seito_fix_flow/features/work_order/widgets/work_order_status_chip.dart';
+import 'package:seito_fix_flow/l10n/l10n.dart';
+import 'package:seito_fix_flow/shared/theme/app_theme_colors.dart';
+import 'package:seito_fix_flow/shared/theme/app_tokens.dart';
+
+class WorkOrderCard extends StatelessWidget {
+  const WorkOrderCard({
+    super.key,
+    required this.order,
+    required this.onTap,
+  });
+
+  final WorkOrder order;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.appColors;
+    final textTheme = Theme.of(context).textTheme;
+
+    return Card(
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(Radii.xl),
+        child: Padding(
+          padding: const EdgeInsets.all(Insets.lg),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      order.jobNo,
+                      style: textTheme.labelMedium?.copyWith(
+                        color: colors.textSecondary,
+                      ),
+                    ),
+                  ),
+                  WorkOrderStatusChip(status: order.status),
+                ],
+              ),
+              const SizedBox(height: Insets.sm),
+              Text(order.customerName, style: textTheme.titleMedium),
+              const SizedBox(height: Insets.xs),
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Icon(
+                    Icons.place_outlined,
+                    size: 16,
+                    color: colors.textSecondary,
+                  ),
+                  const SizedBox(width: 4),
+                  Expanded(
+                    child: Text(
+                      order.address,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: textTheme.bodySmall?.copyWith(
+                        color: colors.textSecondary,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: Insets.md),
+              Row(
+                children: [
+                  Icon(
+                    Icons.schedule,
+                    size: 16,
+                    color: colors.textSecondary,
+                  ),
+                  const SizedBox(width: 4),
+                  Text(
+                    DateFormat('MM-dd HH:mm').format(order.scheduledAt),
+                    style: textTheme.bodySmall,
+                  ),
+                  const Spacer(),
+                  if (order.priority == WorkOrderPriority.urgent)
+                    const _UrgentBadge(),
+                ],
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _UrgentBadge extends StatelessWidget {
+  const _UrgentBadge();
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.appColors;
+
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+      decoration: BoxDecoration(
+        color: colors.danger.withValues(alpha: 0.12),
+        borderRadius: BorderRadius.circular(Radii.sm),
+      ),
+      child: Text(
+        context.l10n.workOrderPriorityUrgent,
+        style: Theme.of(context).textTheme.labelSmall?.copyWith(
+              color: colors.danger,
+              fontWeight: FontWeight.w600,
+            ),
+      ),
+    );
+  }
+}

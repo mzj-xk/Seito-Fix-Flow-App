@@ -77,6 +77,9 @@ presentation ──→ domain ←── data
 - `bloc / views / widgets` 只消费 `domain` 实体与 `shared/error` 的 `Failure`，不反向污染。
 - **跨 feature 共享的实体放 `shared/entities/`**（例如 `User`），不要为了复用让一个 feature
   去 import 另一个 feature 的 `domain`。有测试守着：`test/architecture/feature_isolation_test.dart`。
+- **Mock 仓库**：文件名 `fake_<feature>_repository.dart`，文件头必须写
+  `// MOCK DATA — ...`，接入真实接口时替换成 `Http<Feature>Repository`。
+  有测试守着：`test/architecture/mock_marker_test.dart`。
 
 ### 1.4 什么时候加新 feature
 

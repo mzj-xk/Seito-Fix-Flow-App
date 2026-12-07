@@ -1,9 +1,14 @@
+// =============================================================================
+// MOCK DATA — 演示用假实现，接入真实接口时替换为 HttpAuthRepository。
+// 演示账号：mm / 123456
+// =============================================================================
+
 import 'package:seito_fix_flow/shared/entities/user.dart';
 import 'package:seito_fix_flow/features/auth/domain/failures/auth_exception.dart';
 import 'package:seito_fix_flow/features/auth/domain/repositories/auth_repository.dart';
 import 'package:seito_fix_flow/shared/error/failure.dart';
 
-/// 本地假实现：接口接入前用它跑通流程。
+/// MOCK：本地假实现，接口接入前用它跑通流程。
 ///
 /// 演示账号：mm / 123456
 class FakeAuthRepository implements AuthRepository {

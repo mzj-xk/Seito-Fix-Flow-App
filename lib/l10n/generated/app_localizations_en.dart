@@ -84,6 +84,81 @@ class AppLocalizationsEn extends AppLocalizations {
   String get homeEmptySubtitle => 'New work orders will appear here.';
 
   @override
+  String get workOrderTitle => 'Work Orders';
+
+  @override
+  String get workOrderFilterAll => 'All';
+
+  @override
+  String get workOrderFilterPending => 'Pending';
+
+  @override
+  String get workOrderFilterInProgress => 'In progress';
+
+  @override
+  String get workOrderFilterCompleted => 'Completed';
+
+  @override
+  String get workOrderStatusPending => 'Pending';
+
+  @override
+  String get workOrderStatusAccepted => 'Accepted';
+
+  @override
+  String get workOrderStatusEnRoute => 'On the way';
+
+  @override
+  String get workOrderStatusRepairing => 'Repairing';
+
+  @override
+  String get workOrderStatusWaitingParts => 'Waiting for parts';
+
+  @override
+  String get workOrderStatusAwaitingCustomerConfirm => 'Awaiting confirmation';
+
+  @override
+  String get workOrderStatusCompleted => 'Completed';
+
+  @override
+  String get workOrderStatusCancelled => 'Cancelled';
+
+  @override
+  String get workOrderPriorityUrgent => 'Urgent';
+
+  @override
+  String get workOrderEmptyTitle => 'No work orders';
+
+  @override
+  String get workOrderEmptySubtitle => 'New work orders will appear here.';
+
+  @override
+  String get workOrderErrorTitle => 'Failed to load work orders';
+
+  @override
+  String get workOrderRetry => 'Retry';
+
+  @override
+  String get workOrderDetailTitle => 'Work Order';
+
+  @override
+  String get workOrderJobNo => 'Job No.';
+
+  @override
+  String get workOrderCustomer => 'Customer';
+
+  @override
+  String get workOrderAddress => 'Address';
+
+  @override
+  String get workOrderSummary => 'Issue';
+
+  @override
+  String get workOrderScheduledAt => 'Scheduled';
+
+  @override
+  String get workOrderStatusLabel => 'Status';
+
+  @override
   String get errorAccountRequired => 'Please enter your account';
 
   @override
