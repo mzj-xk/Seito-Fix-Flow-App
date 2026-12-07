@@ -258,6 +258,6 @@ void main() {
 
 其它可以加的守卫：
 
-- 扫描 `lib/**/presentation/**`，禁止出现 `import '.../data/`。
+- 扫描 `lib/features/**/views/**` 与 `lib/features/**/widgets/**`，禁止出现 `import '.../data/`。
 - 扫描 `lib/**` 的中文字面量（`RegExp(r'[\u4e00-\u9fa5]')`），白名单只留 `//` 注释。
 - CI 里跑 `flutter gen-l10n`，检查 `build/untranslated.json` 为空。

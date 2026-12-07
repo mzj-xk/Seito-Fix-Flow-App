@@ -150,7 +150,7 @@ class AdvanceWorkOrder {
 
 ### 7.6 日志落地
 
-- `core/logging/app_logger.dart` 定义接口（`info/warn/error`），Domain 只依赖接口。
+- `shared/logging/app_logger.dart` 定义接口（`info/warn/error`），Domain 只依赖接口。
 - Debug：`dart:developer` 的 `log(name: 'app')`。
 - Release：批量缓冲 + 上报（Sentry / 自建），上报失败**不阻塞业务**。
 - 高频事件（定位上报、列表刷新）采样，避免刷爆。
