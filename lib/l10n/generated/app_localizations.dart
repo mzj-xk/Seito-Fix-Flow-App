@@ -121,13 +121,13 @@ abstract class AppLocalizations {
   /// Account field label
   ///
   /// In en, this message translates to:
-  /// **'Account'**
+  /// **'Employee code'**
   String get loginAccountLabel;
 
   /// Account field placeholder
   ///
   /// In en, this message translates to:
-  /// **'Enter your account'**
+  /// **'Enter your employee code'**
   String get loginAccountHint;
 
   /// Password field label

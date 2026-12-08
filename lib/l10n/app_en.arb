@@ -12,11 +12,11 @@
   "@loginSubtitle": {
     "description": "Login page subtitle"
   },
-  "loginAccountLabel": "Account",
+  "loginAccountLabel": "Employee code",
   "@loginAccountLabel": {
     "description": "Account field label"
   },
-  "loginAccountHint": "Enter your account",
+  "loginAccountHint": "Enter your employee code",
   "@loginAccountHint": {
     "description": "Account field placeholder"
   },

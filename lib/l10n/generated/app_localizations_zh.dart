@@ -18,10 +18,10 @@ class AppLocalizationsZh extends AppLocalizations {
   String get loginSubtitle => '登入後接收及管理維修工單';
 
   @override
-  String get loginAccountLabel => '帳號';
+  String get loginAccountLabel => '工號';
 
   @override
-  String get loginAccountHint => '請輸入帳號';
+  String get loginAccountHint => '請輸入工號';
 
   @override
   String get loginPasswordLabel => '密碼';
@@ -285,10 +285,10 @@ class AppLocalizationsZhCn extends AppLocalizationsZh {
   String get loginSubtitle => '登录后接收和管理维修工单';
 
   @override
-  String get loginAccountLabel => '账号';
+  String get loginAccountLabel => '工号';
 
   @override
-  String get loginAccountHint => '请输入账号';
+  String get loginAccountHint => '请输入工号';
 
   @override
   String get loginPasswordLabel => '密码';
@@ -552,10 +552,10 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
   String get loginSubtitle => '登入後接收及管理維修工單';
 
   @override
-  String get loginAccountLabel => '帳號';
+  String get loginAccountLabel => '工號';
 
   @override
-  String get loginAccountHint => '請輸入帳號';
+  String get loginAccountHint => '請輸入工號';
 
   @override
   String get loginPasswordLabel => '密碼';

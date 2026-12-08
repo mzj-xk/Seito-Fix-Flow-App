@@ -18,10 +18,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get loginSubtitle => 'Sign in to receive and manage work orders';
 
   @override
-  String get loginAccountLabel => 'Account';
+  String get loginAccountLabel => 'Employee code';
 
   @override
-  String get loginAccountHint => 'Enter your account';
+  String get loginAccountHint => 'Enter your employee code';
 
   @override
   String get loginPasswordLabel => 'Password';
