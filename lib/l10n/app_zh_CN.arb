@@ -13,7 +13,7 @@
   "loginForgotPasswordMessage": "请联系调度或管理员重置密码。",
   "loginShowPassword": "显示密码",
   "loginHidePassword": "隐藏密码",
-  "loginDemoHint": "演示账号：mm / 123456",
+  "loginDemoHint": "演示账号：0088001 / 123456（工程师）、0088005 / 123456（调度）",
   "commonClose": "关闭",
   "commonLanguage": "语言",
   "commonCopy": "复制",

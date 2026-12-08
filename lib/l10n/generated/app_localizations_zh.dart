@@ -48,7 +48,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get loginHidePassword => '隱藏密碼';
 
   @override
-  String get loginDemoHint => '示範帳號：mm / 123456';
+  String get loginDemoHint => '示範帳號：0088001 / 123456（工程師）、0088005 / 123456（調度）';
 
   @override
   String get commonClose => '關閉';
@@ -315,7 +315,7 @@ class AppLocalizationsZhCn extends AppLocalizationsZh {
   String get loginHidePassword => '隐藏密码';
 
   @override
-  String get loginDemoHint => '演示账号：mm / 123456';
+  String get loginDemoHint => '演示账号：0088001 / 123456（工程师）、0088005 / 123456（调度）';
 
   @override
   String get commonClose => '关闭';
@@ -582,7 +582,7 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
   String get loginHidePassword => '隱藏密碼';
 
   @override
-  String get loginDemoHint => '示範帳號：mm / 123456';
+  String get loginDemoHint => '示範帳號：0088001 / 123456（工程師）、0088005 / 123456（調度）';
 
   @override
   String get commonClose => '關閉';

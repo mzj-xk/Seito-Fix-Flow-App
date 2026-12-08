@@ -52,7 +52,7 @@
   "@loginHidePassword": {
     "description": "Password visibility toggle, hide state"
   },
-  "loginDemoHint": "Demo account: mm / 123456",
+  "loginDemoHint": "Demo accounts: 0088001 / 123456 (engineer), 0088005 / 123456 (dispatcher)",
   "@loginDemoHint": {
     "description": "Demo credentials hint, remove before production"
   },

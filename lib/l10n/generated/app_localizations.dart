@@ -181,7 +181,7 @@ abstract class AppLocalizations {
   /// Demo credentials hint, remove before production
   ///
   /// In en, this message translates to:
-  /// **'Demo account: mm / 123456'**
+  /// **'Demo accounts: 0088001 / 123456 (engineer), 0088005 / 123456 (dispatcher)'**
   String get loginDemoHint;
 
   /// Generic close action

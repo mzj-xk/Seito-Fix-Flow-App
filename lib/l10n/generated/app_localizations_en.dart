@@ -49,7 +49,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get loginHidePassword => 'Hide password';
 
   @override
-  String get loginDemoHint => 'Demo account: mm / 123456';
+  String get loginDemoHint =>
+      'Demo accounts: 0088001 / 123456 (engineer), 0088005 / 123456 (dispatcher)';
 
   @override
   String get commonClose => 'Close';
