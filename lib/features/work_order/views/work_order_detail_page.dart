@@ -119,6 +119,10 @@ class _DetailView extends StatelessWidget {
                     copyable: true,
                   ),
                   _DetailRow(
+                    label: context.l10n.workOrderServiceType,
+                    value: context.workOrderServiceTypeLabel(order.serviceType),
+                  ),
+                  _DetailRow(
                     label: context.l10n.workOrderScheduledAt,
                     value: DateFormat('yyyy-MM-dd HH:mm').format(
                       order.scheduledAt,

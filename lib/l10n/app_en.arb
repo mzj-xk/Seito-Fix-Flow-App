@@ -341,5 +341,17 @@
   "workOrderTimelineEmpty": "No status changes yet",
   "@workOrderTimelineEmpty": {
     "description": "Work order detail: empty status history"
+  },
+  "workOrderServiceType": "Service type",
+  "@workOrderServiceType": {
+    "description": "Work order detail: service type label"
+  },
+  "workOrderServiceTypeRemote": "Remote",
+  "@workOrderServiceTypeRemote": {
+    "description": "Service type: remote repair"
+  },
+  "workOrderServiceTypeOnSite": "On-site",
+  "@workOrderServiceTypeOnSite": {
+    "description": "Service type: on-site repair"
   }
 }

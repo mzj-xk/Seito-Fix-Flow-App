@@ -82,5 +82,8 @@
   "errorServer": "服务器异常，请稍后重试",
   "workOrderNewArrived": "新工单 {jobNo}",
   "workOrderTimeline": "状态时间线",
-  "workOrderTimelineEmpty": "暂无状态变更"
+  "workOrderTimelineEmpty": "暂无状态变更",
+  "workOrderServiceType": "维修方式",
+  "workOrderServiceTypeRemote": "远程维修",
+  "workOrderServiceTypeOnSite": "现场维修"
 }

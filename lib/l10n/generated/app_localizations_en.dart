@@ -268,4 +268,13 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get workOrderTimelineEmpty => 'No status changes yet';
+
+  @override
+  String get workOrderServiceType => 'Service type';
+
+  @override
+  String get workOrderServiceTypeRemote => 'Remote';
+
+  @override
+  String get workOrderServiceTypeOnSite => 'On-site';
 }

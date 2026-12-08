@@ -260,6 +260,15 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get workOrderTimelineEmpty => '暫無狀態變更';
+
+  @override
+  String get workOrderServiceType => '維修方式';
+
+  @override
+  String get workOrderServiceTypeRemote => '遠端維修';
+
+  @override
+  String get workOrderServiceTypeOnSite => '現場維修';
 }
 
 /// The translations for Chinese, as used in China (`zh_CN`).
@@ -518,6 +527,15 @@ class AppLocalizationsZhCn extends AppLocalizationsZh {
 
   @override
   String get workOrderTimelineEmpty => '暂无状态变更';
+
+  @override
+  String get workOrderServiceType => '维修方式';
+
+  @override
+  String get workOrderServiceTypeRemote => '远程维修';
+
+  @override
+  String get workOrderServiceTypeOnSite => '现场维修';
 }
 
 /// The translations for Chinese, as used in Taiwan (`zh_TW`).
@@ -776,4 +794,13 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
 
   @override
   String get workOrderTimelineEmpty => '暫無狀態變更';
+
+  @override
+  String get workOrderServiceType => '維修方式';
+
+  @override
+  String get workOrderServiceTypeRemote => '遠端維修';
+
+  @override
+  String get workOrderServiceTypeOnSite => '現場維修';
 }

@@ -10,6 +10,7 @@ class WorkOrderDto {
     required this.contactPhone,
     required this.address,
     required this.status,
+    required this.serviceType,
     required this.priority,
     required this.scheduledAt,
     required this.summary,
@@ -41,6 +42,7 @@ class WorkOrderDto {
       contactPhone: _string(json['contactPhone']),
       address: _string(json['address']),
       status: _status(json['status']),
+      serviceType: _serviceType(json['serviceType']),
       priority: _priority(json['priority']),
       scheduledAt: parsedScheduledAt.toLocal(),
       summary: _string(json['summary']),
@@ -54,6 +56,7 @@ class WorkOrderDto {
   final String contactPhone;
   final String address;
   final WorkOrderStatus status;
+  final WorkOrderServiceType serviceType;
   final WorkOrderPriority priority;
   final DateTime scheduledAt;
   final String summary;
@@ -66,6 +69,7 @@ class WorkOrderDto {
         contactPhone: contactPhone,
         address: address,
         status: status,
+        serviceType: serviceType,
         priority: priority,
         scheduledAt: scheduledAt,
         summary: summary,
@@ -84,6 +88,12 @@ class WorkOrderDto {
         'completed' => WorkOrderStatus.completed,
         'cancelled' => WorkOrderStatus.cancelled,
         _ => throw FormatException('Unknown work order status: $value'),
+      };
+
+  static WorkOrderServiceType _serviceType(Object? value) => switch (value) {
+        'remote' => WorkOrderServiceType.remote,
+        'onSite' => WorkOrderServiceType.onSite,
+        _ => WorkOrderServiceType.onSite,
       };
 
   static WorkOrderPriority _priority(Object? value) => switch (value) {

@@ -597,6 +597,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'No status changes yet'**
   String get workOrderTimelineEmpty;
+
+  /// Work order detail: service type label
+  ///
+  /// In en, this message translates to:
+  /// **'Service type'**
+  String get workOrderServiceType;
+
+  /// Service type: remote repair
+  ///
+  /// In en, this message translates to:
+  /// **'Remote'**
+  String get workOrderServiceTypeRemote;
+
+  /// Service type: on-site repair
+  ///
+  /// In en, this message translates to:
+  /// **'On-site'**
+  String get workOrderServiceTypeOnSite;
 }
 
 class _AppLocalizationsDelegate

@@ -50,4 +50,9 @@ extension WorkOrderL10n on BuildContext {
     }
     return name;
   }
+
+  String workOrderServiceTypeLabel(WorkOrderServiceType type) => switch (type) {
+        WorkOrderServiceType.remote => l10n.workOrderServiceTypeRemote,
+        WorkOrderServiceType.onSite => l10n.workOrderServiceTypeOnSite,
+      };
 }

@@ -14,6 +14,9 @@ enum WorkOrderStatus {
 
 enum WorkOrderPriority { normal, urgent }
 
+/// 维修方式：remote 远程 / onSite 现场（维护 = 维修，同一行为）。
+enum WorkOrderServiceType { remote, onSite }
+
 class WorkOrder extends Equatable {
   const WorkOrder({
     required this.id,
@@ -23,6 +26,7 @@ class WorkOrder extends Equatable {
     required this.contactPhone,
     required this.address,
     required this.status,
+    this.serviceType = WorkOrderServiceType.onSite,
     required this.priority,
     required this.scheduledAt,
     required this.summary,
@@ -35,6 +39,7 @@ class WorkOrder extends Equatable {
   final String contactPhone;
   final String address;
   final WorkOrderStatus status;
+  final WorkOrderServiceType serviceType;
   final WorkOrderPriority priority;
   final DateTime scheduledAt;
   final String summary;
@@ -47,6 +52,7 @@ class WorkOrder extends Equatable {
         contactPhone: contactPhone,
         address: address,
         status: status ?? this.status,
+        serviceType: serviceType,
         priority: priority,
         scheduledAt: scheduledAt,
         summary: summary,
@@ -61,6 +67,7 @@ class WorkOrder extends Equatable {
         contactPhone,
         address,
         status,
+        serviceType,
         priority,
         scheduledAt,
         summary,

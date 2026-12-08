@@ -82,5 +82,8 @@
   "errorServer": "伺服器異常，請稍後重試",
   "workOrderNewArrived": "新工單 {jobNo}",
   "workOrderTimeline": "狀態時間線",
-  "workOrderTimelineEmpty": "暫無狀態變更"
+  "workOrderTimelineEmpty": "暫無狀態變更",
+  "workOrderServiceType": "維修方式",
+  "workOrderServiceTypeRemote": "遠端維修",
+  "workOrderServiceTypeOnSite": "現場維修"
 }
