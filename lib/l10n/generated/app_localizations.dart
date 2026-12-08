@@ -579,6 +579,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Server error. Please try again later.'**
   String get errorServer;
+
+  /// Snackbar shown when a new work order arrives over the websocket
+  ///
+  /// In en, this message translates to:
+  /// **'New work order {jobNo}'**
+  String workOrderNewArrived(String jobNo);
 }
 
 class _AppLocalizationsDelegate

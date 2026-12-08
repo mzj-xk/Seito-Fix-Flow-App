@@ -1,10 +1,14 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:seito_fix_flow/features/work_order/bloc/work_order_list_bloc.dart';
 import 'package:seito_fix_flow/features/work_order/bloc/work_order_list_event.dart';
 import 'package:seito_fix_flow/features/work_order/bloc/work_order_list_state.dart';
+import 'package:seito_fix_flow/features/work_order/domain/entities/work_order.dart';
 import 'package:seito_fix_flow/features/work_order/domain/repositories/work_order_repository.dart';
 import 'package:seito_fix_flow/features/work_order/domain/usecases/load_work_orders.dart';
+import 'package:seito_fix_flow/features/work_order/domain/usecases/watch_work_orders.dart';
 import 'package:seito_fix_flow/features/work_order/views/work_order_detail_page.dart';
 import 'package:seito_fix_flow/features/work_order/widgets/work_order_card.dart';
 import 'package:seito_fix_flow/features/work_order/widgets/work_order_filter_bar.dart';
@@ -24,18 +28,21 @@ class WorkOrderListPage extends StatelessWidget {
     required this.onLogout,
     required this.repository,
     this.loadWorkOrders,
+    this.watchWorkOrders,
   });
 
   final User user;
   final VoidCallback onLogout;
   final WorkOrderRepository repository;
   final LoadWorkOrders? loadWorkOrders;
+  final WatchWorkOrders? watchWorkOrders;
 
   @override
   Widget build(BuildContext context) {
     return BlocProvider(
       create: (_) => WorkOrderListBloc(
         loadWorkOrders: loadWorkOrders ?? LoadWorkOrders(repository),
+        watchWorkOrders: watchWorkOrders,
       )..add(const WorkOrderListStarted()),
       child: _WorkOrderListBody(
         user: user,
@@ -46,7 +53,7 @@ class WorkOrderListPage extends StatelessWidget {
   }
 }
 
-class _WorkOrderListBody extends StatelessWidget {
+class _WorkOrderListBody extends StatefulWidget {
   const _WorkOrderListBody({
     required this.user,
     required this.onLogout,
@@ -58,6 +65,36 @@ class _WorkOrderListBody extends StatelessWidget {
   final WorkOrderRepository repository;
 
   @override
+  State<_WorkOrderListBody> createState() => _WorkOrderListBodyState();
+}
+
+class _WorkOrderListBodyState extends State<_WorkOrderListBody> {
+  StreamSubscription<WorkOrder>? _createdSubscription;
+
+  @override
+  void initState() {
+    super.initState();
+    // Web 建单 → 服务端广播 → 这里弹一条提示（列表已由 Bloc 插入）。
+    _createdSubscription =
+        context.read<WorkOrderListBloc>().createdOrders.listen(_onCreatedOrder);
+  }
+
+  void _onCreatedOrder(WorkOrder order) {
+    if (!mounted) return;
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
+        SnackBar(content: Text(context.l10n.workOrderNewArrived(order.jobNo))),
+      );
+  }
+
+  @override
+  void dispose() {
+    _createdSubscription?.cancel();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
     return BlocListener<WorkOrderListBloc, WorkOrderListState>(
       // Expired / invalid token: drop the session instead of showing a retry.
@@ -66,7 +103,7 @@ class _WorkOrderListBody extends StatelessWidget {
       listener: (context, state) {
         if (state is WorkOrderListFailure &&
             state.failure.code == FailureCode.unauthenticated) {
-          onLogout();
+          widget.onLogout();
         }
       },
       child: _buildScaffold(context),
@@ -80,7 +117,7 @@ class _WorkOrderListBody extends StatelessWidget {
         actions: [
           const LanguageSwitcher(),
           TextButton.icon(
-            onPressed: onLogout,
+            onPressed: widget.onLogout,
             icon: const Icon(Icons.logout, size: ControlSize.icon),
             label: Text(context.l10n.homeLogout),
           ),
@@ -98,7 +135,7 @@ class _WorkOrderListBody extends StatelessWidget {
               0,
             ),
             child: Text(
-              context.l10n.homeWelcome(user.name),
+              context.l10n.homeWelcome(widget.user.name),
               style: Theme.of(context).textTheme.titleLarge,
             ),
           ),
@@ -115,7 +152,7 @@ class _WorkOrderListBody extends StatelessWidget {
                   ),
                 WorkOrderListLoaded() => _LoadedView(
                     state: state,
-                    repository: repository,
+                    repository: widget.repository,
                   ),
               },
             ),

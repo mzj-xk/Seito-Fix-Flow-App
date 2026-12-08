@@ -316,9 +316,9 @@ lib/features/work_order/data/
 
 **优先级**：`normal` / `urgent`
 
-## 8. WebSocket（临时）
+## 8. WebSocket（已接入）
 
-- 地址：`WS_URL`（默认 `ws://localhost:3000/ws`）
+- 地址：`WS_URL`（`--dart-define`，默认 `http://localhost:3000/ws`；Socket.IO 命名空间 `/ws`）
 - 握手：`auth: { token }`
 - 消息格式：
 
@@ -332,10 +332,20 @@ lib/features/work_order/data/
 ```
 
 - 事件：
-  - `work_order.created`：新工单，App 插入列表或刷新；
-  - `work_order.updated`：状态变化，更新对应工单。
-- 断线重连：指数退避（1s / 2s / 5s / 10s）。
-- **注意**：WebSocket 只在 App 前台可靠；生产环境需要 APNs + FCM + 厂商通道。
+  - `work_order.created`：新工单，插入列表顶部；
+  - `work_order.updated`：状态变化（App 回写成功后服务端广播），替换对应行。
+- 断线重连：指数退避 1s / 2s / 5s / 10s，上限 10s（`workOrderSocketBackoffMs`）。
+- 实现位置：`features/work_order/data/realtime/work_order_socket.dart`
+  - `parseWorkOrderEvent` 解析消息，未知事件/坏数据只记日志、不抛异常；
+  - 首次 `watchChanges()` 订阅时才连接（即登录后），登出时 `Logout` 回调 `socket.disconnect()`；
+  - 连接失败/断开会按退避重连，`auth_error` 直接断开不重连（token 失效交给 401 流程）。
+- Bloc 合并规则（`WorkOrderListBloc`）：
+  - `created`：列表顶部插入（已存在则忽略），同时通过 `createdOrders` 流通知 UI，
+    列表页弹 SnackBar「新工单 WO-2026-xxx」；
+  - `updated`：按 `id` 替换，找不到则忽略；
+  - 列表尚未加载完成时收到的推送直接丢弃（首次加载会带上最新数据）。
+
+> **生产注意**：WebSocket 只在 App 前台可靠；App 被杀/后台需要 APNs + FCM + 厂商通道。
 
 ## 9. 接入 checklist（给 App agent）
 

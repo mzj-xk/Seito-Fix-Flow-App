@@ -38,6 +38,7 @@ class _AuthGateBody extends StatelessWidget {
               user: user,
               repository: dependencies.workOrderRepository,
               loadWorkOrders: dependencies.loadWorkOrders,
+              watchWorkOrders: dependencies.watchWorkOrders,
               onLogout: () => context
                   .read<AuthBloc>()
                   .add(const AuthLogoutRequested()),

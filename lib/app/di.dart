@@ -2,10 +2,12 @@ import 'package:seito_fix_flow/features/auth/data/repositories/http_auth_reposit
 import 'package:seito_fix_flow/features/auth/domain/repositories/auth_repository.dart';
 import 'package:seito_fix_flow/features/auth/domain/usecases/login.dart';
 import 'package:seito_fix_flow/features/auth/domain/usecases/logout.dart';
+import 'package:seito_fix_flow/features/work_order/data/realtime/work_order_socket.dart';
 import 'package:seito_fix_flow/features/work_order/data/repositories/http_work_order_repository.dart';
 import 'package:seito_fix_flow/features/work_order/domain/repositories/work_order_repository.dart';
 import 'package:seito_fix_flow/features/work_order/domain/usecases/advance_work_order.dart';
 import 'package:seito_fix_flow/features/work_order/domain/usecases/load_work_orders.dart';
+import 'package:seito_fix_flow/features/work_order/domain/usecases/watch_work_orders.dart';
 import 'package:seito_fix_flow/shared/auth/session_store.dart';
 import 'package:seito_fix_flow/shared/network/api_client.dart';
 import 'package:seito_fix_flow/shared/network/api_config.dart';
@@ -19,6 +21,7 @@ class AppDependencies {
     required this.login,
     required this.logout,
     required this.loadWorkOrders,
+    required this.watchWorkOrders,
     required this.advanceWorkOrder,
   });
 
@@ -35,15 +38,22 @@ class AppDependencies {
       tokenProvider: store.readToken,
     );
 
+    final socket = WorkOrderSocket(
+      url: (config ?? ApiConfig.fromEnvironment()).wsUrl,
+      tokenProvider: store.readToken,
+      logger: log,
+    );
+
     final authRepository = HttpAuthRepository(api: api, sessionStore: store);
-    final workOrderRepository = HttpWorkOrderRepository(api: api);
+    final workOrderRepository = HttpWorkOrderRepository(api: api, socket: socket);
 
     return AppDependencies(
       authRepository: authRepository,
       workOrderRepository: workOrderRepository,
       login: Login(authRepository),
-      logout: Logout(store),
+      logout: Logout(store, onLoggedOut: socket.disconnect),
       loadWorkOrders: LoadWorkOrders(workOrderRepository),
+      watchWorkOrders: WatchWorkOrders(workOrderRepository),
       advanceWorkOrder: AdvanceWorkOrder(workOrderRepository),
     );
   }
@@ -53,5 +63,6 @@ class AppDependencies {
   final Login login;
   final Logout logout;
   final LoadWorkOrders loadWorkOrders;
+  final WatchWorkOrders watchWorkOrders;
   final AdvanceWorkOrder advanceWorkOrder;
 }

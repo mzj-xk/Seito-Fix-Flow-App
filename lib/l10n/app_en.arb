@@ -324,5 +324,14 @@
   "errorServer": "Server error. Please try again later.",
   "@errorServer": {
     "description": "5xx server error"
+  },
+  "workOrderNewArrived": "New work order {jobNo}",
+  "@workOrderNewArrived": {
+    "description": "Snackbar shown when a new work order arrives over the websocket",
+    "placeholders": {
+      "jobNo": {
+        "type": "String"
+      }
+    }
   }
 }

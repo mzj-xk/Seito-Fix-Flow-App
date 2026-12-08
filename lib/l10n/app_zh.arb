@@ -79,5 +79,6 @@
   "errorBusinessRule": "目前狀態不允許此操作",
   "errorTooManyRequests": "操作過於頻繁，請稍後再試",
   "errorTimeout": "請求逾時，請檢查網路後重試",
-  "errorServer": "伺服器異常，請稍後重試"
+  "errorServer": "伺服器異常，請稍後重試",
+  "workOrderNewArrived": "新工單 {jobNo}"
 }

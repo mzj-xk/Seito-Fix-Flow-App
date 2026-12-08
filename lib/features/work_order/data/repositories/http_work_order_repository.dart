@@ -1,5 +1,9 @@
+import 'dart:async';
+
 import 'package:seito_fix_flow/features/work_order/data/dto/work_order_dto.dart';
+import 'package:seito_fix_flow/features/work_order/data/realtime/work_order_socket.dart';
 import 'package:seito_fix_flow/features/work_order/domain/entities/work_order.dart';
+import 'package:seito_fix_flow/features/work_order/domain/entities/work_order_event.dart';
 import 'package:seito_fix_flow/features/work_order/domain/failures/work_order_exception.dart';
 import 'package:seito_fix_flow/features/work_order/domain/repositories/work_order_repository.dart';
 import 'package:seito_fix_flow/features/work_order/domain/state_machine/work_order_action.dart';
@@ -9,12 +13,28 @@ import 'package:seito_fix_flow/shared/network/api_envelope.dart';
 import 'package:seito_fix_flow/shared/network/api_exception.dart';
 
 class HttpWorkOrderRepository implements WorkOrderRepository {
-  HttpWorkOrderRepository({required ApiClient api}) : _api = api;
+  HttpWorkOrderRepository({
+    required ApiClient api,
+    WorkOrderSocket? socket,
+  })  : _api = api,
+        _socket = socket;
 
   /// Backend caps `pageSize` at 100; the app shows one flat list.
   static const _pageSize = 100;
 
   final ApiClient _api;
+  final WorkOrderSocket? _socket;
+
+  @override
+  Stream<WorkOrderEvent> watchChanges() {
+    final socket = _socket;
+    if (socket == null) {
+      return const Stream<WorkOrderEvent>.empty();
+    }
+    // Lazily connect on the first listener (i.e. after login).
+    unawaited(socket.connect());
+    return socket.events;
+  }
 
   @override
   Future<List<WorkOrder>> loadWorkOrders() async {

@@ -3,7 +3,10 @@
 // 数据仅用于 UI 联调，不代表真实客户/地址；状态变更保存在内存中。
 // =============================================================================
 
+import 'dart:async';
+
 import 'package:seito_fix_flow/features/work_order/domain/entities/work_order.dart';
+import 'package:seito_fix_flow/features/work_order/domain/entities/work_order_event.dart';
 import 'package:seito_fix_flow/features/work_order/domain/failures/work_order_exception.dart';
 import 'package:seito_fix_flow/features/work_order/domain/repositories/work_order_repository.dart';
 import 'package:seito_fix_flow/features/work_order/domain/state_machine/work_order_action.dart';
@@ -18,6 +21,14 @@ class FakeWorkOrderRepository implements WorkOrderRepository {
 
   final Duration delay;
   final List<WorkOrder> _orders;
+  final StreamController<WorkOrderEvent> _events =
+      StreamController<WorkOrderEvent>.broadcast();
+
+  /// Test hook: push a realtime event into the bloc.
+  void emitEvent(WorkOrderEvent event) => _events.add(event);
+
+  @override
+  Stream<WorkOrderEvent> watchChanges() => _events.stream;
 
   @override
   Future<List<WorkOrder>> loadWorkOrders() async {

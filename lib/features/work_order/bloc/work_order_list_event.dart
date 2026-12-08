@@ -1,5 +1,6 @@
 import 'package:equatable/equatable.dart';
 import 'package:seito_fix_flow/features/work_order/bloc/work_order_list_filter.dart';
+import 'package:seito_fix_flow/features/work_order/domain/entities/work_order_event.dart';
 
 sealed class WorkOrderListEvent extends Equatable {
   const WorkOrderListEvent();
@@ -23,4 +24,14 @@ final class WorkOrderListFilterChanged extends WorkOrderListEvent {
 
   @override
   List<Object?> get props => [filter];
+}
+
+/// Internal: a `/ws` push arrived and must be merged into the list.
+final class WorkOrderListPushReceived extends WorkOrderListEvent {
+  const WorkOrderListPushReceived(this.event);
+
+  final WorkOrderEvent event;
+
+  @override
+  List<Object?> get props => [event];
 }

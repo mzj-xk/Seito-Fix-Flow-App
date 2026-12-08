@@ -257,4 +257,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get errorServer => 'Server error. Please try again later.';
+
+  @override
+  String workOrderNewArrived(String jobNo) {
+    return 'New work order $jobNo';
+  }
 }

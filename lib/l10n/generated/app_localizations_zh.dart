@@ -249,6 +249,11 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get errorServer => '伺服器異常，請稍後重試';
+
+  @override
+  String workOrderNewArrived(String jobNo) {
+    return '新工單 $jobNo';
+  }
 }
 
 /// The translations for Chinese, as used in China (`zh_CN`).
@@ -496,6 +501,11 @@ class AppLocalizationsZhCn extends AppLocalizationsZh {
 
   @override
   String get errorServer => '服务器异常，请稍后重试';
+
+  @override
+  String workOrderNewArrived(String jobNo) {
+    return '新工单 $jobNo';
+  }
 }
 
 /// The translations for Chinese, as used in Taiwan (`zh_TW`).
@@ -743,4 +753,9 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
 
   @override
   String get errorServer => '伺服器異常，請稍後重試';
+
+  @override
+  String workOrderNewArrived(String jobNo) {
+    return '新工單 $jobNo';
+  }
 }

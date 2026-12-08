@@ -3,6 +3,7 @@ import 'package:seito_fix_flow/features/auth/domain/usecases/login.dart';
 import 'package:seito_fix_flow/features/auth/domain/usecases/logout.dart';
 import 'package:seito_fix_flow/features/work_order/domain/usecases/advance_work_order.dart';
 import 'package:seito_fix_flow/features/work_order/domain/usecases/load_work_orders.dart';
+import 'package:seito_fix_flow/features/work_order/domain/usecases/watch_work_orders.dart';
 
 import 'fake_auth_repository.dart';
 import 'fake_work_order_repository.dart';
@@ -23,6 +24,7 @@ AppDependencies testDependencies({
     login: Login(auth),
     logout: Logout(InMemorySessionStore()),
     loadWorkOrders: LoadWorkOrders(orders),
+    watchWorkOrders: WatchWorkOrders(orders),
     advanceWorkOrder: AdvanceWorkOrder(orders),
   );
 }
