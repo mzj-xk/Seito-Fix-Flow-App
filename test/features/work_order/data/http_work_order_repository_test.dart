@@ -3,8 +3,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:seito_fix_flow/features/work_order/data/repositories/http_work_order_repository.dart';
 import 'package:seito_fix_flow/features/work_order/domain/entities/work_order.dart';
 import 'package:seito_fix_flow/features/work_order/domain/failures/work_order_exception.dart';
+import 'package:seito_fix_flow/features/work_order/domain/state_machine/work_order_action.dart';
 import 'package:seito_fix_flow/shared/error/failure.dart';
-import 'package:seito_fix_flow/shared/network/api_logger.dart';
 
 import '../../../support/fake_api.dart';
 
@@ -131,24 +131,44 @@ void main() {
     );
   });
 
-  test('keeps status changes local until the backend exposes PATCH', () async {
+  test('applies an action through PATCH /work-orders/:id/status', () async {
     final adapter = FakeAdapter(
-      (_) async => jsonResponse(envelope(data: _orderJson()), 200),
+      (_) async => jsonResponse(
+        envelope(data: _orderJson(status: 'accepted')),
+        200,
+      ),
     );
-    final logger = RecordingLogger();
-    final repository = HttpWorkOrderRepository(
-      api: fakeApiClient(adapter),
-      logger: logger,
-    );
+    final repository = HttpWorkOrderRepository(api: fakeApiClient(adapter));
 
     final updated = await repository.updateStatus(
       orderId: 'wo-1',
-      status: WorkOrderStatus.accepted,
+      action: WorkOrderAction.accept,
     );
 
     expect(updated.status, WorkOrderStatus.accepted);
-    // No PATCH endpoint exists yet: only the detail GET was sent.
-    expect(adapter.requests.map((r) => r.method), everyElement('GET'));
-    expect(logger.first('workOrder.status.localOnly')?.level, ApiLogLevel.warn);
+    expect(adapter.lastRequest.method, 'PATCH');
+    expect(adapter.lastRequest.path, '/work-orders/wo-1/status');
+    expect(adapter.lastRequest.data, {'action': 'accept'});
+  });
+
+  test('maps 409002 to conflict so the UI can refresh', () async {
+    final adapter = FakeAdapter(
+      (_) async => jsonResponse(
+        envelope(code: 409002, message: 'Action not allowed from current status'),
+        409,
+      ),
+    );
+    final repository = HttpWorkOrderRepository(api: fakeApiClient(adapter));
+
+    await expectLater(
+      repository.updateStatus(
+        orderId: 'wo-1',
+        action: WorkOrderAction.depart,
+      ),
+      throwsA(
+        isA<WorkOrderException>()
+            .having((e) => e.failure.code, 'code', FailureCode.conflict),
+      ),
+    );
   });
 }

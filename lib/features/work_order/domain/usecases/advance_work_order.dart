@@ -22,10 +22,10 @@ class AdvanceWorkOrder {
         );
       }
 
-      final next = WorkOrderStateMachine.next(order.status, action);
+      // Server re-validates the transition and appends the audit row.
       return await _repository.updateStatus(
         orderId: orderId,
-        status: next,
+        action: action,
       );
     } on WorkOrderException {
       rethrow;

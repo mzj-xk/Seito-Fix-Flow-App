@@ -6,6 +6,8 @@
 import 'package:seito_fix_flow/features/work_order/domain/entities/work_order.dart';
 import 'package:seito_fix_flow/features/work_order/domain/failures/work_order_exception.dart';
 import 'package:seito_fix_flow/features/work_order/domain/repositories/work_order_repository.dart';
+import 'package:seito_fix_flow/features/work_order/domain/state_machine/work_order_action.dart';
+import 'package:seito_fix_flow/features/work_order/domain/state_machine/work_order_state_machine.dart';
 import 'package:seito_fix_flow/shared/error/failure.dart';
 
 /// MOCK：返回固定的 8 条演示工单，状态变更写回内存。
@@ -32,7 +34,7 @@ class FakeWorkOrderRepository implements WorkOrderRepository {
   @override
   Future<WorkOrder> updateStatus({
     required String orderId,
-    required WorkOrderStatus status,
+    required WorkOrderAction action,
   }) async {
     await _wait();
     final index = _orders.indexWhere((order) => order.id == orderId);
@@ -40,7 +42,14 @@ class FakeWorkOrderRepository implements WorkOrderRepository {
       throw const WorkOrderException(Failure(FailureCode.unknown));
     }
 
-    final updated = _orders[index].copyWith(status: status);
+    final current = _orders[index];
+    if (!WorkOrderStateMachine.can(current.status, action)) {
+      throw const WorkOrderException(Failure(FailureCode.illegalTransition));
+    }
+
+    final updated = current.copyWith(
+      status: WorkOrderStateMachine.next(current.status, action),
+    );
     _orders[index] = updated;
     return updated;
   }

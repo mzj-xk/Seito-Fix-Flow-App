@@ -36,7 +36,7 @@ class AppDependencies {
     );
 
     final authRepository = HttpAuthRepository(api: api, sessionStore: store);
-    final workOrderRepository = HttpWorkOrderRepository(api: api, logger: log);
+    final workOrderRepository = HttpWorkOrderRepository(api: api);
 
     return AppDependencies(
       authRepository: authRepository,

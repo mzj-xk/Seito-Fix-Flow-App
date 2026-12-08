@@ -1,12 +1,14 @@
 import 'package:seito_fix_flow/features/work_order/domain/entities/work_order.dart';
+import 'package:seito_fix_flow/features/work_order/domain/state_machine/work_order_action.dart';
 
 abstract interface class WorkOrderRepository {
   Future<List<WorkOrder>> loadWorkOrders();
 
   Future<WorkOrder> findById(String orderId);
 
+  /// Applies a state-machine action; the server validates and audits it.
   Future<WorkOrder> updateStatus({
     required String orderId,
-    required WorkOrderStatus status,
+    required WorkOrderAction action,
   });
 }

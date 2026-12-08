@@ -77,6 +77,21 @@ class ApiClient {
     );
   }
 
+  Future<T> patch<T>(
+    String path, {
+    Object? body,
+    Map<String, String>? headers,
+    required T Function(Object? data) parse,
+  }) {
+    return _send(
+      method: 'PATCH',
+      path: path,
+      body: body,
+      headers: headers,
+      parse: parse,
+    );
+  }
+
   Future<T> _send<T>({
     required String method,
     required String path,

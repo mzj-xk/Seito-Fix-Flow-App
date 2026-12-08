@@ -267,15 +267,17 @@ lib/features/work_order/data/
 - 测试夹具移到 `test/support/`，仍带 `MOCK DATA` 头，只被测试引用；
 - `test/architecture/mock_marker_test.dart` 仍守卫「lib 内若出现 fake 必须带标记」。
 
-### 6.6 状态回写（重要限制）
+### 6.6 状态回写（已接入）
 
-后端**尚未提供** `PATCH /work-orders/:id/status`。当前
-`HttpWorkOrderRepository.updateStatus` 只把新状态存在内存里，并记录
-`workOrder.status.localOnly` 警告日志：
+`PATCH /work-orders/:id/status`，body `{ "action": "<动作名>", "remark": "可选" }`。
 
-- App 流程可以继续演示（接单 → 前往 → 到场 …）；
-- 状态**不会持久化**，重启/刷新即丢失；
-- 后端补上接口后，把该方法改成 PATCH 调用并删除内存表即可（代码里有 `TODO(api)`）。
+- `HttpWorkOrderRepository.updateStatus` 传的是**动作**，不是目标状态；目标状态由服务端状态机决定；
+- 服务端在事务里「行锁 → 校验迁移 → 更新状态 → 写 `work_order_status_changes`」，
+  成功后广播 `work_order.updated`；
+- 非法迁移返回 `409002`（并发抢锁失败也算），App 映射成 `FailureCode.conflict`，
+  详情页提示「数据已变化，请刷新后重试」；
+- App 端 `WorkOrderStateMachine` 仍保留，用于**提前拦截**（少发一次请求）；
+  **两端迁移表必须同步修改**，服务端为准。
 
 ## 7. 接口清单（App 本期用）
 
@@ -285,7 +287,7 @@ lib/features/work_order/data/
 | GET | `/auth/me` | 当前用户 |
 | GET | `/work-orders` | 列表；`status` / `keyword` / `page` / `pageSize` |
 | GET | `/work-orders/:id` | 详情 |
-| PATCH | `/work-orders/:id/status` | **后端未实现**；App 目前本地暂存状态（见 §6.6） |
+| PATCH | `/work-orders/:id/status` | 动作回写：`{ action, remark? }` → 完整工单；非法流转 `409002` |
 
 **工单字段**（与 `WorkOrder` 实体一致）：
 
