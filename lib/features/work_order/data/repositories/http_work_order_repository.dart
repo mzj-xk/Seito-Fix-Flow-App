@@ -1,9 +1,11 @@
 import 'dart:async';
 
+import 'package:seito_fix_flow/features/work_order/data/dto/work_order_history_dto.dart';
 import 'package:seito_fix_flow/features/work_order/data/dto/work_order_dto.dart';
 import 'package:seito_fix_flow/features/work_order/data/realtime/work_order_socket.dart';
 import 'package:seito_fix_flow/features/work_order/domain/entities/work_order.dart';
 import 'package:seito_fix_flow/features/work_order/domain/entities/work_order_event.dart';
+import 'package:seito_fix_flow/features/work_order/domain/entities/work_order_history.dart';
 import 'package:seito_fix_flow/features/work_order/domain/failures/work_order_exception.dart';
 import 'package:seito_fix_flow/features/work_order/domain/repositories/work_order_repository.dart';
 import 'package:seito_fix_flow/features/work_order/domain/state_machine/work_order_action.dart';
@@ -24,6 +26,29 @@ class HttpWorkOrderRepository implements WorkOrderRepository {
 
   final ApiClient _api;
   final WorkOrderSocket? _socket;
+
+  @override
+  Future<List<WorkOrderHistoryItem>> loadHistory(String orderId) async {
+    try {
+      final items = await _api.get<List<WorkOrderHistoryItem>>(
+        '/work-orders/$orderId/history',
+        parse: (data) {
+          if (data is! List) {
+            throw const FormatException('Malformed history payload');
+          }
+          return data
+              .whereType<Map<String, dynamic>>()
+              .map((json) => WorkOrderHistoryDto.fromJson(json).toEntity())
+              .toList(growable: false);
+        },
+      );
+      return items;
+    } on ApiException catch (error) {
+      throw WorkOrderException(Failure(error.failureCode));
+    } on FormatException {
+      throw const WorkOrderException(Failure(FailureCode.unknown));
+    }
+  }
 
   @override
   Stream<WorkOrderEvent> watchChanges() {

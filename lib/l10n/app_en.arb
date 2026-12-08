@@ -333,5 +333,13 @@
         "type": "String"
       }
     }
+  },
+  "workOrderTimeline": "Status timeline",
+  "@workOrderTimeline": {
+    "description": "Work order detail: status history section title"
+  },
+  "workOrderTimelineEmpty": "No status changes yet",
+  "@workOrderTimelineEmpty": {
+    "description": "Work order detail: empty status history"
   }
 }

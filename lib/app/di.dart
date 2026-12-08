@@ -2,6 +2,7 @@ import 'package:seito_fix_flow/features/auth/data/repositories/http_auth_reposit
 import 'package:seito_fix_flow/features/auth/domain/repositories/auth_repository.dart';
 import 'package:seito_fix_flow/features/auth/domain/usecases/login.dart';
 import 'package:seito_fix_flow/features/auth/domain/usecases/logout.dart';
+import 'package:seito_fix_flow/features/auth/domain/usecases/restore_session.dart';
 import 'package:seito_fix_flow/features/work_order/data/realtime/work_order_socket.dart';
 import 'package:seito_fix_flow/features/work_order/data/repositories/http_work_order_repository.dart';
 import 'package:seito_fix_flow/features/work_order/domain/repositories/work_order_repository.dart';
@@ -20,6 +21,7 @@ class AppDependencies {
     required this.workOrderRepository,
     required this.login,
     required this.logout,
+    required this.restoreSession,
     required this.loadWorkOrders,
     required this.watchWorkOrders,
     required this.advanceWorkOrder,
@@ -52,6 +54,7 @@ class AppDependencies {
       workOrderRepository: workOrderRepository,
       login: Login(authRepository),
       logout: Logout(store, onLoggedOut: socket.disconnect),
+      restoreSession: RestoreSession(authRepository, store),
       loadWorkOrders: LoadWorkOrders(workOrderRepository),
       watchWorkOrders: WatchWorkOrders(workOrderRepository),
       advanceWorkOrder: AdvanceWorkOrder(workOrderRepository),
@@ -62,6 +65,7 @@ class AppDependencies {
   final WorkOrderRepository workOrderRepository;
   final Login login;
   final Logout logout;
+  final RestoreSession restoreSession;
   final LoadWorkOrders loadWorkOrders;
   final WatchWorkOrders watchWorkOrders;
   final AdvanceWorkOrder advanceWorkOrder;

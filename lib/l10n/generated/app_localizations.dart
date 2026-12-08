@@ -585,6 +585,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'New work order {jobNo}'**
   String workOrderNewArrived(String jobNo);
+
+  /// Work order detail: status history section title
+  ///
+  /// In en, this message translates to:
+  /// **'Status timeline'**
+  String get workOrderTimeline;
+
+  /// Work order detail: empty status history
+  ///
+  /// In en, this message translates to:
+  /// **'No status changes yet'**
+  String get workOrderTimelineEmpty;
 }
 
 class _AppLocalizationsDelegate

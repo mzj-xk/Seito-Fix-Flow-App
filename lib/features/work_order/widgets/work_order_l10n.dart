@@ -40,4 +40,14 @@ extension WorkOrderL10n on BuildContext {
         WorkOrderAction.reassign => l10n.workOrderActionReassign,
         WorkOrderAction.cancel => l10n.workOrderActionCancel,
       };
+
+  /// 历史记录里的动作是字符串；未知动作回退原值，避免新动作导致崩溃。
+  String workOrderActionLabelByName(String name) {
+    for (final action in WorkOrderAction.values) {
+      if (action.name == name) {
+        return workOrderActionLabel(action);
+      }
+    }
+    return name;
+  }
 }

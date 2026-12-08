@@ -7,6 +7,7 @@ import 'dart:async';
 
 import 'package:seito_fix_flow/features/work_order/domain/entities/work_order.dart';
 import 'package:seito_fix_flow/features/work_order/domain/entities/work_order_event.dart';
+import 'package:seito_fix_flow/features/work_order/domain/entities/work_order_history.dart';
 import 'package:seito_fix_flow/features/work_order/domain/failures/work_order_exception.dart';
 import 'package:seito_fix_flow/features/work_order/domain/repositories/work_order_repository.dart';
 import 'package:seito_fix_flow/features/work_order/domain/state_machine/work_order_action.dart';
@@ -29,6 +30,10 @@ class FakeWorkOrderRepository implements WorkOrderRepository {
 
   @override
   Stream<WorkOrderEvent> watchChanges() => _events.stream;
+
+  /// 测试默认返回空时间线；需要断言时在子类里覆盖。
+  @override
+  Future<List<WorkOrderHistoryItem>> loadHistory(String orderId) async => const [];
 
   @override
   Future<List<WorkOrder>> loadWorkOrders() async {

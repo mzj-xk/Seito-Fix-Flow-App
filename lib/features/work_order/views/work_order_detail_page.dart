@@ -9,6 +9,7 @@ import 'package:seito_fix_flow/features/work_order/domain/entities/work_order.da
 import 'package:seito_fix_flow/features/work_order/domain/repositories/work_order_repository.dart';
 import 'package:seito_fix_flow/features/work_order/domain/state_machine/work_order_state_machine.dart';
 import 'package:seito_fix_flow/features/work_order/domain/usecases/advance_work_order.dart';
+import 'package:seito_fix_flow/features/work_order/domain/usecases/load_work_order_history.dart';
 import 'package:seito_fix_flow/features/work_order/widgets/work_order_l10n.dart';
 import 'package:seito_fix_flow/features/work_order/widgets/work_order_status_chip.dart';
 import 'package:seito_fix_flow/l10n/l10n.dart';
@@ -32,7 +33,8 @@ class WorkOrderDetailPage extends StatelessWidget {
       create: (_) => WorkOrderDetailBloc(
         order: order,
         advanceWorkOrder: AdvanceWorkOrder(repository),
-      ),
+        loadHistory: LoadWorkOrderHistory(repository),
+      )..add(const WorkOrderDetailHistoryRequested()),
       child: const _WorkOrderDetailBody(),
     );
   }
@@ -136,6 +138,8 @@ class _DetailView extends StatelessWidget {
               ),
             ),
           ),
+          const SizedBox(height: Insets.lg),
+          _TimelineCard(state: state),
         ],
       ),
       bottomNavigationBar: _ActionBar(state: state),
@@ -271,4 +275,94 @@ Future<void> _copyToClipboard(BuildContext context, String value) async {
     ..showSnackBar(
       SnackBar(content: Text(context.l10n.commonCopied)),
     );
+}
+
+/// 状态时间线：只渲染 state，不含业务判断。
+class _TimelineCard extends StatelessWidget {
+  const _TimelineCard({required this.state});
+
+  final WorkOrderDetailState state;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.appColors;
+    final textTheme = Theme.of(context).textTheme;
+
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(Insets.xl),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              context.l10n.workOrderTimeline,
+              style: textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w600),
+            ),
+            const SizedBox(height: Insets.md),
+            if (state.isHistoryLoading)
+              const Center(child: CircularProgressIndicator())
+            else if (state.historyFailure != null)
+              Text(
+                context.messageFor(state.historyFailure!.code),
+                style: textTheme.bodyMedium?.copyWith(color: colors.danger),
+              )
+            else if (state.history.isEmpty)
+              Text(
+                context.l10n.workOrderTimelineEmpty,
+                style: textTheme.bodyMedium?.copyWith(
+                  color: colors.textSecondary,
+                ),
+              )
+            else
+              ...state.history.map(
+                (item) => Padding(
+                  padding: const EdgeInsets.only(bottom: Insets.md),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
+                        children: [
+                          Expanded(
+                            child: Text(
+                              context.workOrderActionLabelByName(item.action),
+                              style: textTheme.bodyMedium?.copyWith(
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                          ),
+                          Text(
+                            DateFormat('MM-dd HH:mm').format(item.createdAt),
+                            style: textTheme.bodySmall?.copyWith(
+                              color: colors.textSecondary,
+                            ),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 2),
+                      Text(
+                        '${context.workOrderStatusLabel(item.fromStatus)} → '
+                        '${context.workOrderStatusLabel(item.toStatus)}',
+                        style: textTheme.bodySmall?.copyWith(
+                          color: colors.textSecondary,
+                        ),
+                      ),
+                      if (item.operatorName != null || item.remark != null)
+                        Text(
+                          [
+                            if (item.operatorName != null) item.operatorName!,
+                            if (item.remark != null) item.remark!,
+                          ].join(' · '),
+                          style: textTheme.bodySmall?.copyWith(
+                            color: colors.textSecondary,
+                          ),
+                        ),
+                    ],
+                  ),
+                ),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
 }

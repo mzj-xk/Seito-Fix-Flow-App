@@ -262,4 +262,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String workOrderNewArrived(String jobNo) {
     return 'New work order $jobNo';
   }
+
+  @override
+  String get workOrderTimeline => 'Status timeline';
+
+  @override
+  String get workOrderTimelineEmpty => 'No status changes yet';
 }

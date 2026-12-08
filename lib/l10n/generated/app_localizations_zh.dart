@@ -254,6 +254,12 @@ class AppLocalizationsZh extends AppLocalizations {
   String workOrderNewArrived(String jobNo) {
     return '新工單 $jobNo';
   }
+
+  @override
+  String get workOrderTimeline => '狀態時間線';
+
+  @override
+  String get workOrderTimelineEmpty => '暫無狀態變更';
 }
 
 /// The translations for Chinese, as used in China (`zh_CN`).
@@ -506,6 +512,12 @@ class AppLocalizationsZhCn extends AppLocalizationsZh {
   String workOrderNewArrived(String jobNo) {
     return '新工单 $jobNo';
   }
+
+  @override
+  String get workOrderTimeline => '状态时间线';
+
+  @override
+  String get workOrderTimelineEmpty => '暂无状态变更';
 }
 
 /// The translations for Chinese, as used in Taiwan (`zh_TW`).
@@ -758,4 +770,10 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
   String workOrderNewArrived(String jobNo) {
     return '新工單 $jobNo';
   }
+
+  @override
+  String get workOrderTimeline => '狀態時間線';
+
+  @override
+  String get workOrderTimelineEmpty => '暫無狀態變更';
 }

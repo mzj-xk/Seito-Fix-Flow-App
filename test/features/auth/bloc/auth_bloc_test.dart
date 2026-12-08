@@ -8,6 +8,7 @@ import '../../../support/in_memory_session_store.dart';
 import 'package:seito_fix_flow/shared/entities/user.dart';
 import 'package:seito_fix_flow/features/auth/domain/usecases/login.dart';
 import 'package:seito_fix_flow/features/auth/domain/usecases/logout.dart';
+import 'package:seito_fix_flow/features/auth/domain/usecases/restore_session.dart';
 import 'package:seito_fix_flow/shared/error/failure.dart';
 
 void main() {
@@ -116,5 +117,54 @@ void main() {
       expect(session.token, isNull);
       expect(session.user, isNull);
     },
+  );
+
+  blocTest<AuthBloc, AuthState>(
+    'restores a saved session and emits authenticated',
+    build: () => AuthBloc(
+      login: login,
+      logout: logout,
+      restoreSession: RestoreSession(
+        const FakeAuthRepository(delay: Duration.zero),
+        InMemorySessionStore(token: 'token-abc'),
+      ),
+    ),
+    act: (bloc) => bloc.add(const AuthSessionRestoreRequested()),
+    wait: const Duration(milliseconds: 50),
+    expect: () => [isA<AuthRestoring>(), isA<AuthAuthenticated>()],
+  );
+
+  blocTest<AuthBloc, AuthState>(
+    'stays on the login page when there is no saved token',
+    build: () => AuthBloc(
+      login: login,
+      logout: logout,
+      restoreSession: RestoreSession(
+        const FakeAuthRepository(delay: Duration.zero),
+        InMemorySessionStore(),
+      ),
+    ),
+    act: (bloc) => bloc.add(const AuthSessionRestoreRequested()),
+    wait: const Duration(milliseconds: 50),
+    expect: () => [isA<AuthRestoring>(), isA<AuthInitial>()],
+  );
+
+  blocTest<AuthBloc, AuthState>(
+    'clears an expired session and returns to login',
+    build: () {
+      session = InMemorySessionStore(token: 'expired');
+      return AuthBloc(
+        login: login,
+        logout: logout,
+        restoreSession: RestoreSession(
+          const FailingMeAuthRepository(FailureCode.unauthenticated),
+          session,
+        ),
+      );
+    },
+    act: (bloc) => bloc.add(const AuthSessionRestoreRequested()),
+    wait: const Duration(milliseconds: 50),
+    expect: () => [isA<AuthRestoring>(), isA<AuthInitial>()],
+    verify: (_) => expect(session.token, isNull),
   );
 }

@@ -24,3 +24,8 @@ final class AuthLoginSubmitted extends AuthEvent {
 final class AuthLogoutRequested extends AuthEvent {
   const AuthLogoutRequested();
 }
+
+/// 启动时尝试用本地 token 恢复会话。
+final class AuthSessionRestoreRequested extends AuthEvent {
+  const AuthSessionRestoreRequested();
+}

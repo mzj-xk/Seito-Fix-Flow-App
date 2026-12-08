@@ -265,6 +265,23 @@ lib/features/work_order/data/
 - query / body 只记**字段名**，不记值（客户名、电话、地址都在值里）；
 - 失败必带 `kind` / `code` / `status` / `traceId` / `durationMs`，5xx 用 `error` 级。
 
+### 6.3.1 会话恢复（已接入）
+
+启动时 `AuthGate` 先进入 `AuthRestoring`（启动页），`RestoreSession` 用例：
+
+| 情况 | 行为 |
+|---|---|
+| 无 token | 回登录页 |
+| token 有效（`/auth/me` 200） | 直接进工单列表，并刷新本地缓存的显示名 |
+| `401002/003/004` | 清 SessionStore → 登录页 |
+| 网络失败 / 5xx | **保留 token** → 登录页（下次启动再试，避免断网即登出） |
+
+### 6.3.2 状态时间线（已接入）
+
+`GET /work-orders/:id/history` → `WorkOrderHistoryItem[]`（升序）。
+详情页在「问题描述」下方展示：动作（本地化，未知动作回退原值）、状态迁移、操作人、备注、时间。
+状态回写成功后自动重新拉取时间线。
+
 ### 6.4 Token 存储
 
 `SharedPreferencesSessionStore`（临时方案）：登录成功写 token + user，登出/401 清空。

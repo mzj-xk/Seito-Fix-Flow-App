@@ -44,4 +44,28 @@ class HttpAuthRepository implements AuthRepository {
       throw const AuthException(Failure(FailureCode.unknown));
     }
   }
+
+  @override
+  Future<User> me() async {
+    try {
+      final dto = await _api.get<UserDto>(
+        '/auth/me',
+        parse: (data) {
+          if (data is! Map<String, dynamic>) {
+            throw const FormatException('Malformed user payload');
+          }
+          return UserDto.fromJson(data);
+        },
+      );
+
+      final user = dto.toEntity();
+      // 管理员可能改过显示名，回写一次本地缓存。
+      await _session.writeUser(user);
+      return user;
+    } on ApiException catch (error) {
+      throw AuthException(Failure(error.failureCode));
+    } on FormatException {
+      throw const AuthException(Failure(FailureCode.unknown));
+    }
+  }
 }

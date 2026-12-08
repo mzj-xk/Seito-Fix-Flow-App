@@ -16,3 +16,8 @@ final class WorkOrderActionPressed extends WorkOrderDetailEvent {
   @override
   List<Object?> get props => [action];
 }
+
+/// 打开详情时加载状态时间线。
+final class WorkOrderDetailHistoryRequested extends WorkOrderDetailEvent {
+  const WorkOrderDetailHistoryRequested();
+}

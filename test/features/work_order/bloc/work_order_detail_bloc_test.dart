@@ -5,8 +5,10 @@ import 'package:seito_fix_flow/features/work_order/bloc/work_order_detail_event.
 import 'package:seito_fix_flow/features/work_order/bloc/work_order_detail_state.dart';
 import '../../../support/fake_work_order_repository.dart';
 import 'package:seito_fix_flow/features/work_order/domain/entities/work_order.dart';
+import 'package:seito_fix_flow/features/work_order/domain/entities/work_order_history.dart';
 import 'package:seito_fix_flow/features/work_order/domain/state_machine/work_order_action.dart';
 import 'package:seito_fix_flow/features/work_order/domain/usecases/advance_work_order.dart';
+import 'package:seito_fix_flow/features/work_order/domain/usecases/load_work_order_history.dart';
 import 'package:seito_fix_flow/shared/error/failure.dart';
 
 void main() {
@@ -86,4 +88,44 @@ void main() {
       ),
     ],
   );
+
+  test('loads the status history into the state', () async {
+    final historyRepository = _HistoryRepository([
+      WorkOrderHistoryItem(
+        id: 'h-1',
+        fromStatus: WorkOrderStatus.pending,
+        toStatus: WorkOrderStatus.accepted,
+        action: 'accept',
+        operatorId: 'u-1',
+        operatorName: 'Mike Mai',
+        createdAt: DateTime(2026, 12, 8, 10, 52),
+      ),
+    ]);
+
+    final bloc = WorkOrderDetailBloc(
+      order: (await repository.findById('1')),
+      advanceWorkOrder: AdvanceWorkOrder(repository),
+      loadHistory: LoadWorkOrderHistory(historyRepository),
+    );
+
+    bloc.add(const WorkOrderDetailHistoryRequested());
+    await Future<void>.delayed(Duration.zero);
+    await Future<void>.delayed(Duration.zero);
+
+    expect(bloc.state.isHistoryLoading, isFalse);
+    expect(bloc.state.history, hasLength(1));
+    expect(bloc.state.history.first.action, 'accept');
+    expect(bloc.state.history.first.operatorName, 'Mike Mai');
+
+    await bloc.close();
+  });
+}
+
+class _HistoryRepository extends FakeWorkOrderRepository {
+  _HistoryRepository(this.items) : super(delay: Duration.zero);
+
+  final List<WorkOrderHistoryItem> items;
+
+  @override
+  Future<List<WorkOrderHistoryItem>> loadHistory(String orderId) async => items;
 }

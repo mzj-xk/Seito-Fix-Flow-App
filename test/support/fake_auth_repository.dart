@@ -33,4 +33,23 @@ class FakeAuthRepository implements AuthRepository {
 
     throw const AuthException(Failure(FailureCode.invalidCredentials));
   }
+
+  /// 测试用：固定返回演示用户；需要「token 失效」时用 [FailingMeAuthRepository]。
+  @override
+  Future<User> me() async {
+    if (delay > Duration.zero) {
+      await Future<void>.delayed(delay);
+    }
+    return const User(id: 'E001', name: 'Mike Mai', role: UserRole.engineer);
+  }
+}
+
+/// 测试用：`/auth/me` 返回指定失败（例如 token 过期）。
+class FailingMeAuthRepository extends FakeAuthRepository {
+  const FailingMeAuthRepository(this.code, {super.delay = Duration.zero});
+
+  final FailureCode code;
+
+  @override
+  Future<User> me() async => throw AuthException(Failure(code));
 }

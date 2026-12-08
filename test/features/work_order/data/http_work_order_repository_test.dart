@@ -171,4 +171,62 @@ void main() {
       ),
     );
   });
+
+  test('loads the status history, oldest first', () async {
+    final adapter = FakeAdapter(
+      (_) async => jsonResponse(
+        envelope(
+          data: [
+            {
+              'id': 'h-1',
+              'fromStatus': 'pending',
+              'toStatus': 'accepted',
+              'action': 'accept',
+              'operatorId': 'u-1',
+              'operatorName': 'Mike Mai',
+              'remark': null,
+              'createdAt': '2026-12-08T10:52:15.826Z',
+            },
+            {
+              'id': 'h-2',
+              'fromStatus': 'accepted',
+              'toStatus': 'enRoute',
+              'action': 'depart',
+              'operatorId': 'u-1',
+              'operatorName': 'Mike Mai',
+              'remark': '客户要求上午到',
+              'createdAt': '2026-12-08T11:00:00.000Z',
+            },
+          ],
+        ),
+        200,
+      ),
+    );
+    final repository = HttpWorkOrderRepository(api: fakeApiClient(adapter));
+
+    final items = await repository.loadHistory('wo-1');
+
+    expect(items, hasLength(2));
+    expect(items.first.action, 'accept');
+    expect(items.first.fromStatus, WorkOrderStatus.pending);
+    expect(items.first.toStatus, WorkOrderStatus.accepted);
+    expect(items.first.operatorName, 'Mike Mai');
+    expect(items.last.remark, '客户要求上午到');
+    expect(items.first.createdAt.isUtc, isFalse);
+    expect(adapter.lastRequest.path, '/work-orders/wo-1/history');
+  });
+
+  test('maps a history failure to the domain exception', () async {
+    final adapter = FakeAdapter(
+      (_) async => jsonResponse(envelope(code: 404001, message: 'not found'), 404),
+    );
+    final repository = HttpWorkOrderRepository(api: fakeApiClient(adapter));
+
+    await expectLater(
+      repository.loadHistory('missing'),
+      throwsA(
+        isA<WorkOrderException>().having((e) => e.failure.code, 'code', FailureCode.notFound),
+      ),
+    );
+  });
 }

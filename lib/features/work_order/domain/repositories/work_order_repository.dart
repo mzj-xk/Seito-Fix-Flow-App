@@ -1,11 +1,15 @@
 import 'package:seito_fix_flow/features/work_order/domain/entities/work_order.dart';
 import 'package:seito_fix_flow/features/work_order/domain/entities/work_order_event.dart';
+import 'package:seito_fix_flow/features/work_order/domain/entities/work_order_history.dart';
 import 'package:seito_fix_flow/features/work_order/domain/state_machine/work_order_action.dart';
 
 abstract interface class WorkOrderRepository {
   Future<List<WorkOrder>> loadWorkOrders();
 
   Future<WorkOrder> findById(String orderId);
+
+  /// Audited status transitions, oldest first.
+  Future<List<WorkOrderHistoryItem>> loadHistory(String orderId);
 
   /// Push channel (`/ws`): new / updated work orders from the backend.
   Stream<WorkOrderEvent> watchChanges();

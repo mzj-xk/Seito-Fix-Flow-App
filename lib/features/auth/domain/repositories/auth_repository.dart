@@ -5,4 +5,7 @@ abstract interface class AuthRepository {
     required String account,
     required String password,
   });
+
+  /// Validates the stored token and returns the current profile.
+  Future<User> me();
 }

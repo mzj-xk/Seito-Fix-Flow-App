@@ -17,6 +17,11 @@ final class AuthSubmitting extends AuthState {
   const AuthSubmitting();
 }
 
+/// 正在校验本地 token（显示启动页，避免闪一下登录页）。
+final class AuthRestoring extends AuthState {
+  const AuthRestoring();
+}
+
 final class AuthAuthenticated extends AuthState {
   const AuthAuthenticated(this.user);
 
