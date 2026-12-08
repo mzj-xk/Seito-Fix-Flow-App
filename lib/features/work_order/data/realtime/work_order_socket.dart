@@ -147,6 +147,12 @@ class WorkOrderSocket {
       _logger.log(ApiLogLevel.warn, 'socket.badMessage', fields: {'event': event});
       return;
     }
+    // 只记事件类型和工单号，不记客户名/地址等 PII。
+    _logger.log(
+      ApiLogLevel.debug,
+      'socket.event',
+      fields: {'type': parsed.type.name, 'jobNo': parsed.order.jobNo},
+    );
     if (!_controller.isClosed) {
       _controller.add(parsed);
     }
