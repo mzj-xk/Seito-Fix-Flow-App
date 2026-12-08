@@ -1,6 +1,6 @@
 # App API 契约（给 fix_flow_app agent）
 
-> 对齐 [`../../fix_flow_service/fix_flow_service.md`](../../fix_flow_service/fix_flow_service.md) §6。
+> 对齐 [`../../fix_flow_service/docs/fix_flow_service.md`](../../fix_flow_service/docs/fix_flow_service.md) §6。
 > 后端目前是临时 Node/TS，之后也可能迁 Java；**App 只依赖本契约**，不依赖实现语言。
 
 ## 1. 基本约定
