@@ -319,7 +319,7 @@ lib/features/work_order/data/
 | GET | `/work-orders/:id` | 详情 |
 | PATCH | `/work-orders/:id/status` | 动作回写：`{ action, remark? }` → 完整工单；非法流转 `409002` |
 
-**工单字段**（与 `WorkOrder` 实体一致）：
+**工单字段**（与 `WorkOrder` 实体一致；`customerId` 为新增，其余客户字段由服务端 join 补全）：
 
 ```json
 {
