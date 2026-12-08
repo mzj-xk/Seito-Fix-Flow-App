@@ -26,7 +26,7 @@ void main() {
     'should emit submitting then authenticated when credentials are valid',
     build: () => AuthBloc(login: login, logout: logout),
     act: (bloc) => bloc.add(
-      const AuthLoginSubmitted(account: 'mm', password: '123456'),
+      const AuthLoginSubmitted(account: '0088001', password: '123456'),
     ),
     expect: () => [
       isA<AuthSubmitting>(),
@@ -55,7 +55,7 @@ void main() {
     'should emit failure when the password is too short',
     build: () => AuthBloc(login: login, logout: logout),
     act: (bloc) => bloc.add(
-      const AuthLoginSubmitted(account: 'mm', password: '123'),
+      const AuthLoginSubmitted(account: '0088001', password: '123'),
     ),
     expect: () => [
       isA<AuthSubmitting>(),
@@ -71,7 +71,7 @@ void main() {
     'should emit failure when the credentials are invalid',
     build: () => AuthBloc(login: login, logout: logout),
     act: (bloc) => bloc.add(
-      const AuthLoginSubmitted(account: 'mm', password: '000000'),
+      const AuthLoginSubmitted(account: '0088001', password: '000000'),
     ),
     expect: () => [
       isA<AuthSubmitting>(),
@@ -87,8 +87,8 @@ void main() {
     'should drop duplicate login events while one is running',
     build: () => AuthBloc(login: login, logout: logout),
     act: (bloc) => bloc
-      ..add(const AuthLoginSubmitted(account: 'mm', password: '123456'))
-      ..add(const AuthLoginSubmitted(account: 'mm', password: '123456')),
+      ..add(const AuthLoginSubmitted(account: '0088001', password: '123456'))
+      ..add(const AuthLoginSubmitted(account: '0088001', password: '123456')),
     expect: () => [
       isA<AuthSubmitting>(),
       isA<AuthAuthenticated>(),

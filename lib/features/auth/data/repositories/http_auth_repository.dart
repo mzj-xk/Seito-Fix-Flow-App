@@ -25,7 +25,7 @@ class HttpAuthRepository implements AuthRepository {
     try {
       final response = await _api.post<LoginResponseDto>(
         '/auth/login',
-        body: {'username': account, 'password': password},
+        body: {'employeeCode': account, 'password': password},
         parse: (data) {
           if (data is! Map<String, dynamic>) {
             throw const FormatException('Malformed login payload');

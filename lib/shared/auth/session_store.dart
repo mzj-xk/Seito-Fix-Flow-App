@@ -60,6 +60,9 @@ class SharedPreferencesSessionStore implements SessionStore {
         id: id,
         name: name,
         role: _parseRole(role),
+        employeeCode: json['employeeCode'] is String
+            ? json['employeeCode'] as String
+            : null,
       );
     } on FormatException {
       return null;
@@ -71,7 +74,12 @@ class SharedPreferencesSessionStore implements SessionStore {
     final prefs = await _prefs;
     await prefs.setString(
       _userKey,
-      jsonEncode({'id': user.id, 'name': user.name, 'role': user.role.name}),
+      jsonEncode({
+        'id': user.id,
+        'name': user.name,
+        'role': user.role.name,
+        'employeeCode': user.employeeCode,
+      }),
     );
   }
 

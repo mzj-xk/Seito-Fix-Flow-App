@@ -46,7 +46,7 @@ void main() {
     test('business code drives the failure code', () {
       const error = ApiException(
         kind: ApiErrorKind.business,
-        message: 'Incorrect username or password',
+        message: 'Incorrect employee code or password',
         code: 401001,
       );
 

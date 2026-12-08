@@ -31,7 +31,7 @@ Widget _app() {
 }
 
 Future<void> _signIn(WidgetTester tester) async {
-  await tester.enterText(find.byType(TextFormField).at(0), 'mm');
+  await tester.enterText(find.byType(TextFormField).at(0), '0088001');
   await tester.enterText(find.byType(TextFormField).at(1), '123456');
   await tester.tap(find.text('Sign in'));
   await tester.pumpAndSettle();
@@ -61,7 +61,7 @@ void main() {
       (tester) async {
     await tester.pumpWidget(_app());
 
-    await tester.enterText(find.byType(TextFormField).at(0), 'mm');
+    await tester.enterText(find.byType(TextFormField).at(0), '0088001');
     await tester.enterText(find.byType(TextFormField).at(1), '000000');
     await tester.tap(find.text('Sign in'));
     await tester.pumpAndSettle();

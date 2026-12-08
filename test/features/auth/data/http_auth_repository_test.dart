@@ -12,7 +12,6 @@ Map<String, dynamic> _loginPayload() => {
       'accessToken': 'token-abc',
       'user': {
         'id': 'u-1',
-        'username': 'mm',
         'displayName': 'Mike Mai',
         'role': 'engineer',
       },
@@ -27,7 +26,7 @@ void main() {
       sessionStore: session,
     );
 
-    final user = await repository.login(account: 'mm', password: '123456');
+    final user = await repository.login(account: '0088001', password: '123456');
 
     expect(user.id, 'u-1');
     expect(user.name, 'Mike Mai');
@@ -36,13 +35,16 @@ void main() {
     expect(session.user?.name, 'Mike Mai');
 
     expect(adapter.lastRequest.path, '/auth/login');
-    expect(adapter.lastRequest.data, {'username': 'mm', 'password': '123456'});
+    expect(adapter.lastRequest.data, {
+      'employeeCode': '0088001',
+      'password': '123456',
+    });
   });
 
   test('maps 401001 to invalidCredentials', () async {
     final adapter = FakeAdapter(
       (_) async => jsonResponse(
-        envelope(code: 401001, message: 'Incorrect username or password'),
+        envelope(code: 401001, message: 'Incorrect employee code or password'),
         401,
       ),
     );
@@ -52,7 +54,7 @@ void main() {
     );
 
     await expectLater(
-      repository.login(account: 'mm', password: 'wrong'),
+      repository.login(account: '0088001', password: 'wrong'),
       throwsA(
         isA<AuthException>()
             .having((e) => e.failure.code, 'code', FailureCode.invalidCredentials),
@@ -73,7 +75,7 @@ void main() {
     );
 
     await expectLater(
-      repository.login(account: 'mm', password: '123456'),
+      repository.login(account: '0088001', password: '123456'),
       throwsA(
         isA<AuthException>().having((e) => e.failure.code, 'code', FailureCode.network),
       ),
@@ -90,7 +92,7 @@ void main() {
     );
 
     await expectLater(
-      repository.login(account: 'mm', password: '123456'),
+      repository.login(account: '0088001', password: '123456'),
       throwsA(
         isA<AuthException>().having((e) => e.failure.code, 'code', FailureCode.server),
       ),
@@ -107,7 +109,7 @@ void main() {
     );
 
     await expectLater(
-      repository.login(account: 'mm', password: '123456'),
+      repository.login(account: '0088001', password: '123456'),
       throwsA(
         isA<AuthException>().having((e) => e.failure.code, 'code', FailureCode.unknown),
       ),
@@ -124,7 +126,7 @@ void main() {
     );
 
     await expectLater(
-      repository.login(account: 'mm', password: '123456'),
+      repository.login(account: '0088001', password: '123456'),
       throwsA(
         isA<AuthException>().having((e) => e.failure.code, 'code', FailureCode.unknown),
       ),

@@ -59,8 +59,8 @@
     "accessToken": "eyJ...",
     "user": {
       "id": "u_1",
-      "username": "mm",
       "displayName": "Mike Mai",
+      "employeeCode": "0088001",
       "role": "engineer"
     }
   },
@@ -76,7 +76,7 @@
 ```json
 {
   "code": 401001,
-  "message": "Incorrect username or password",
+  "message": "Incorrect employee code or password",
   "data": null,
   "traceId": "0b9c7f3e-...",
   "timestamp": "2026-12-08T10:30:00.000Z"
@@ -348,7 +348,7 @@ lib/features/work_order/data/
 
 | 方法 | 路径 | 说明 |
 |---|---|---|
-| POST | `/auth/login` | `{ username, password }` → `data: { accessToken, user }` |
+| POST | `/auth/login` | `{ employeeCode, password }` → `data: { accessToken, user }` |
 | GET | `/auth/me` | 当前用户 |
 | GET | `/work-orders` | 列表；`status` / `keyword` / `page` / `pageSize` |
 | GET | `/work-orders/:id` | 详情 |

@@ -1,6 +1,6 @@
 // =============================================================================
 // MOCK DATA — 测试专用假实现（生产代码已接入 HttpAuthRepository）。
-// 演示账号：mm / 123456
+// 演示账号：0088001 / 123456
 // =============================================================================
 
 import 'package:seito_fix_flow/features/auth/domain/failures/auth_exception.dart';
@@ -23,7 +23,7 @@ class FakeAuthRepository implements AuthRepository {
   }) async {
     await Future<void>.delayed(delay);
 
-    if (account == 'mm' && password == '123456') {
+    if (account == '0088001' && password == '123456') {
       return const User(
         id: 'E001',
         name: 'Mike Mai',

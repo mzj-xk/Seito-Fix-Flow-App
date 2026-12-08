@@ -36,7 +36,6 @@ Widget _app({
             id: 'u-1',
             name: 'Engineer',
             role: UserRole.engineer,
-            username: '0088001',
             employeeCode: '0088001',
           ),
         ),
