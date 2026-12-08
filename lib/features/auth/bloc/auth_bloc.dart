@@ -4,16 +4,19 @@ import 'package:seito_fix_flow/features/auth/bloc/auth_event.dart';
 import 'package:seito_fix_flow/features/auth/bloc/auth_state.dart';
 import 'package:seito_fix_flow/features/auth/domain/failures/auth_exception.dart';
 import 'package:seito_fix_flow/features/auth/domain/usecases/login.dart';
+import 'package:seito_fix_flow/features/auth/domain/usecases/logout.dart';
 
 class AuthBloc extends Bloc<AuthEvent, AuthState> {
-  AuthBloc({required Login login})
+  AuthBloc({required Login login, required Logout logout})
       : _login = login,
+        _logout = logout,
         super(const AuthInitial()) {
     on<AuthLoginSubmitted>(_onLoginSubmitted, transformer: droppable());
-    on<AuthLogoutRequested>(_onLogoutRequested);
+    on<AuthLogoutRequested>(_onLogoutRequested, transformer: sequential());
   }
 
   final Login _login;
+  final Logout _logout;
 
   Future<void> _onLoginSubmitted(
     AuthLoginSubmitted event,
@@ -33,10 +36,13 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
     }
   }
 
-  void _onLogoutRequested(
+  Future<void> _onLogoutRequested(
     AuthLogoutRequested event,
     Emitter<AuthState> emit,
-  ) {
+  ) async {
+    // Drop the token first so no later request can reuse it.
+    await _logout();
+    if (emit.isDone) return;
     emit(const AuthInitial());
   }
 }

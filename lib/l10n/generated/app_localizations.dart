@@ -525,6 +525,60 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Something went wrong, please try again'**
   String get errorUnknown;
+
+  /// 400001 validation failed
+  ///
+  /// In en, this message translates to:
+  /// **'Some fields are invalid. Please check and try again.'**
+  String get errorValidation;
+
+  /// 401 session invalid
+  ///
+  /// In en, this message translates to:
+  /// **'Your session has expired. Please sign in again.'**
+  String get errorUnauthenticated;
+
+  /// 403 forbidden
+  ///
+  /// In en, this message translates to:
+  /// **'You do not have permission for this action.'**
+  String get errorForbidden;
+
+  /// 404 not found
+  ///
+  /// In en, this message translates to:
+  /// **'The item no longer exists.'**
+  String get errorNotFound;
+
+  /// 409 conflict / duplicate
+  ///
+  /// In en, this message translates to:
+  /// **'The data has changed. Please refresh and try again.'**
+  String get errorConflict;
+
+  /// 422 business rule
+  ///
+  /// In en, this message translates to:
+  /// **'This action is not allowed in the current state.'**
+  String get errorBusinessRule;
+
+  /// 429 rate limited
+  ///
+  /// In en, this message translates to:
+  /// **'Too many requests. Please try again later.'**
+  String get errorTooManyRequests;
+
+  /// local timeout
+  ///
+  /// In en, this message translates to:
+  /// **'Request timed out. Check your network and try again.'**
+  String get errorTimeout;
+
+  /// 5xx server error
+  ///
+  /// In en, this message translates to:
+  /// **'Server error. Please try again later.'**
+  String get errorServer;
 }
 
 class _AppLocalizationsDelegate

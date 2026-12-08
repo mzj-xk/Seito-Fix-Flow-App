@@ -1,148 +1,328 @@
 {
   "@@locale": "en",
   "appName": "Seito Fix Flow",
-  "@appName": { "description": "Application name" },
+  "@appName": {
+    "description": "Application name"
+  },
   "loginTitle": "Service Engineer Sign In",
-  "@loginTitle": { "description": "Login page title" },
+  "@loginTitle": {
+    "description": "Login page title"
+  },
   "loginSubtitle": "Sign in to receive and manage work orders",
-  "@loginSubtitle": { "description": "Login page subtitle" },
+  "@loginSubtitle": {
+    "description": "Login page subtitle"
+  },
   "loginAccountLabel": "Account",
-  "@loginAccountLabel": { "description": "Account field label" },
+  "@loginAccountLabel": {
+    "description": "Account field label"
+  },
   "loginAccountHint": "Enter your account",
-  "@loginAccountHint": { "description": "Account field placeholder" },
+  "@loginAccountHint": {
+    "description": "Account field placeholder"
+  },
   "loginPasswordLabel": "Password",
-  "@loginPasswordLabel": { "description": "Password field label" },
+  "@loginPasswordLabel": {
+    "description": "Password field label"
+  },
   "loginPasswordHint": "Enter your password",
-  "@loginPasswordHint": { "description": "Password field placeholder" },
+  "@loginPasswordHint": {
+    "description": "Password field placeholder"
+  },
   "loginButton": "Sign in",
-  "@loginButton": { "description": "Login submit button" },
+  "@loginButton": {
+    "description": "Login submit button"
+  },
   "loginForgotPassword": "Forgot password?",
-  "@loginForgotPassword": { "description": "Forgot password action" },
+  "@loginForgotPassword": {
+    "description": "Forgot password action"
+  },
   "loginForgotPasswordTitle": "Forgot password",
-  "@loginForgotPasswordTitle": { "description": "Forgot password dialog title" },
+  "@loginForgotPasswordTitle": {
+    "description": "Forgot password dialog title"
+  },
   "loginForgotPasswordMessage": "Please contact your dispatcher or administrator to reset your password.",
-  "@loginForgotPasswordMessage": { "description": "Forgot password dialog body" },
+  "@loginForgotPasswordMessage": {
+    "description": "Forgot password dialog body"
+  },
   "loginShowPassword": "Show password",
-  "@loginShowPassword": { "description": "Password visibility toggle, show state" },
+  "@loginShowPassword": {
+    "description": "Password visibility toggle, show state"
+  },
   "loginHidePassword": "Hide password",
-  "@loginHidePassword": { "description": "Password visibility toggle, hide state" },
+  "@loginHidePassword": {
+    "description": "Password visibility toggle, hide state"
+  },
   "loginDemoHint": "Demo account: mm / 123456",
-  "@loginDemoHint": { "description": "Demo credentials hint, remove before production" },
+  "@loginDemoHint": {
+    "description": "Demo credentials hint, remove before production"
+  },
   "commonClose": "Close",
-  "@commonClose": { "description": "Generic close action" },
+  "@commonClose": {
+    "description": "Generic close action"
+  },
   "commonLanguage": "Language",
-  "@commonLanguage": { "description": "Language switcher tooltip" },
+  "@commonLanguage": {
+    "description": "Language switcher tooltip"
+  },
   "commonCopy": "Copy",
-  "@commonCopy": { "description": "Copy action" },
+  "@commonCopy": {
+    "description": "Copy action"
+  },
   "commonCopied": "Copied",
-  "@commonCopied": { "description": "Copy success message" },
+  "@commonCopied": {
+    "description": "Copy success message"
+  },
   "languageEnglish": "English",
-  "@languageEnglish": { "description": "Language name: English" },
+  "@languageEnglish": {
+    "description": "Language name: English"
+  },
   "languageTraditionalChinese": "繁體中文",
-  "@languageTraditionalChinese": { "description": "Language name: Traditional Chinese" },
+  "@languageTraditionalChinese": {
+    "description": "Language name: Traditional Chinese"
+  },
   "languageSimplifiedChinese": "简体中文",
-  "@languageSimplifiedChinese": { "description": "Language name: Simplified Chinese" },
+  "@languageSimplifiedChinese": {
+    "description": "Language name: Simplified Chinese"
+  },
   "homeTitle": "Work Orders",
-  "@homeTitle": { "description": "Home page title" },
+  "@homeTitle": {
+    "description": "Home page title"
+  },
   "homeWelcome": "Welcome, {name}",
   "@homeWelcome": {
     "description": "Home page welcome message",
-    "placeholders": { "name": { "type": "String" } }
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
   },
   "homeLogout": "Sign out",
-  "@homeLogout": { "description": "Sign out action" },
+  "@homeLogout": {
+    "description": "Sign out action"
+  },
   "homeEmptyTitle": "No work orders yet",
-  "@homeEmptyTitle": { "description": "Home empty state title" },
+  "@homeEmptyTitle": {
+    "description": "Home empty state title"
+  },
   "homeEmptySubtitle": "New work orders will appear here.",
-  "@homeEmptySubtitle": { "description": "Home empty state subtitle" },
+  "@homeEmptySubtitle": {
+    "description": "Home empty state subtitle"
+  },
   "workOrderTitle": "Work Orders",
-  "@workOrderTitle": { "description": "Work order list title" },
+  "@workOrderTitle": {
+    "description": "Work order list title"
+  },
   "workOrderFilterAll": "All",
-  "@workOrderFilterAll": { "description": "Work order filter: all" },
+  "@workOrderFilterAll": {
+    "description": "Work order filter: all"
+  },
   "workOrderFilterPending": "Pending",
-  "@workOrderFilterPending": { "description": "Work order filter: pending" },
+  "@workOrderFilterPending": {
+    "description": "Work order filter: pending"
+  },
   "workOrderFilterInProgress": "In progress",
-  "@workOrderFilterInProgress": { "description": "Work order filter: in progress" },
+  "@workOrderFilterInProgress": {
+    "description": "Work order filter: in progress"
+  },
   "workOrderFilterCompleted": "Completed",
-  "@workOrderFilterCompleted": { "description": "Work order filter: completed" },
+  "@workOrderFilterCompleted": {
+    "description": "Work order filter: completed"
+  },
   "workOrderStatusPending": "Pending",
-  "@workOrderStatusPending": { "description": "Work order status: pending" },
+  "@workOrderStatusPending": {
+    "description": "Work order status: pending"
+  },
   "workOrderStatusAccepted": "Accepted",
-  "@workOrderStatusAccepted": { "description": "Work order status: accepted" },
+  "@workOrderStatusAccepted": {
+    "description": "Work order status: accepted"
+  },
   "workOrderStatusEnRoute": "On the way",
-  "@workOrderStatusEnRoute": { "description": "Work order status: en route" },
+  "@workOrderStatusEnRoute": {
+    "description": "Work order status: en route"
+  },
   "workOrderStatusOnSite": "On site",
-  "@workOrderStatusOnSite": { "description": "Work order status: on site" },
+  "@workOrderStatusOnSite": {
+    "description": "Work order status: on site"
+  },
   "workOrderStatusRepairing": "Repairing",
-  "@workOrderStatusRepairing": { "description": "Work order status: repairing" },
+  "@workOrderStatusRepairing": {
+    "description": "Work order status: repairing"
+  },
   "workOrderStatusWaitingParts": "Waiting for parts",
-  "@workOrderStatusWaitingParts": { "description": "Work order status: waiting for parts" },
+  "@workOrderStatusWaitingParts": {
+    "description": "Work order status: waiting for parts"
+  },
   "workOrderStatusAwaitingCustomerConfirm": "Awaiting confirmation",
-  "@workOrderStatusAwaitingCustomerConfirm": { "description": "Work order status: awaiting customer confirmation" },
+  "@workOrderStatusAwaitingCustomerConfirm": {
+    "description": "Work order status: awaiting customer confirmation"
+  },
   "workOrderStatusCompleted": "Completed",
-  "@workOrderStatusCompleted": { "description": "Work order status: completed" },
+  "@workOrderStatusCompleted": {
+    "description": "Work order status: completed"
+  },
   "workOrderStatusCancelled": "Cancelled",
-  "@workOrderStatusCancelled": { "description": "Work order status: cancelled" },
+  "@workOrderStatusCancelled": {
+    "description": "Work order status: cancelled"
+  },
   "workOrderPriorityUrgent": "Urgent",
-  "@workOrderPriorityUrgent": { "description": "Work order priority: urgent" },
+  "@workOrderPriorityUrgent": {
+    "description": "Work order priority: urgent"
+  },
   "workOrderEmptyTitle": "No work orders",
-  "@workOrderEmptyTitle": { "description": "Work order list empty title" },
+  "@workOrderEmptyTitle": {
+    "description": "Work order list empty title"
+  },
   "workOrderEmptySubtitle": "New work orders will appear here.",
-  "@workOrderEmptySubtitle": { "description": "Work order list empty subtitle" },
+  "@workOrderEmptySubtitle": {
+    "description": "Work order list empty subtitle"
+  },
   "workOrderErrorTitle": "Failed to load work orders",
-  "@workOrderErrorTitle": { "description": "Work order list error title" },
+  "@workOrderErrorTitle": {
+    "description": "Work order list error title"
+  },
   "workOrderRetry": "Retry",
-  "@workOrderRetry": { "description": "Retry action" },
+  "@workOrderRetry": {
+    "description": "Retry action"
+  },
   "workOrderDetailTitle": "Work Order",
-  "@workOrderDetailTitle": { "description": "Work order detail title" },
+  "@workOrderDetailTitle": {
+    "description": "Work order detail title"
+  },
   "workOrderJobNo": "Job No.",
-  "@workOrderJobNo": { "description": "Job number label" },
+  "@workOrderJobNo": {
+    "description": "Job number label"
+  },
   "workOrderCustomer": "Customer",
-  "@workOrderCustomer": { "description": "Customer label" },
+  "@workOrderCustomer": {
+    "description": "Customer label"
+  },
   "workOrderContact": "Contact",
-  "@workOrderContact": { "description": "Customer contact label" },
+  "@workOrderContact": {
+    "description": "Customer contact label"
+  },
   "workOrderAddress": "Address",
-  "@workOrderAddress": { "description": "Address label" },
+  "@workOrderAddress": {
+    "description": "Address label"
+  },
   "workOrderSummary": "Issue",
-  "@workOrderSummary": { "description": "Issue summary label" },
+  "@workOrderSummary": {
+    "description": "Issue summary label"
+  },
   "workOrderScheduledAt": "Scheduled",
-  "@workOrderScheduledAt": { "description": "Scheduled time label" },
+  "@workOrderScheduledAt": {
+    "description": "Scheduled time label"
+  },
   "workOrderStatusLabel": "Status",
-  "@workOrderStatusLabel": { "description": "Status label" },
+  "@workOrderStatusLabel": {
+    "description": "Status label"
+  },
   "workOrderActionAccept": "Accept",
-  "@workOrderActionAccept": { "description": "Work order action: accept" },
+  "@workOrderActionAccept": {
+    "description": "Work order action: accept"
+  },
   "workOrderActionDepart": "Depart",
-  "@workOrderActionDepart": { "description": "Work order action: depart" },
+  "@workOrderActionDepart": {
+    "description": "Work order action: depart"
+  },
   "workOrderActionArrive": "Arrive",
-  "@workOrderActionArrive": { "description": "Work order action: arrive" },
+  "@workOrderActionArrive": {
+    "description": "Work order action: arrive"
+  },
   "workOrderActionStartRepair": "Start repair",
-  "@workOrderActionStartRepair": { "description": "Work order action: start repair" },
+  "@workOrderActionStartRepair": {
+    "description": "Work order action: start repair"
+  },
   "workOrderActionWaitForParts": "Waiting for parts",
-  "@workOrderActionWaitForParts": { "description": "Work order action: wait for parts" },
+  "@workOrderActionWaitForParts": {
+    "description": "Work order action: wait for parts"
+  },
   "workOrderActionResumeRepair": "Resume repair",
-  "@workOrderActionResumeRepair": { "description": "Work order action: resume repair" },
+  "@workOrderActionResumeRepair": {
+    "description": "Work order action: resume repair"
+  },
   "workOrderActionSubmitForConfirm": "Submit for confirmation",
-  "@workOrderActionSubmitForConfirm": { "description": "Work order action: submit for confirmation" },
+  "@workOrderActionSubmitForConfirm": {
+    "description": "Work order action: submit for confirmation"
+  },
   "workOrderActionCustomerConfirm": "Customer confirmed",
-  "@workOrderActionCustomerConfirm": { "description": "Work order action: customer confirmed" },
+  "@workOrderActionCustomerConfirm": {
+    "description": "Work order action: customer confirmed"
+  },
   "workOrderActionRework": "Rework",
-  "@workOrderActionRework": { "description": "Work order action: rework" },
+  "@workOrderActionRework": {
+    "description": "Work order action: rework"
+  },
   "workOrderActionReassign": "Reassign",
-  "@workOrderActionReassign": { "description": "Work order action: reassign" },
+  "@workOrderActionReassign": {
+    "description": "Work order action: reassign"
+  },
   "workOrderActionCancel": "Cancel",
-  "@workOrderActionCancel": { "description": "Work order action: cancel" },
+  "@workOrderActionCancel": {
+    "description": "Work order action: cancel"
+  },
   "errorIllegalTransition": "This action is not allowed for the current status.",
-  "@errorIllegalTransition": { "description": "Illegal work order transition" },
+  "@errorIllegalTransition": {
+    "description": "Illegal work order transition"
+  },
   "errorAccountRequired": "Please enter your account",
-  "@errorAccountRequired": { "description": "Validation: account is empty" },
+  "@errorAccountRequired": {
+    "description": "Validation: account is empty"
+  },
   "errorPasswordRequired": "Please enter your password",
-  "@errorPasswordRequired": { "description": "Validation: password is empty" },
+  "@errorPasswordRequired": {
+    "description": "Validation: password is empty"
+  },
   "errorPasswordTooShort": "Password must be at least 6 characters",
-  "@errorPasswordTooShort": { "description": "Validation: password too short" },
+  "@errorPasswordTooShort": {
+    "description": "Validation: password too short"
+  },
   "errorInvalidCredentials": "Incorrect account or password",
-  "@errorInvalidCredentials": { "description": "Login failed: wrong credentials" },
+  "@errorInvalidCredentials": {
+    "description": "Login failed: wrong credentials"
+  },
   "errorNetwork": "Network error, please try again",
-  "@errorNetwork": { "description": "Network failure" },
+  "@errorNetwork": {
+    "description": "Network failure"
+  },
   "errorUnknown": "Something went wrong, please try again",
-  "@errorUnknown": { "description": "Unknown failure" }
+  "@errorUnknown": {
+    "description": "Unknown failure"
+  },
+  "errorValidation": "Some fields are invalid. Please check and try again.",
+  "@errorValidation": {
+    "description": "400001 validation failed"
+  },
+  "errorUnauthenticated": "Your session has expired. Please sign in again.",
+  "@errorUnauthenticated": {
+    "description": "401 session invalid"
+  },
+  "errorForbidden": "You do not have permission for this action.",
+  "@errorForbidden": {
+    "description": "403 forbidden"
+  },
+  "errorNotFound": "The item no longer exists.",
+  "@errorNotFound": {
+    "description": "404 not found"
+  },
+  "errorConflict": "The data has changed. Please refresh and try again.",
+  "@errorConflict": {
+    "description": "409 conflict / duplicate"
+  },
+  "errorBusinessRule": "This action is not allowed in the current state.",
+  "@errorBusinessRule": {
+    "description": "422 business rule"
+  },
+  "errorTooManyRequests": "Too many requests. Please try again later.",
+  "@errorTooManyRequests": {
+    "description": "429 rate limited"
+  },
+  "errorTimeout": "Request timed out. Check your network and try again.",
+  "@errorTimeout": {
+    "description": "local timeout"
+  },
+  "errorServer": "Server error. Please try again later.",
+  "@errorServer": {
+    "description": "5xx server error"
+  }
 }

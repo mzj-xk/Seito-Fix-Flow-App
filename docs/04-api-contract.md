@@ -129,133 +129,153 @@
 
 ## 5. 映射到 App 的 `FailureCode`
 
-当前 `shared/error/failure.dart` 只有登录相关和 `illegalTransition`，接入 API 时建议扩展：
+**已实现**（`lib/shared/error/failure.dart` + `lib/shared/network/api_error_codes.dart`）：
 
 ```dart
 enum FailureCode {
-  // 已有
+  // 本地校验
   accountRequired,
   passwordRequired,
   passwordTooShort,
+
+  // 业务
   invalidCredentials,
   illegalTransition,
-  network,
-  unknown,
-
-  // 新增（API）
-  unauthenticated,
   validation,
+  unauthenticated,
+  forbidden,
   notFound,
-  duplicateRequest,
+  conflict,
+  businessRule,
   tooManyRequests,
-  server,
-}
 
-FailureCode mapApiCode(int code) => switch (code) {
-      400001 => FailureCode.validation,
+  // 传输
+  network,
+  timeout,
+  server,
+
+  unknown,
+}
+```
+
+映射规则：
+
+```dart
+FailureCode failureCodeForApiCode(int? code) => switch (code) {
+      400001 || 400002 || 400003 => FailureCode.validation,
       401001 => FailureCode.invalidCredentials,
       401002 || 401003 || 401004 => FailureCode.unauthenticated,
-      404001 || 404002 => FailureCode.notFound,
-      409002 => FailureCode.illegalTransition,
-      409003 => FailureCode.duplicateRequest,
+      403001 => FailureCode.forbidden,
+      404001 || 404002 || 404003 => FailureCode.notFound,
+      409001 || 409002 || 409003 => FailureCode.conflict,
+      422001 => FailureCode.businessRule,
       429001 => FailureCode.tooManyRequests,
       >= 500000 => FailureCode.server,
-      _ => FailureCode.unknown,
+      _ => FailureCode.unknown,   // 未知码兜底，绝不抛未捕获异常
     };
 ```
 
-> `message` 不进 `FailureCode`；UI 用 `context.messageFor(code)` 查 l10n。
-> 新增 `FailureCode` 时同步补 `failure_l10n.dart` 和 ARB。
+传输层单独区分，**不依赖 code**：
 
-## 6. App 侧实现建议
+| 情况 | `ApiErrorKind` | `FailureCode` | 含义 |
+|---|---|---|---|
+| 连接失败 / DNS / socket | `network` | `network` | **本地网络问题** |
+| 连接/收发超时 | `timeout` | `timeout` | **本地网络问题** |
+| 服务端 5xx 或信封 5xx | `server` | `server` | **服务器问题** |
+| 4xx 业务码 | `business` | 由 code 映射 | 业务问题 |
+| 主动取消 | `canceled` | 不提示 | 页面销毁等 |
 
-### 6.1 新增文件
+> UI 一律 `context.messageFor(code)` 查 l10n；`message` 只进日志。
+> 新增 `FailureCode` 时必须同步 `failure_l10n.dart` 和三个 ARB。
+
+## 6. App 侧实现（已完成）
+
+### 6.1 文件
 
 ```
-lib/shared/network/
-├── api_client.dart        # Dio 封装
-├── api_response.dart      # 信封解析
-└── api_exception.dart     # code / message / details / traceId
+lib/shared/
+├── network/
+│   ├── api_client.dart        # Dio 封装：信封解包、错误归一、日志、请求去重
+│   ├── api_envelope.dart      # ApiEnvelope / Paginated 解析
+│   ├── api_error_codes.dart   # 6 位码常量 + FailureCode 映射（未知码兜底）
+│   ├── api_exception.dart     # network / timeout / server / business / canceled
+│   ├── api_config.dart        # API_BASE_URL（--dart-define）+ 超时
+│   └── api_logger.dart        # 结构化日志（Console / Noop）
+├── auth/session_store.dart    # token + user 持久化（shared_preferences）
+└── utils/
+    ├── debouncer.dart         # 输入防抖（可 flush / cancel）
+    └── throttler.dart         # 按钮节流（下拉刷新、重试）
 ```
 
-### 6.2 信封解析
+数据层：
 
-```dart
-class ApiResponse<T> {
-  const ApiResponse({
-    required this.code,
-    required this.message,
-    required this.traceId,
-    required this.timestamp,
-    this.data,
-  });
+```
+lib/features/auth/data/
+├── dto/user_dto.dart
+└── repositories/http_auth_repository.dart
 
-  factory ApiResponse.fromJson(
-    Map<String, dynamic> json,
-    T Function(Object? data) parse,
-  ) {
-    return ApiResponse<T>(
-      code: json['code'] as int,
-      message: json['message'] as String? ?? '',
-      data: json['data'] == null ? null : parse(json['data']),
-      traceId: json['traceId'] as String? ?? '',
-      timestamp: json['timestamp'] as String? ?? '',
-    );
-  }
-
-  final int code;
-  final String message;
-  final T? data;
-  final String traceId;
-  final String timestamp;
-
-  bool get isSuccess => code >= 200000 && code < 300000;
-}
+lib/features/work_order/data/
+├── dto/work_order_dto.dart
+└── repositories/http_work_order_repository.dart
 ```
 
-### 6.3 异常
+装配：`lib/app/di.dart`（`AppDependencies.production()`），`main.dart` 只负责 `runApp`。
 
-```dart
-class ApiException implements Exception {
-  const ApiException({
-    required this.code,
-    required this.message,
-    this.details,
-    this.traceId,
-  });
+### 6.2 请求行为
 
-  final int code;
-  final String message;
-  final Map<String, dynamic>? details;
-  final String? traceId;
-}
-```
-
-### 6.4 Dio 拦截器
-
-- 请求：加 `Authorization`（有 token 时）。
-- 响应：
-  - 2xx：解析信封；`isSuccess == false` 也抛 `ApiException`。
-  - 非 2xx：尝试解析响应体里的信封，抛 `ApiException`；解析失败则按网络/HTTP 错误处理。
-  - `401002/401003/401004`：清 token + 跳登录页（由 auth 层处理）。
-- 日志：记录 `method`、`path`、`status`、`code`、`traceId`；**不记录 token、密码、完整响应体**。
-
-### 6.5 Token 存储
-
-- 临时：`shared_preferences`（项目已有）。
-- 建议：`flutter_secure_storage`。
-- 登录成功存 `accessToken`；登出/401 清空。
-
-### 6.6 替换 Mock
-
-| 当前 | 接入后 |
+| 能力 | 实现 |
 |---|---|
-| `FakeAuthRepository` | `HttpAuthRepository` |
-| `FakeWorkOrderRepository` | `HttpWorkOrderRepository` |
-| `AuthGate` 里的 `Login(FakeAuthRepository())` | `Login(HttpAuthRepository(apiClient))` |
-| `WorkOrderListPage` 里的 fake repo | `HttpWorkOrderRepository(apiClient)` |
+| 信封解包 | 非信封响应（网关 HTML / 截断）按 HTTP 状态归类，不抛原始异常 |
+| 业务错误 | 信封 `code` 不在 `[200000, 300000)` → `ApiException(kind: business/server)` |
+| 未知错误码 | `FailureCode.unknown` 兜底，UI 显示「发生错误，请稍后重试」 |
+| 本地 vs 服务器 | `network` / `timeout` vs `server`，提示文案不同（`errorNetwork` / `errorTimeout` / `errorServer`） |
+| 请求去重 | 相同 `METHOD path?query` 的并发 GET 只发一次，共享同一个 Future |
+| 按钮节流 | 列表下拉刷新 / 重试 `Throttler(500ms)`；登录、刷新、状态流转本身用 `droppable()` |
+| 输入防抖 | `Debouncer`（300ms 级别，后续搜索框直接复用） |
+| 超时 | connect 10s / send 15s / receive 15s（`ApiConfig`） |
+| 取消 | Dio `CancelToken`（预留；页面销毁时调用方取消） |
 
-保留 `fake_*_repository.dart` 的 `MOCK DATA` 头，测试继续用。
+### 6.3 日志（不落文件）
+
+`ConsoleApiLogger` 输出单行结构化日志：
+
+```
+[api] DEBUG request method=GET path=/work-orders queryKeys=page,pageSize hasBody=false
+[api] DEBUG response method=GET path=/work-orders status=200 code=200000 traceId=88d0… durationMs=13
+[api] WARN response.failed method=GET path=/work-orders kind=network code=- status=- traceId=- durationMs=5001
+[api] WARN workOrder.status.localOnly orderId=… to=accepted
+```
+
+红线（见 `logging.md` §7）：
+
+- **不记** `Authorization`、密码、token、完整响应体；
+- query / body 只记**字段名**，不记值（客户名、电话、地址都在值里）；
+- 失败必带 `kind` / `code` / `status` / `traceId` / `durationMs`，5xx 用 `error` 级。
+
+### 6.4 Token 存储
+
+`SharedPreferencesSessionStore`（临时方案）：登录成功写 token + user，登出/401 清空。
+上线前换 `flutter_secure_storage`，只需替换 `SessionStore` 实现。
+
+- 登出（`AuthLogoutRequested` → `Logout` usecase）先 `SessionStore.clear()`，再回登录页；
+- 列表请求返回 `401002` / `401003` / `401004` 时，`WorkOrderListPage` 通过
+  `BlocListener` 自动触发登出，避免带着失效 token 反复重试。
+
+### 6.5 Mock 清理
+
+- `lib/features/*/data/repositories/fake_*_repository.dart` **已删除**；
+- 测试夹具移到 `test/support/`，仍带 `MOCK DATA` 头，只被测试引用；
+- `test/architecture/mock_marker_test.dart` 仍守卫「lib 内若出现 fake 必须带标记」。
+
+### 6.6 状态回写（重要限制）
+
+后端**尚未提供** `PATCH /work-orders/:id/status`。当前
+`HttpWorkOrderRepository.updateStatus` 只把新状态存在内存里，并记录
+`workOrder.status.localOnly` 警告日志：
+
+- App 流程可以继续演示（接单 → 前往 → 到场 …）；
+- 状态**不会持久化**，重启/刷新即丢失；
+- 后端补上接口后，把该方法改成 PATCH 调用并删除内存表即可（代码里有 `TODO(api)`）。
 
 ## 7. 接口清单（App 本期用）
 
@@ -265,7 +285,7 @@ class ApiException implements Exception {
 | GET | `/auth/me` | 当前用户 |
 | GET | `/work-orders` | 列表；`status` / `keyword` / `page` / `pageSize` |
 | GET | `/work-orders/:id` | 详情 |
-| PATCH | `/work-orders/:id/status` | 预留：App 动作回写（后续） |
+| PATCH | `/work-orders/:id/status` | **后端未实现**；App 目前本地暂存状态（见 §6.6） |
 
 **工单字段**（与 `WorkOrder` 实体一致）：
 

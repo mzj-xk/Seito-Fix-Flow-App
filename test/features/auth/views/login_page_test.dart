@@ -3,8 +3,6 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:seito_fix_flow/app/auth_gate.dart';
-import 'package:seito_fix_flow/features/auth/data/repositories/fake_auth_repository.dart';
-import 'package:seito_fix_flow/features/auth/domain/usecases/login.dart';
 import 'package:seito_fix_flow/features/work_order/views/work_order_list_page.dart';
 import 'package:seito_fix_flow/l10n/l10n.dart';
 import 'package:seito_fix_flow/shared/l10n/locale_cubit.dart';
@@ -12,6 +10,7 @@ import 'package:seito_fix_flow/shared/theme/app_theme.dart';
 import 'package:seito_fix_flow/shared/widgets/language_switcher.dart';
 
 import '../../../support/fake_locale_storage.dart';
+import '../../../support/test_dependencies.dart';
 
 Widget _app() {
   return BlocProvider<LocaleCubit>(
@@ -25,9 +24,7 @@ Widget _app() {
           ...GlobalMaterialLocalizations.delegates,
         ],
         supportedLocales: AppLocalizations.supportedLocales,
-        home: AuthGate(
-          login: Login(const FakeAuthRepository(delay: Duration.zero)),
-        ),
+        home: AuthGate(dependencies: testDependencies()),
       ),
     ),
   );

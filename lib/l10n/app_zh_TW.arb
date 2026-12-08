@@ -70,5 +70,14 @@
   "errorPasswordTooShort": "密碼至少 6 位",
   "errorInvalidCredentials": "帳號或密碼錯誤",
   "errorNetwork": "網路錯誤，請稍後再試",
-  "errorUnknown": "發生錯誤，請稍後再試"
+  "errorUnknown": "發生錯誤，請稍後再試",
+  "errorValidation": "提交內容有誤，請檢查後重試",
+  "errorUnauthenticated": "登入已失效，請重新登入",
+  "errorForbidden": "沒有操作權限",
+  "errorNotFound": "資料不存在或已被刪除",
+  "errorConflict": "資料已變更，請重新整理後重試",
+  "errorBusinessRule": "目前狀態不允許此操作",
+  "errorTooManyRequests": "操作過於頻繁，請稍後再試",
+  "errorTimeout": "請求逾時，請檢查網路後重試",
+  "errorServer": "伺服器異常，請稍後重試"
 }

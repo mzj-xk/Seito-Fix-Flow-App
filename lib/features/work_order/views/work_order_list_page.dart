@@ -3,16 +3,18 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:seito_fix_flow/features/work_order/bloc/work_order_list_bloc.dart';
 import 'package:seito_fix_flow/features/work_order/bloc/work_order_list_event.dart';
 import 'package:seito_fix_flow/features/work_order/bloc/work_order_list_state.dart';
-import 'package:seito_fix_flow/features/work_order/data/repositories/fake_work_order_repository.dart';
 import 'package:seito_fix_flow/features/work_order/domain/repositories/work_order_repository.dart';
 import 'package:seito_fix_flow/features/work_order/domain/usecases/load_work_orders.dart';
 import 'package:seito_fix_flow/features/work_order/views/work_order_detail_page.dart';
 import 'package:seito_fix_flow/features/work_order/widgets/work_order_card.dart';
 import 'package:seito_fix_flow/features/work_order/widgets/work_order_filter_bar.dart';
 import 'package:seito_fix_flow/l10n/l10n.dart';
+import 'package:seito_fix_flow/shared/error/failure.dart';
+import 'package:seito_fix_flow/shared/l10n/failure_l10n.dart';
 import 'package:seito_fix_flow/shared/entities/user.dart';
 import 'package:seito_fix_flow/shared/theme/app_theme_colors.dart';
 import 'package:seito_fix_flow/shared/theme/app_tokens.dart';
+import 'package:seito_fix_flow/shared/utils/throttler.dart';
 import 'package:seito_fix_flow/shared/widgets/language_switcher.dart';
 
 class WorkOrderListPage extends StatelessWidget {
@@ -20,27 +22,25 @@ class WorkOrderListPage extends StatelessWidget {
     super.key,
     required this.user,
     required this.onLogout,
-    this.repository,
+    required this.repository,
     this.loadWorkOrders,
   });
 
   final User user;
   final VoidCallback onLogout;
-  final WorkOrderRepository? repository;
+  final WorkOrderRepository repository;
   final LoadWorkOrders? loadWorkOrders;
 
   @override
   Widget build(BuildContext context) {
-    final workOrderRepository = repository ?? FakeWorkOrderRepository();
-
     return BlocProvider(
       create: (_) => WorkOrderListBloc(
-        loadWorkOrders: loadWorkOrders ?? LoadWorkOrders(workOrderRepository),
+        loadWorkOrders: loadWorkOrders ?? LoadWorkOrders(repository),
       )..add(const WorkOrderListStarted()),
       child: _WorkOrderListBody(
         user: user,
         onLogout: onLogout,
-        repository: workOrderRepository,
+        repository: repository,
       ),
     );
   }
@@ -59,6 +59,21 @@ class _WorkOrderListBody extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    return BlocListener<WorkOrderListBloc, WorkOrderListState>(
+      // Expired / invalid token: drop the session instead of showing a retry.
+      listenWhen: (previous, current) =>
+          current is WorkOrderListFailure && previous != current,
+      listener: (context, state) {
+        if (state is WorkOrderListFailure &&
+            state.failure.code == FailureCode.unauthenticated) {
+          onLogout();
+        }
+      },
+      child: _buildScaffold(context),
+    );
+  }
+
+  Widget _buildScaffold(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
         title: Text(context.l10n.workOrderTitle),
@@ -92,7 +107,8 @@ class _WorkOrderListBody extends StatelessWidget {
               builder: (context, state) => switch (state) {
                 WorkOrderListInitial() || WorkOrderListLoading() =>
                   const Center(child: CircularProgressIndicator()),
-                WorkOrderListFailure() => _ErrorView(
+                WorkOrderListFailure(:final failure) => _ErrorView(
+                    failure: failure,
                     onRetry: () => context
                         .read<WorkOrderListBloc>()
                         .add(const WorkOrderListStarted()),
@@ -110,11 +126,25 @@ class _WorkOrderListBody extends StatelessWidget {
   }
 }
 
-class _LoadedView extends StatelessWidget {
+class _LoadedView extends StatefulWidget {
   const _LoadedView({required this.state, required this.repository});
 
   final WorkOrderListLoaded state;
   final WorkOrderRepository repository;
+
+  @override
+  State<_LoadedView> createState() => _LoadedViewState();
+}
+
+class _LoadedViewState extends State<_LoadedView> {
+  /// Guards pull-to-refresh + post-detail refresh against double taps.
+  final Throttler _refreshThrottle = Throttler(
+    interval: const Duration(milliseconds: 500),
+  );
+
+  WorkOrderListLoaded get state => widget.state;
+
+  WorkOrderRepository get repository => widget.repository;
 
   Future<void> _refresh(BuildContext context) async {
     final bloc = context.read<WorkOrderListBloc>();
@@ -176,9 +206,11 @@ class _LoadedView extends StatelessWidget {
                             ),
                           );
                           if (!context.mounted) return;
-                          context
-                              .read<WorkOrderListBloc>()
-                              .add(const WorkOrderListRefreshed());
+                          _refreshThrottle.run(() {
+                            context
+                                .read<WorkOrderListBloc>()
+                                .add(const WorkOrderListRefreshed());
+                          });
                         },
                       );
                     },
@@ -215,8 +247,9 @@ class _EmptyView extends StatelessWidget {
 }
 
 class _ErrorView extends StatelessWidget {
-  const _ErrorView({required this.onRetry});
+  const _ErrorView({required this.failure, required this.onRetry});
 
+  final Failure failure;
   final VoidCallback onRetry;
 
   @override
@@ -236,6 +269,12 @@ class _ErrorView extends StatelessWidget {
               context.l10n.workOrderErrorTitle,
               textAlign: TextAlign.center,
               style: textTheme.titleMedium,
+            ),
+            const SizedBox(height: Insets.xs),
+            Text(
+              context.messageFor(failure.code),
+              textAlign: TextAlign.center,
+              style: textTheme.bodyMedium?.copyWith(color: colors.textSecondary),
             ),
             const SizedBox(height: Insets.lg),
             SizedBox(

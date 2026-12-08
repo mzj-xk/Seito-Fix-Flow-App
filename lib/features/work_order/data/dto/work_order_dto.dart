@@ -1,0 +1,94 @@
+import 'package:seito_fix_flow/features/work_order/domain/entities/work_order.dart';
+
+/// Backend work order payload (camelCase, ISO 8601 UTC timestamps).
+class WorkOrderDto {
+  const WorkOrderDto({
+    required this.id,
+    required this.jobNo,
+    required this.customerName,
+    required this.contactName,
+    required this.contactPhone,
+    required this.address,
+    required this.status,
+    required this.priority,
+    required this.scheduledAt,
+    required this.summary,
+  });
+
+  factory WorkOrderDto.fromJson(Map<String, dynamic> json) {
+    final id = json['id'];
+    final jobNo = json['jobNo'];
+    final customerName = json['customerName'];
+    final scheduledAt = json['scheduledAt'];
+
+    if (id is! String ||
+        jobNo is! String ||
+        customerName is! String ||
+        scheduledAt is! String) {
+      throw const FormatException('Malformed work order payload');
+    }
+
+    final parsedScheduledAt = DateTime.tryParse(scheduledAt);
+    if (parsedScheduledAt == null) {
+      throw FormatException('Invalid scheduledAt: $scheduledAt');
+    }
+
+    return WorkOrderDto(
+      id: id,
+      jobNo: jobNo,
+      customerName: customerName,
+      contactName: _string(json['contactName']),
+      contactPhone: _string(json['contactPhone']),
+      address: _string(json['address']),
+      status: _status(json['status']),
+      priority: _priority(json['priority']),
+      scheduledAt: parsedScheduledAt.toLocal(),
+      summary: _string(json['summary']),
+    );
+  }
+
+  final String id;
+  final String jobNo;
+  final String customerName;
+  final String contactName;
+  final String contactPhone;
+  final String address;
+  final WorkOrderStatus status;
+  final WorkOrderPriority priority;
+  final DateTime scheduledAt;
+  final String summary;
+
+  WorkOrder toEntity() => WorkOrder(
+        id: id,
+        jobNo: jobNo,
+        customerName: customerName,
+        contactName: contactName,
+        contactPhone: contactPhone,
+        address: address,
+        status: status,
+        priority: priority,
+        scheduledAt: scheduledAt,
+        summary: summary,
+      );
+
+  static String _string(Object? value) => value is String ? value : '';
+
+  static WorkOrderStatus _status(Object? value) => switch (value) {
+        'pending' => WorkOrderStatus.pending,
+        'accepted' => WorkOrderStatus.accepted,
+        'enRoute' => WorkOrderStatus.enRoute,
+        'onSite' => WorkOrderStatus.onSite,
+        'repairing' => WorkOrderStatus.repairing,
+        'waitingParts' => WorkOrderStatus.waitingParts,
+        'awaitingCustomerConfirm' => WorkOrderStatus.awaitingCustomerConfirm,
+        'completed' => WorkOrderStatus.completed,
+        'cancelled' => WorkOrderStatus.cancelled,
+        _ => throw FormatException('Unknown work order status: $value'),
+      };
+
+  static WorkOrderPriority _priority(Object? value) => switch (value) {
+        'urgent' => WorkOrderPriority.urgent,
+        'normal' => WorkOrderPriority.normal,
+        _ => throw FormatException('Unknown work order priority: $value'),
+      };
+}

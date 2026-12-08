@@ -1,16 +1,14 @@
 // =============================================================================
-// MOCK DATA — 演示用假实现，接入真实接口时替换为 HttpAuthRepository。
+// MOCK DATA — 测试专用假实现（生产代码已接入 HttpAuthRepository）。
 // 演示账号：mm / 123456
 // =============================================================================
 
-import 'package:seito_fix_flow/shared/entities/user.dart';
 import 'package:seito_fix_flow/features/auth/domain/failures/auth_exception.dart';
 import 'package:seito_fix_flow/features/auth/domain/repositories/auth_repository.dart';
+import 'package:seito_fix_flow/shared/entities/user.dart';
 import 'package:seito_fix_flow/shared/error/failure.dart';
 
-/// MOCK：本地假实现，接口接入前用它跑通流程。
-///
-/// 演示账号：mm / 123456
+/// MOCK：测试用登录仓库。
 class FakeAuthRepository implements AuthRepository {
   const FakeAuthRepository({
     this.delay = const Duration(milliseconds: 800),

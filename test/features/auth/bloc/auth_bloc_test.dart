@@ -3,21 +3,27 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:seito_fix_flow/features/auth/bloc/auth_bloc.dart';
 import 'package:seito_fix_flow/features/auth/bloc/auth_event.dart';
 import 'package:seito_fix_flow/features/auth/bloc/auth_state.dart';
-import 'package:seito_fix_flow/features/auth/data/repositories/fake_auth_repository.dart';
+import '../../../support/fake_auth_repository.dart';
+import '../../../support/in_memory_session_store.dart';
 import 'package:seito_fix_flow/shared/entities/user.dart';
 import 'package:seito_fix_flow/features/auth/domain/usecases/login.dart';
+import 'package:seito_fix_flow/features/auth/domain/usecases/logout.dart';
 import 'package:seito_fix_flow/shared/error/failure.dart';
 
 void main() {
   late Login login;
+  late InMemorySessionStore session;
+  late Logout logout;
 
   setUp(() {
     login = Login(const FakeAuthRepository(delay: Duration.zero));
+    session = InMemorySessionStore(token: 'token-abc');
+    logout = Logout(session);
   });
 
   blocTest<AuthBloc, AuthState>(
     'should emit submitting then authenticated when credentials are valid',
-    build: () => AuthBloc(login: login),
+    build: () => AuthBloc(login: login, logout: logout),
     act: (bloc) => bloc.add(
       const AuthLoginSubmitted(account: 'mm', password: '123456'),
     ),
@@ -30,7 +36,7 @@ void main() {
 
   blocTest<AuthBloc, AuthState>(
     'should emit failure when the account is empty',
-    build: () => AuthBloc(login: login),
+    build: () => AuthBloc(login: login, logout: logout),
     act: (bloc) => bloc.add(
       const AuthLoginSubmitted(account: '  ', password: '123456'),
     ),
@@ -46,7 +52,7 @@ void main() {
 
   blocTest<AuthBloc, AuthState>(
     'should emit failure when the password is too short',
-    build: () => AuthBloc(login: login),
+    build: () => AuthBloc(login: login, logout: logout),
     act: (bloc) => bloc.add(
       const AuthLoginSubmitted(account: 'mm', password: '123'),
     ),
@@ -62,7 +68,7 @@ void main() {
 
   blocTest<AuthBloc, AuthState>(
     'should emit failure when the credentials are invalid',
-    build: () => AuthBloc(login: login),
+    build: () => AuthBloc(login: login, logout: logout),
     act: (bloc) => bloc.add(
       const AuthLoginSubmitted(account: 'mm', password: '000000'),
     ),
@@ -78,7 +84,7 @@ void main() {
 
   blocTest<AuthBloc, AuthState>(
     'should drop duplicate login events while one is running',
-    build: () => AuthBloc(login: login),
+    build: () => AuthBloc(login: login, logout: logout),
     act: (bloc) => bloc
       ..add(const AuthLoginSubmitted(account: 'mm', password: '123456'))
       ..add(const AuthLoginSubmitted(account: 'mm', password: '123456')),
@@ -90,11 +96,25 @@ void main() {
 
   blocTest<AuthBloc, AuthState>(
     'should emit initial when logout is requested',
-    build: () => AuthBloc(login: login),
+    build: () => AuthBloc(login: login, logout: logout),
     seed: () => const AuthAuthenticated(
       User(id: 'E001', name: 'Mike Mai', role: UserRole.engineer),
     ),
     act: (bloc) => bloc.add(const AuthLogoutRequested()),
     expect: () => [isA<AuthInitial>()],
+  );
+
+  blocTest<AuthBloc, AuthState>(
+    'logout clears the persisted token',
+    build: () => AuthBloc(login: login, logout: logout),
+    seed: () => const AuthAuthenticated(
+      User(id: 'E001', name: 'Mike Mai', role: UserRole.engineer),
+    ),
+    act: (bloc) => bloc.add(const AuthLogoutRequested()),
+    expect: () => [isA<AuthInitial>()],
+    verify: (_) {
+      expect(session.token, isNull);
+      expect(session.user, isNull);
+    },
   );
 }

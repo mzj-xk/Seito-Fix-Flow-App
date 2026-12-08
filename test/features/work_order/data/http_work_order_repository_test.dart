@@ -1,0 +1,154 @@
+import 'package:dio/dio.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:seito_fix_flow/features/work_order/data/repositories/http_work_order_repository.dart';
+import 'package:seito_fix_flow/features/work_order/domain/entities/work_order.dart';
+import 'package:seito_fix_flow/features/work_order/domain/failures/work_order_exception.dart';
+import 'package:seito_fix_flow/shared/error/failure.dart';
+import 'package:seito_fix_flow/shared/network/api_logger.dart';
+
+import '../../../support/fake_api.dart';
+
+Map<String, dynamic> _orderJson({
+  String id = 'wo-1',
+  String status = 'pending',
+  String priority = 'urgent',
+}) =>
+    {
+      'id': id,
+      'jobNo': 'WO-2026-001',
+      'customerName': 'Cafe de Coral',
+      'contactName': 'Mr. Chan',
+      'contactPhone': '+852 9123 4567',
+      'address': 'Central Plaza',
+      'status': status,
+      'priority': priority,
+      'scheduledAt': '2026-12-08T10:30:00.000Z',
+      'summary': 'Printer jams',
+      'assigneeId': null,
+      'createdAt': '2026-12-08T09:00:00.000Z',
+      'updatedAt': '2026-12-08T09:00:00.000Z',
+    };
+
+Map<String, dynamic> _page(List<Map<String, dynamic>> items) => {
+      'items': items,
+      'page': 1,
+      'pageSize': 100,
+      'total': items.length,
+    };
+
+void main() {
+  test('loads work orders with the contract query', () async {
+    final adapter = FakeAdapter(
+      (_) async => jsonResponse(envelope(data: _page([_orderJson()])), 200),
+    );
+    final repository = HttpWorkOrderRepository(api: fakeApiClient(adapter));
+
+    final orders = await repository.loadWorkOrders();
+
+    expect(orders, hasLength(1));
+    expect(orders.single.jobNo, 'WO-2026-001');
+    expect(orders.single.status, WorkOrderStatus.pending);
+    expect(orders.single.priority, WorkOrderPriority.urgent);
+    expect(orders.single.scheduledAt.isUtc, isFalse, reason: '展示用本地时间');
+    expect(adapter.lastRequest.path, '/work-orders');
+    expect(adapter.lastRequest.queryParameters, {'page': 1, 'pageSize': 100});
+  });
+
+  test('fetches a single work order', () async {
+    final adapter = FakeAdapter(
+      (_) async => jsonResponse(envelope(data: _orderJson(id: 'wo-9')), 200),
+    );
+    final repository = HttpWorkOrderRepository(api: fakeApiClient(adapter));
+
+    final order = await repository.findById('wo-9');
+
+    expect(order.id, 'wo-9');
+    expect(adapter.lastRequest.path, '/work-orders/wo-9');
+  });
+
+  test('maps 404001 to notFound', () async {
+    final adapter = FakeAdapter(
+      (_) async => jsonResponse(
+        envelope(code: 404001, message: 'Work order not found'),
+        404,
+      ),
+    );
+    final repository = HttpWorkOrderRepository(api: fakeApiClient(adapter));
+
+    await expectLater(
+      repository.findById('missing'),
+      throwsA(
+        isA<WorkOrderException>().having((e) => e.failure.code, 'code', FailureCode.notFound),
+      ),
+    );
+  });
+
+  test('maps a local network failure to FailureCode.network', () async {
+    final adapter = FakeAdapter(
+      (options) async => throw DioException(
+        requestOptions: options,
+        type: DioExceptionType.connectionError,
+      ),
+    );
+    final repository = HttpWorkOrderRepository(api: fakeApiClient(adapter));
+
+    await expectLater(
+      repository.loadWorkOrders(),
+      throwsA(
+        isA<WorkOrderException>().having((e) => e.failure.code, 'code', FailureCode.network),
+      ),
+    );
+  });
+
+  test('maps 5xx to FailureCode.server', () async {
+    final adapter = FakeAdapter(
+      (_) async => jsonResponse(envelope(code: 500001, message: 'boom'), 500),
+    );
+    final repository = HttpWorkOrderRepository(api: fakeApiClient(adapter));
+
+    await expectLater(
+      repository.loadWorkOrders(),
+      throwsA(
+        isA<WorkOrderException>().having((e) => e.failure.code, 'code', FailureCode.server),
+      ),
+    );
+  });
+
+  test('rejects an unknown status instead of silently guessing', () async {
+    final adapter = FakeAdapter(
+      (_) async => jsonResponse(
+        envelope(data: _page([_orderJson(status: 'teleported')])),
+        200,
+      ),
+    );
+    final repository = HttpWorkOrderRepository(api: fakeApiClient(adapter));
+
+    await expectLater(
+      repository.loadWorkOrders(),
+      throwsA(
+        isA<WorkOrderException>().having((e) => e.failure.code, 'code', FailureCode.unknown),
+      ),
+    );
+  });
+
+  test('keeps status changes local until the backend exposes PATCH', () async {
+    final adapter = FakeAdapter(
+      (_) async => jsonResponse(envelope(data: _orderJson()), 200),
+    );
+    final logger = RecordingLogger();
+    final repository = HttpWorkOrderRepository(
+      api: fakeApiClient(adapter),
+      logger: logger,
+    );
+
+    final updated = await repository.updateStatus(
+      orderId: 'wo-1',
+      status: WorkOrderStatus.accepted,
+    );
+
+    expect(updated.status, WorkOrderStatus.accepted);
+    // No PATCH endpoint exists yet: only the detail GET was sent.
+    expect(adapter.requests.map((r) => r.method), everyElement('GET'));
+    expect(logger.first('workOrder.status.localOnly')?.level, ApiLogLevel.warn);
+  });
+}

@@ -224,4 +224,37 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get errorUnknown => 'Something went wrong, please try again';
+
+  @override
+  String get errorValidation =>
+      'Some fields are invalid. Please check and try again.';
+
+  @override
+  String get errorUnauthenticated =>
+      'Your session has expired. Please sign in again.';
+
+  @override
+  String get errorForbidden => 'You do not have permission for this action.';
+
+  @override
+  String get errorNotFound => 'The item no longer exists.';
+
+  @override
+  String get errorConflict =>
+      'The data has changed. Please refresh and try again.';
+
+  @override
+  String get errorBusinessRule =>
+      'This action is not allowed in the current state.';
+
+  @override
+  String get errorTooManyRequests =>
+      'Too many requests. Please try again later.';
+
+  @override
+  String get errorTimeout =>
+      'Request timed out. Check your network and try again.';
+
+  @override
+  String get errorServer => 'Server error. Please try again later.';
 }

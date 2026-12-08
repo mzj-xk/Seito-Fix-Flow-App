@@ -222,6 +222,33 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get errorUnknown => '發生錯誤，請稍後再試';
+
+  @override
+  String get errorValidation => '提交內容有誤，請檢查後重試';
+
+  @override
+  String get errorUnauthenticated => '登入已失效，請重新登入';
+
+  @override
+  String get errorForbidden => '沒有操作權限';
+
+  @override
+  String get errorNotFound => '資料不存在或已被刪除';
+
+  @override
+  String get errorConflict => '資料已變更，請重新整理後重試';
+
+  @override
+  String get errorBusinessRule => '目前狀態不允許此操作';
+
+  @override
+  String get errorTooManyRequests => '操作過於頻繁，請稍後再試';
+
+  @override
+  String get errorTimeout => '請求逾時，請檢查網路後重試';
+
+  @override
+  String get errorServer => '伺服器異常，請稍後重試';
 }
 
 /// The translations for Chinese, as used in China (`zh_CN`).
@@ -442,6 +469,33 @@ class AppLocalizationsZhCn extends AppLocalizationsZh {
 
   @override
   String get errorUnknown => '发生错误，请稍后重试';
+
+  @override
+  String get errorValidation => '提交内容有误，请检查后重试';
+
+  @override
+  String get errorUnauthenticated => '登录已失效，请重新登录';
+
+  @override
+  String get errorForbidden => '没有操作权限';
+
+  @override
+  String get errorNotFound => '数据不存在或已被删除';
+
+  @override
+  String get errorConflict => '数据已变化，请刷新后重试';
+
+  @override
+  String get errorBusinessRule => '当前状态不允许该操作';
+
+  @override
+  String get errorTooManyRequests => '操作过于频繁，请稍后再试';
+
+  @override
+  String get errorTimeout => '请求超时，请检查网络后重试';
+
+  @override
+  String get errorServer => '服务器异常，请稍后重试';
 }
 
 /// The translations for Chinese, as used in Taiwan (`zh_TW`).
@@ -662,4 +716,31 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
 
   @override
   String get errorUnknown => '發生錯誤，請稍後再試';
+
+  @override
+  String get errorValidation => '提交內容有誤，請檢查後重試';
+
+  @override
+  String get errorUnauthenticated => '登入已失效，請重新登入';
+
+  @override
+  String get errorForbidden => '沒有操作權限';
+
+  @override
+  String get errorNotFound => '資料不存在或已被刪除';
+
+  @override
+  String get errorConflict => '資料已變更，請重新整理後重試';
+
+  @override
+  String get errorBusinessRule => '目前狀態不允許此操作';
+
+  @override
+  String get errorTooManyRequests => '操作過於頻繁，請稍後再試';
+
+  @override
+  String get errorTimeout => '請求逾時，請檢查網路後重試';
+
+  @override
+  String get errorServer => '伺服器異常，請稍後重試';
 }
