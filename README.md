@@ -18,6 +18,21 @@ Flutter 外勤维修 App。
 - 本地联调：Android 模拟器默认 `http://10.0.2.2:3000/api`，其他平台 `localhost`
 - 详细契约见 [docs/04-api-contract.md](docs/04-api-contract.md)
 
+## Release 包联调
+
+release 包仍可访问本地 HTTP 后端，但只放行
+`android/app/src/release/res/xml/network_security_config.xml` 里列出的开发地址
+（当前 `192.168.9.59` / `10.0.2.2` / `localhost`）。换 Wi-Fi 或 IP 变化时改这里并重新打包。
+
+```bash
+flutter build apk --release \
+  --dart-define=API_BASE_URL=http://192.168.9.59:3000/api \
+  --dart-define=WS_URL=http://192.168.9.59:3000/ws
+```
+
+> 当前 release 仍使用 debug 签名（见 `android/app/build.gradle.kts`），只用于内部安装测试；
+> 正式分发前需要配置自己的 keystore。
+
 ## Getting Started
 
 This project is a starting point for a Flutter application.

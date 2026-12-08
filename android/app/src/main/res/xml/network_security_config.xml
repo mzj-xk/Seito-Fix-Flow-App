@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Base config for debug / profile builds: local联调允许明文 HTTP。
+  Release 变体会用 src/release/res/xml/network_security_config.xml 覆盖本文件，
+  只放行开发机 / 模拟器地址。
+-->
+<network-security-config>
+    <base-config cleartextTrafficPermitted="true" />
+</network-security-config>
