@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:intl/intl.dart';
 import 'package:seito_fix_flow/features/work_order/bloc/work_order_detail_bloc.dart';
@@ -69,6 +70,9 @@ class _DetailView extends StatelessWidget {
   Widget build(BuildContext context) {
     final order = state.order;
     final textTheme = Theme.of(context).textTheme;
+    final contact = order.contactName.isEmpty
+        ? order.contactPhone
+        : '${order.contactName} · ${order.contactPhone}';
 
     return Scaffold(
       appBar: AppBar(title: Text(context.l10n.workOrderDetailTitle)),
@@ -77,15 +81,21 @@ class _DetailView extends StatelessWidget {
         children: [
           Card(
             child: Padding(
-              padding: const EdgeInsets.all(Insets.lg),
+              padding: const EdgeInsets.all(Insets.xl),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Expanded(
-                        child: Text(order.jobNo, style: textTheme.titleLarge),
+                        child: Text(
+                          order.jobNo,
+                          style: textTheme.headlineSmall,
+                        ),
                       ),
+                      _CopyButton(value: order.jobNo),
+                      const SizedBox(width: Insets.xs),
                       WorkOrderStatusChip(status: order.status),
                     ],
                   ),
@@ -93,10 +103,18 @@ class _DetailView extends StatelessWidget {
                   _DetailRow(
                     label: context.l10n.workOrderCustomer,
                     value: order.customerName,
+                    emphasize: true,
+                  ),
+                  _DetailRow(
+                    label: context.l10n.workOrderContact,
+                    value: contact,
+                    copyable: true,
+                    copyValue: order.contactPhone,
                   ),
                   _DetailRow(
                     label: context.l10n.workOrderAddress,
                     value: order.address,
+                    copyable: true,
                   ),
                   _DetailRow(
                     label: context.l10n.workOrderScheduledAt,
@@ -104,15 +122,17 @@ class _DetailView extends StatelessWidget {
                       order.scheduledAt,
                     ),
                   ),
-                  _DetailRow(
-                    label: context.l10n.workOrderStatusLabel,
-                    value: context.workOrderStatusLabel(order.status),
-                  ),
-                  _DetailRow(
-                    label: context.l10n.workOrderSummary,
-                    value: order.summary,
-                  ),
                 ],
+              ),
+            ),
+          ),
+          const SizedBox(height: Insets.lg),
+          Card(
+            child: Padding(
+              padding: const EdgeInsets.all(Insets.xl),
+              child: _DetailRow(
+                label: context.l10n.workOrderSummary,
+                value: order.summary,
               ),
             ),
           ),
@@ -169,32 +189,86 @@ class _ActionBar extends StatelessWidget {
 }
 
 class _DetailRow extends StatelessWidget {
-  const _DetailRow({required this.label, required this.value});
+  const _DetailRow({
+    required this.label,
+    required this.value,
+    this.copyable = false,
+    this.copyValue,
+    this.emphasize = false,
+  });
 
   final String label;
   final String value;
+  final bool copyable;
+  final String? copyValue;
+  final bool emphasize;
 
   @override
   Widget build(BuildContext context) {
     final colors = context.appColors;
     final textTheme = Theme.of(context).textTheme;
+    final valueStyle =
+        emphasize ? textTheme.titleMedium : textTheme.bodyLarge;
 
     return Padding(
-      padding: const EdgeInsets.only(bottom: Insets.md),
+      padding: const EdgeInsets.only(bottom: Insets.lg),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
             label,
-            style: textTheme.labelSmall?.copyWith(color: colors.textSecondary),
+            style: textTheme.bodySmall?.copyWith(
+              color: colors.textSecondary,
+              fontWeight: FontWeight.w500,
+            ),
           ),
-          const SizedBox(height: 2),
-          Text(
-            value,
-            style: textTheme.bodyMedium?.copyWith(color: colors.textPrimary),
+          const SizedBox(height: Insets.xs),
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Expanded(
+                child: Text(
+                  value,
+                  style: valueStyle?.copyWith(
+                    color: colors.textPrimary,
+                    height: 1.5,
+                  ),
+                ),
+              ),
+              if (copyable) ...[
+                const SizedBox(width: Insets.sm),
+                _CopyButton(value: copyValue ?? value),
+              ],
+            ],
           ),
         ],
       ),
     );
   }
+}
+
+class _CopyButton extends StatelessWidget {
+  const _CopyButton({required this.value});
+
+  final String value;
+
+  @override
+  Widget build(BuildContext context) {
+    return IconButton(
+      tooltip: context.l10n.commonCopy,
+      onPressed: () => _copyToClipboard(context, value),
+      icon: const Icon(Icons.copy, size: 20),
+    );
+  }
+}
+
+Future<void> _copyToClipboard(BuildContext context, String value) async {
+  await Clipboard.setData(ClipboardData(text: value));
+  if (!context.mounted) return;
+
+  ScaffoldMessenger.of(context)
+    ..hideCurrentSnackBar()
+    ..showSnackBar(
+      SnackBar(content: Text(context.l10n.commonCopied)),
+    );
 }

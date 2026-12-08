@@ -58,6 +58,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get commonLanguage => 'Language';
 
   @override
+  String get commonCopy => 'Copy';
+
+  @override
+  String get commonCopied => 'Copied';
+
+  @override
   String get languageEnglish => 'English';
 
   @override
@@ -148,6 +154,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get workOrderCustomer => 'Customer';
+
+  @override
+  String get workOrderContact => 'Contact';
 
   @override
   String get workOrderAddress => 'Address';

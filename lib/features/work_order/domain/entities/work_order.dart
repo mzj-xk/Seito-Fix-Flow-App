@@ -19,6 +19,8 @@ class WorkOrder extends Equatable {
     required this.id,
     required this.jobNo,
     required this.customerName,
+    required this.contactName,
+    required this.contactPhone,
     required this.address,
     required this.status,
     required this.priority,
@@ -29,6 +31,8 @@ class WorkOrder extends Equatable {
   final String id;
   final String jobNo;
   final String customerName;
+  final String contactName;
+  final String contactPhone;
   final String address;
   final WorkOrderStatus status;
   final WorkOrderPriority priority;
@@ -39,6 +43,8 @@ class WorkOrder extends Equatable {
         id: id,
         jobNo: jobNo,
         customerName: customerName,
+        contactName: contactName,
+        contactPhone: contactPhone,
         address: address,
         status: status ?? this.status,
         priority: priority,
@@ -51,6 +57,8 @@ class WorkOrder extends Equatable {
         id,
         jobNo,
         customerName,
+        contactName,
+        contactPhone,
         address,
         status,
         priority,

@@ -196,6 +196,18 @@ abstract class AppLocalizations {
   /// **'Language'**
   String get commonLanguage;
 
+  /// Copy action
+  ///
+  /// In en, this message translates to:
+  /// **'Copy'**
+  String get commonCopy;
+
+  /// Copy success message
+  ///
+  /// In en, this message translates to:
+  /// **'Copied'**
+  String get commonCopied;
+
   /// Language name: English
   ///
   /// In en, this message translates to:
@@ -375,6 +387,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Customer'**
   String get workOrderCustomer;
+
+  /// Customer contact label
+  ///
+  /// In en, this message translates to:
+  /// **'Contact'**
+  String get workOrderContact;
 
   /// Address label
   ///

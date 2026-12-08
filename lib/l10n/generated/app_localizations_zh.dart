@@ -57,6 +57,12 @@ class AppLocalizationsZh extends AppLocalizations {
   String get commonLanguage => '語言';
 
   @override
+  String get commonCopy => '複製';
+
+  @override
+  String get commonCopied => '已複製';
+
+  @override
   String get languageEnglish => 'English';
 
   @override
@@ -147,6 +153,9 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get workOrderCustomer => '客戶';
+
+  @override
+  String get workOrderContact => '聯絡人';
 
   @override
   String get workOrderAddress => '地址';
@@ -268,6 +277,12 @@ class AppLocalizationsZhCn extends AppLocalizationsZh {
   String get commonLanguage => '语言';
 
   @override
+  String get commonCopy => '复制';
+
+  @override
+  String get commonCopied => '已复制';
+
+  @override
   String get languageEnglish => 'English';
 
   @override
@@ -358,6 +373,9 @@ class AppLocalizationsZhCn extends AppLocalizationsZh {
 
   @override
   String get workOrderCustomer => '客户';
+
+  @override
+  String get workOrderContact => '联系人';
 
   @override
   String get workOrderAddress => '地址';
@@ -479,6 +497,12 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
   String get commonLanguage => '語言';
 
   @override
+  String get commonCopy => '複製';
+
+  @override
+  String get commonCopied => '已複製';
+
+  @override
   String get languageEnglish => 'English';
 
   @override
@@ -569,6 +593,9 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
 
   @override
   String get workOrderCustomer => '客戶';
+
+  @override
+  String get workOrderContact => '聯絡人';
 
   @override
   String get workOrderAddress => '地址';

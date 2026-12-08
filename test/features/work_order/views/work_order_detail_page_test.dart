@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -59,5 +60,28 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.byType(FilledButton), findsNothing);
+  });
+
+  testWidgets('copies the job number and shows a confirmation',
+      (tester) async {
+    final repository = FakeWorkOrderRepository(delay: Duration.zero);
+    final order = await repository.findById('1');
+    final messenger = tester.binding.defaultBinaryMessenger;
+    messenger.setMockMethodCallHandler(SystemChannels.platform, (call) async {
+      return null;
+    });
+    addTearDown(
+      () => messenger.setMockMethodCallHandler(SystemChannels.platform, null),
+    );
+
+    await tester.pumpWidget(_app(order: order, repository: repository));
+    await tester.pumpAndSettle();
+
+    expect(find.byIcon(Icons.copy), findsNWidgets(3));
+
+    await tester.tap(find.byIcon(Icons.copy).first);
+    await tester.pumpAndSettle();
+
+    expect(find.text('Copied'), findsOneWidget);
   });
 }
