@@ -269,6 +269,48 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get workOrderServiceTypeOnSite => '現場維修';
+
+  @override
+  String get workOrderPhotoTitle => '現場照片';
+
+  @override
+  String get workOrderPhotoSceneArrive => '到場';
+
+  @override
+  String get workOrderPhotoSceneFault => '故障';
+
+  @override
+  String get workOrderPhotoSceneComplete => '完工';
+
+  @override
+  String get workOrderPhotoHint => '照片會加上工單號、工號與拍攝時間水印。';
+
+  @override
+  String get workOrderPhotoCapture => '拍照';
+
+  @override
+  String get workOrderPhotoRetake => '重拍';
+
+  @override
+  String get workOrderPhotoUpload => '上傳並繼續';
+
+  @override
+  String get workOrderPhotoCapturing => '處理中…';
+
+  @override
+  String get workOrderPhotoCameraDenied => '需要相機權限才能拍照，請在系統設定中允許後重試。';
+
+  @override
+  String get workOrderPhotoCameraFailed => '相機啟動失敗，請重試。';
+
+  @override
+  String get workOrderPhotoRenderFailed => '照片處理失敗，請重拍。';
+
+  @override
+  String get errorPhotoRequired => '請先拍攝對應場景的照片';
+
+  @override
+  String get commonRetry => '重試';
 }
 
 /// The translations for Chinese, as used in China (`zh_CN`).
@@ -536,6 +578,48 @@ class AppLocalizationsZhCn extends AppLocalizationsZh {
 
   @override
   String get workOrderServiceTypeOnSite => '现场维修';
+
+  @override
+  String get workOrderPhotoTitle => '现场照片';
+
+  @override
+  String get workOrderPhotoSceneArrive => '到场';
+
+  @override
+  String get workOrderPhotoSceneFault => '故障';
+
+  @override
+  String get workOrderPhotoSceneComplete => '完工';
+
+  @override
+  String get workOrderPhotoHint => '照片会加上工单号、工号与拍摄时间水印。';
+
+  @override
+  String get workOrderPhotoCapture => '拍照';
+
+  @override
+  String get workOrderPhotoRetake => '重拍';
+
+  @override
+  String get workOrderPhotoUpload => '上传并继续';
+
+  @override
+  String get workOrderPhotoCapturing => '处理中…';
+
+  @override
+  String get workOrderPhotoCameraDenied => '需要相机权限才能拍照，请在系统设置中允许后重试。';
+
+  @override
+  String get workOrderPhotoCameraFailed => '相机启动失败，请重试。';
+
+  @override
+  String get workOrderPhotoRenderFailed => '照片处理失败，请重拍。';
+
+  @override
+  String get errorPhotoRequired => '请先拍摄对应场景的照片';
+
+  @override
+  String get commonRetry => '重试';
 }
 
 /// The translations for Chinese, as used in Taiwan (`zh_TW`).
@@ -803,4 +887,46 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
 
   @override
   String get workOrderServiceTypeOnSite => '現場維修';
+
+  @override
+  String get workOrderPhotoTitle => '現場照片';
+
+  @override
+  String get workOrderPhotoSceneArrive => '到場';
+
+  @override
+  String get workOrderPhotoSceneFault => '故障';
+
+  @override
+  String get workOrderPhotoSceneComplete => '完工';
+
+  @override
+  String get workOrderPhotoHint => '照片會加上工單號、工號與拍攝時間水印。';
+
+  @override
+  String get workOrderPhotoCapture => '拍照';
+
+  @override
+  String get workOrderPhotoRetake => '重拍';
+
+  @override
+  String get workOrderPhotoUpload => '上傳並繼續';
+
+  @override
+  String get workOrderPhotoCapturing => '處理中…';
+
+  @override
+  String get workOrderPhotoCameraDenied => '需要相機權限才能拍照，請在系統設定中允許後重試。';
+
+  @override
+  String get workOrderPhotoCameraFailed => '相機啟動失敗，請重試。';
+
+  @override
+  String get workOrderPhotoRenderFailed => '照片處理失敗，請重拍。';
+
+  @override
+  String get errorPhotoRequired => '請先拍攝對應場景的照片';
+
+  @override
+  String get commonRetry => '重試';
 }

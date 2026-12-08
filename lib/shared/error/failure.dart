@@ -17,6 +17,7 @@ enum FailureCode {
   notFound,
   conflict,
   businessRule,
+  photoRequired,
   tooManyRequests,
 
   // 传输

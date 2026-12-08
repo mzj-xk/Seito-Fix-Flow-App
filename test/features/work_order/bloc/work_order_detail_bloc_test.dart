@@ -1,25 +1,33 @@
+import 'dart:typed_data';
+
 import 'package:bloc_test/bloc_test.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:seito_fix_flow/features/work_order/bloc/work_order_detail_bloc.dart';
 import 'package:seito_fix_flow/features/work_order/bloc/work_order_detail_event.dart';
 import 'package:seito_fix_flow/features/work_order/bloc/work_order_detail_state.dart';
 import '../../../support/fake_work_order_repository.dart';
+import 'package:seito_fix_flow/features/work_order/domain/entities/media_asset.dart';
+import 'package:seito_fix_flow/features/work_order/domain/entities/media_scene.dart';
 import 'package:seito_fix_flow/features/work_order/domain/entities/work_order.dart';
 import 'package:seito_fix_flow/features/work_order/domain/entities/work_order_history.dart';
 import 'package:seito_fix_flow/features/work_order/domain/state_machine/work_order_action.dart';
 import 'package:seito_fix_flow/features/work_order/domain/usecases/advance_work_order.dart';
+import 'package:seito_fix_flow/features/work_order/domain/failures/work_order_exception.dart';
 import 'package:seito_fix_flow/features/work_order/domain/usecases/load_work_order_history.dart';
+import 'package:seito_fix_flow/features/work_order/domain/usecases/upload_work_order_media.dart';
 import 'package:seito_fix_flow/shared/error/failure.dart';
 
 void main() {
   late FakeWorkOrderRepository repository;
   late AdvanceWorkOrder advance;
   late WorkOrder pending;
+  late WorkOrder enRoute;
 
   setUp(() async {
     repository = FakeWorkOrderRepository(delay: Duration.zero);
     advance = AdvanceWorkOrder(repository);
     pending = await repository.findById('1');
+    enRoute = await repository.findById('4');
   });
 
   blocTest<WorkOrderDetailBloc, WorkOrderDetailState>(
@@ -27,13 +35,16 @@ void main() {
     build: () => WorkOrderDetailBloc(
       order: pending,
       advanceWorkOrder: advance,
+      uploadMedia: UploadWorkOrderMedia(repository),
     ),
-    act: (bloc) => bloc.add(
-      const WorkOrderActionPressed(WorkOrderAction.accept),
-    ),
+    act: (bloc) =>
+        bloc.add(const WorkOrderActionPressed(WorkOrderAction.accept)),
     expect: () => [
-      isA<WorkOrderDetailState>()
-          .having((state) => state.isSubmitting, 'isSubmitting', true),
+      isA<WorkOrderDetailState>().having(
+        (state) => state.isSubmitting,
+        'isSubmitting',
+        true,
+      ),
       isA<WorkOrderDetailState>().having(
         (state) => state.order.status,
         'status',
@@ -47,15 +58,22 @@ void main() {
     build: () => WorkOrderDetailBloc(
       order: pending,
       advanceWorkOrder: advance,
+      uploadMedia: UploadWorkOrderMedia(repository),
     ),
-    act: (bloc) => bloc.add(
-      const WorkOrderActionPressed(WorkOrderAction.depart),
-    ),
+    act: (bloc) =>
+        bloc.add(const WorkOrderActionPressed(WorkOrderAction.depart)),
     expect: () => [
+      isA<WorkOrderDetailState>().having(
+        (state) => state.isSubmitting,
+        'isSubmitting',
+        true,
+      ),
       isA<WorkOrderDetailState>()
-          .having((state) => state.isSubmitting, 'isSubmitting', true),
-      isA<WorkOrderDetailState>()
-          .having((state) => state.order.status, 'status', WorkOrderStatus.pending)
+          .having(
+            (state) => state.order.status,
+            'status',
+            WorkOrderStatus.pending,
+          )
           .having(
             (state) => state.failure?.code,
             'failure.code',
@@ -69,18 +87,20 @@ void main() {
     build: () => WorkOrderDetailBloc(
       order: pending,
       advanceWorkOrder: AdvanceWorkOrder(
-        FakeWorkOrderRepository(
-          delay: const Duration(milliseconds: 20),
-        ),
+        FakeWorkOrderRepository(delay: const Duration(milliseconds: 20)),
       ),
+      uploadMedia: UploadWorkOrderMedia(repository),
     ),
     act: (bloc) => bloc
       ..add(const WorkOrderActionPressed(WorkOrderAction.accept))
       ..add(const WorkOrderActionPressed(WorkOrderAction.accept)),
     wait: const Duration(milliseconds: 100),
     expect: () => [
-      isA<WorkOrderDetailState>()
-          .having((state) => state.isSubmitting, 'isSubmitting', true),
+      isA<WorkOrderDetailState>().having(
+        (state) => state.isSubmitting,
+        'isSubmitting',
+        true,
+      ),
       isA<WorkOrderDetailState>().having(
         (state) => state.order.status,
         'status',
@@ -105,6 +125,7 @@ void main() {
     final bloc = WorkOrderDetailBloc(
       order: (await repository.findById('1')),
       advanceWorkOrder: AdvanceWorkOrder(repository),
+      uploadMedia: UploadWorkOrderMedia(repository),
       loadHistory: LoadWorkOrderHistory(historyRepository),
     );
 
@@ -119,6 +140,146 @@ void main() {
 
     await bloc.close();
   });
+
+  blocTest<WorkOrderDetailBloc, WorkOrderDetailState>(
+    'asks for an arrival photo instead of calling the server',
+    build: () => WorkOrderDetailBloc(
+      order: enRoute,
+      advanceWorkOrder: advance,
+      uploadMedia: UploadWorkOrderMedia(repository),
+    ),
+    act: (bloc) =>
+        bloc.add(const WorkOrderActionPressed(WorkOrderAction.arrive)),
+    expect: () => [
+      isA<WorkOrderDetailState>()
+          .having(
+            (state) => state.photoRequest?.scene,
+            'scene',
+            MediaScene.arrive,
+          )
+          .having(
+            (state) => state.order.status,
+            'status',
+            WorkOrderStatus.enRoute,
+          )
+          .having((state) => state.isSubmitting, 'isSubmitting', isFalse),
+    ],
+  );
+
+  blocTest<WorkOrderDetailBloc, WorkOrderDetailState>(
+    'uploads the photo before advancing the order',
+    build: () => WorkOrderDetailBloc(
+      order: enRoute,
+      advanceWorkOrder: advance,
+      uploadMedia: UploadWorkOrderMedia(repository),
+    ),
+    act: (bloc) => bloc
+      ..add(const WorkOrderActionPressed(WorkOrderAction.arrive))
+      ..add(
+        WorkOrderPhotoCaptured(
+          bytes: Uint8List.fromList([1, 2, 3]),
+          capturedAt: DateTime(2026, 12, 8, 15, 44, 32),
+        ),
+      ),
+    expect: () => [
+      isA<WorkOrderDetailState>().having(
+        (state) => state.photoRequest?.scene,
+        'scene',
+        MediaScene.arrive,
+      ),
+      isA<WorkOrderDetailState>()
+          .having((state) => state.isSubmitting, 'isSubmitting', isTrue)
+          .having((state) => state.photoRequest, 'photoRequest', isNull),
+      isA<WorkOrderDetailState>().having(
+        (state) => state.order.status,
+        'status',
+        WorkOrderStatus.onSite,
+      ),
+    ],
+    verify: (_) {
+      expect(repository.uploadedMedia, hasLength(1));
+      expect(repository.uploadedMedia.single.scene, MediaScene.arrive);
+    },
+  );
+
+  blocTest<WorkOrderDetailBloc, WorkOrderDetailState>(
+    'keeps the order unchanged when the upload fails',
+    build: () => WorkOrderDetailBloc(
+      order: enRoute,
+      advanceWorkOrder: AdvanceWorkOrder(_FailingUploadRepository()),
+      uploadMedia: UploadWorkOrderMedia(_FailingUploadRepository()),
+    ),
+    act: (bloc) => bloc
+      ..add(const WorkOrderActionPressed(WorkOrderAction.arrive))
+      ..add(
+        WorkOrderPhotoCaptured(
+          bytes: Uint8List.fromList([1]),
+          capturedAt: DateTime(2026, 12, 8, 15, 44, 32),
+        ),
+      ),
+    expect: () => [
+      isA<WorkOrderDetailState>().having(
+        (state) => state.photoRequest?.scene,
+        'scene',
+        MediaScene.arrive,
+      ),
+      isA<WorkOrderDetailState>().having(
+        (state) => state.isSubmitting,
+        'isSubmitting',
+        isTrue,
+      ),
+      isA<WorkOrderDetailState>()
+          .having(
+            (state) => state.order.status,
+            'status',
+            WorkOrderStatus.enRoute,
+          )
+          .having(
+            (state) => state.failure?.code,
+            'failure.code',
+            FailureCode.network,
+          ),
+    ],
+  );
+
+  blocTest<WorkOrderDetailBloc, WorkOrderDetailState>(
+    'clears the photo request when the engineer cancels',
+    build: () => WorkOrderDetailBloc(
+      order: enRoute,
+      advanceWorkOrder: advance,
+      uploadMedia: UploadWorkOrderMedia(repository),
+    ),
+    act: (bloc) => bloc
+      ..add(const WorkOrderActionPressed(WorkOrderAction.arrive))
+      ..add(const WorkOrderPhotoCancelled()),
+    expect: () => [
+      isA<WorkOrderDetailState>().having(
+        (state) => state.photoRequest?.scene,
+        'scene',
+        MediaScene.arrive,
+      ),
+      isA<WorkOrderDetailState>().having(
+        (state) => state.photoRequest,
+        'photoRequest',
+        isNull,
+      ),
+    ],
+  );
+}
+
+class _FailingUploadRepository extends FakeWorkOrderRepository {
+  _FailingUploadRepository() : super(delay: Duration.zero);
+
+  @override
+  Future<MediaAsset> uploadMedia({
+    required String orderId,
+    required MediaScene scene,
+    required Uint8List bytes,
+    required DateTime capturedAt,
+    String mimeType = 'image/png',
+  }) async {
+    throw const WorkOrderException(Failure(FailureCode.network));
+  }
 }
 
 class _HistoryRepository extends FakeWorkOrderRepository {

@@ -85,5 +85,19 @@
   "workOrderTimelineEmpty": "暂无状态变更",
   "workOrderServiceType": "维修方式",
   "workOrderServiceTypeRemote": "远程维修",
-  "workOrderServiceTypeOnSite": "现场维修"
+  "workOrderServiceTypeOnSite": "现场维修",
+  "workOrderPhotoTitle": "现场照片",
+  "workOrderPhotoSceneArrive": "到场",
+  "workOrderPhotoSceneFault": "故障",
+  "workOrderPhotoSceneComplete": "完工",
+  "workOrderPhotoHint": "照片会加上工单号、工号与拍摄时间水印。",
+  "workOrderPhotoCapture": "拍照",
+  "workOrderPhotoRetake": "重拍",
+  "workOrderPhotoUpload": "上传并继续",
+  "workOrderPhotoCapturing": "处理中…",
+  "workOrderPhotoCameraDenied": "需要相机权限才能拍照，请在系统设置中允许后重试。",
+  "workOrderPhotoCameraFailed": "相机启动失败，请重试。",
+  "workOrderPhotoRenderFailed": "照片处理失败，请重拍。",
+  "errorPhotoRequired": "请先拍摄对应场景的照片",
+  "commonRetry": "重试"
 }

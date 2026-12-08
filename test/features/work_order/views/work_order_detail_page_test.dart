@@ -8,6 +8,7 @@ import 'package:seito_fix_flow/features/work_order/domain/entities/work_order.da
 import 'package:seito_fix_flow/features/work_order/domain/repositories/work_order_repository.dart';
 import 'package:seito_fix_flow/features/work_order/views/work_order_detail_page.dart';
 import 'package:seito_fix_flow/l10n/l10n.dart';
+import 'package:seito_fix_flow/shared/entities/user.dart';
 import 'package:seito_fix_flow/shared/l10n/locale_cubit.dart';
 import 'package:seito_fix_flow/shared/theme/app_theme.dart';
 
@@ -28,7 +29,17 @@ Widget _app({
           ...GlobalMaterialLocalizations.delegates,
         ],
         supportedLocales: AppLocalizations.supportedLocales,
-        home: WorkOrderDetailPage(order: order, repository: repository),
+        home: WorkOrderDetailPage(
+          order: order,
+          repository: repository,
+          operator: const User(
+            id: 'u-1',
+            name: 'Engineer',
+            role: UserRole.engineer,
+            username: '0088001',
+            employeeCode: '0088001',
+          ),
+        ),
       ),
     ),
   );

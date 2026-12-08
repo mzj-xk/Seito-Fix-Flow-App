@@ -278,4 +278,50 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get workOrderServiceTypeOnSite => 'On-site';
+
+  @override
+  String get workOrderPhotoTitle => 'On-site photo';
+
+  @override
+  String get workOrderPhotoSceneArrive => 'Arrival';
+
+  @override
+  String get workOrderPhotoSceneFault => 'Fault';
+
+  @override
+  String get workOrderPhotoSceneComplete => 'Completion';
+
+  @override
+  String get workOrderPhotoHint =>
+      'The photo is watermarked with the job number, employee code and capture time.';
+
+  @override
+  String get workOrderPhotoCapture => 'Take photo';
+
+  @override
+  String get workOrderPhotoRetake => 'Retake';
+
+  @override
+  String get workOrderPhotoUpload => 'Upload and continue';
+
+  @override
+  String get workOrderPhotoCapturing => 'Processing…';
+
+  @override
+  String get workOrderPhotoCameraDenied =>
+      'Camera permission is required. Allow it in system settings and retry.';
+
+  @override
+  String get workOrderPhotoCameraFailed =>
+      'Camera could not start. Please retry.';
+
+  @override
+  String get workOrderPhotoRenderFailed =>
+      'Could not process the photo. Please retake it.';
+
+  @override
+  String get errorPhotoRequired => 'Take the required photo before continuing';
+
+  @override
+  String get commonRetry => 'Retry';
 }

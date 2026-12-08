@@ -66,6 +66,7 @@ class ApiClient {
     String path, {
     Object? body,
     Map<String, String>? headers,
+    bool dedupe = true,
     required T Function(Object? data) parse,
   }) {
     return _send(
@@ -73,6 +74,7 @@ class ApiClient {
       path: path,
       body: body,
       headers: headers,
+      dedupe: dedupe,
       parse: parse,
     );
   }
@@ -99,16 +101,19 @@ class ApiClient {
     Map<String, Object?>? query,
     Object? body,
     Map<String, String>? headers,
+    bool dedupe = true,
   }) {
     final signature = _signature(method, path, query);
-    final existing = _inFlight[signature];
-    if (existing != null) {
-      _logger.log(
-        ApiLogLevel.debug,
-        'request.dedupe',
-        fields: {'method': method, 'path': path},
-      );
-      return existing.then((value) => value as T);
+    if (dedupe) {
+      final existing = _inFlight[signature];
+      if (existing != null) {
+        _logger.log(
+          ApiLogLevel.debug,
+          'request.dedupe',
+          fields: {'method': method, 'path': path},
+        );
+        return existing.then((value) => value as T);
+      }
     }
 
     final future = _execute(
@@ -119,6 +124,10 @@ class ApiClient {
       headers: headers,
       parse: parse,
     );
+
+    if (!dedupe) {
+      return future;
+    }
 
     _inFlight[signature] = future;
     return future.whenComplete(() => _inFlight.remove(signature));

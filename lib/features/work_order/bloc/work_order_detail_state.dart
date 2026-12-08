@@ -1,6 +1,7 @@
 import 'package:equatable/equatable.dart';
 import 'package:seito_fix_flow/features/work_order/domain/entities/work_order.dart';
 import 'package:seito_fix_flow/features/work_order/domain/entities/work_order_history.dart';
+import 'package:seito_fix_flow/features/work_order/domain/entities/work_order_photo_request.dart';
 import 'package:seito_fix_flow/shared/error/failure.dart';
 
 class WorkOrderDetailState extends Equatable {
@@ -11,6 +12,7 @@ class WorkOrderDetailState extends Equatable {
     this.history = const [],
     this.isHistoryLoading = false,
     this.historyFailure,
+    this.photoRequest,
   });
 
   final WorkOrder order;
@@ -19,6 +21,9 @@ class WorkOrderDetailState extends Equatable {
   final List<WorkOrderHistoryItem> history;
   final bool isHistoryLoading;
   final Failure? historyFailure;
+
+  /// Set when the pressed action needs evidence; the UI opens the camera.
+  final WorkOrderPhotoRequest? photoRequest;
 
   WorkOrderDetailState copyWith({
     WorkOrder? order,
@@ -29,6 +34,8 @@ class WorkOrderDetailState extends Equatable {
     bool? isHistoryLoading,
     Failure? historyFailure,
     bool clearHistoryFailure = false,
+    WorkOrderPhotoRequest? photoRequest,
+    bool clearPhotoRequest = false,
   }) {
     return WorkOrderDetailState(
       order: order ?? this.order,
@@ -36,18 +43,23 @@ class WorkOrderDetailState extends Equatable {
       failure: clearFailure ? null : (failure ?? this.failure),
       history: history ?? this.history,
       isHistoryLoading: isHistoryLoading ?? this.isHistoryLoading,
-      historyFailure:
-          clearHistoryFailure ? null : (historyFailure ?? this.historyFailure),
+      historyFailure: clearHistoryFailure
+          ? null
+          : (historyFailure ?? this.historyFailure),
+      photoRequest: clearPhotoRequest
+          ? null
+          : (photoRequest ?? this.photoRequest),
     );
   }
 
   @override
   List<Object?> get props => [
-        order,
-        isSubmitting,
-        failure,
-        history,
-        isHistoryLoading,
-        historyFailure,
-      ];
+    order,
+    isSubmitting,
+    failure,
+    history,
+    isHistoryLoading,
+    historyFailure,
+    photoRequest,
+  ];
 }

@@ -85,5 +85,19 @@
   "workOrderTimelineEmpty": "暫無狀態變更",
   "workOrderServiceType": "維修方式",
   "workOrderServiceTypeRemote": "遠端維修",
-  "workOrderServiceTypeOnSite": "現場維修"
+  "workOrderServiceTypeOnSite": "現場維修",
+  "workOrderPhotoTitle": "現場照片",
+  "workOrderPhotoSceneArrive": "到場",
+  "workOrderPhotoSceneFault": "故障",
+  "workOrderPhotoSceneComplete": "完工",
+  "workOrderPhotoHint": "照片會加上工單號、工號與拍攝時間水印。",
+  "workOrderPhotoCapture": "拍照",
+  "workOrderPhotoRetake": "重拍",
+  "workOrderPhotoUpload": "上傳並繼續",
+  "workOrderPhotoCapturing": "處理中…",
+  "workOrderPhotoCameraDenied": "需要相機權限才能拍照，請在系統設定中允許後重試。",
+  "workOrderPhotoCameraFailed": "相機啟動失敗，請重試。",
+  "workOrderPhotoRenderFailed": "照片處理失敗，請重拍。",
+  "errorPhotoRequired": "請先拍攝對應場景的照片",
+  "commonRetry": "重試"
 }

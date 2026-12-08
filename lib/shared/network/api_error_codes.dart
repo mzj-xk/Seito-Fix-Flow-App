@@ -26,6 +26,8 @@ abstract final class ApiErrorCode {
   static const duplicateRequest = 409003;
 
   static const businessRuleViolation = 422001;
+  static const customerSuspended = 422002;
+  static const photoRequired = 422003;
   static const tooManyRequests = 429001;
 
   static const internalError = 500001;
@@ -58,6 +60,7 @@ FailureCode failureCodeForApiCode(int? code) => switch (code) {
       ApiErrorCode.duplicateRequest =>
         FailureCode.conflict,
       ApiErrorCode.businessRuleViolation => FailureCode.businessRule,
+      ApiErrorCode.photoRequired => FailureCode.photoRequired,
       ApiErrorCode.tooManyRequests => FailureCode.tooManyRequests,
       ApiErrorCode.internalError ||
       ApiErrorCode.databaseError ||

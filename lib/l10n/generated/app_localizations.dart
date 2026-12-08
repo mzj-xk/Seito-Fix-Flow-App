@@ -615,6 +615,90 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'On-site'**
   String get workOrderServiceTypeOnSite;
+
+  /// No description provided for @workOrderPhotoTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'On-site photo'**
+  String get workOrderPhotoTitle;
+
+  /// No description provided for @workOrderPhotoSceneArrive.
+  ///
+  /// In en, this message translates to:
+  /// **'Arrival'**
+  String get workOrderPhotoSceneArrive;
+
+  /// No description provided for @workOrderPhotoSceneFault.
+  ///
+  /// In en, this message translates to:
+  /// **'Fault'**
+  String get workOrderPhotoSceneFault;
+
+  /// No description provided for @workOrderPhotoSceneComplete.
+  ///
+  /// In en, this message translates to:
+  /// **'Completion'**
+  String get workOrderPhotoSceneComplete;
+
+  /// No description provided for @workOrderPhotoHint.
+  ///
+  /// In en, this message translates to:
+  /// **'The photo is watermarked with the job number, employee code and capture time.'**
+  String get workOrderPhotoHint;
+
+  /// No description provided for @workOrderPhotoCapture.
+  ///
+  /// In en, this message translates to:
+  /// **'Take photo'**
+  String get workOrderPhotoCapture;
+
+  /// No description provided for @workOrderPhotoRetake.
+  ///
+  /// In en, this message translates to:
+  /// **'Retake'**
+  String get workOrderPhotoRetake;
+
+  /// No description provided for @workOrderPhotoUpload.
+  ///
+  /// In en, this message translates to:
+  /// **'Upload and continue'**
+  String get workOrderPhotoUpload;
+
+  /// No description provided for @workOrderPhotoCapturing.
+  ///
+  /// In en, this message translates to:
+  /// **'Processing…'**
+  String get workOrderPhotoCapturing;
+
+  /// No description provided for @workOrderPhotoCameraDenied.
+  ///
+  /// In en, this message translates to:
+  /// **'Camera permission is required. Allow it in system settings and retry.'**
+  String get workOrderPhotoCameraDenied;
+
+  /// No description provided for @workOrderPhotoCameraFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Camera could not start. Please retry.'**
+  String get workOrderPhotoCameraFailed;
+
+  /// No description provided for @workOrderPhotoRenderFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not process the photo. Please retake it.'**
+  String get workOrderPhotoRenderFailed;
+
+  /// No description provided for @errorPhotoRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Take the required photo before continuing'**
+  String get errorPhotoRequired;
+
+  /// No description provided for @commonRetry.
+  ///
+  /// In en, this message translates to:
+  /// **'Retry'**
+  String get commonRetry;
 }
 
 class _AppLocalizationsDelegate

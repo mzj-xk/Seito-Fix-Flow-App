@@ -4,7 +4,10 @@
 // =============================================================================
 
 import 'dart:async';
+import 'dart:typed_data';
 
+import 'package:seito_fix_flow/features/work_order/domain/entities/media_asset.dart';
+import 'package:seito_fix_flow/features/work_order/domain/entities/media_scene.dart';
 import 'package:seito_fix_flow/features/work_order/domain/entities/work_order.dart';
 import 'package:seito_fix_flow/features/work_order/domain/entities/work_order_event.dart';
 import 'package:seito_fix_flow/features/work_order/domain/entities/work_order_history.dart';
@@ -22,6 +25,7 @@ class FakeWorkOrderRepository implements WorkOrderRepository {
 
   final Duration delay;
   final List<WorkOrder> _orders;
+  final List<MediaAsset> uploadedMedia = [];
   final StreamController<WorkOrderEvent> _events =
       StreamController<WorkOrderEvent>.broadcast();
 
@@ -68,6 +72,26 @@ class FakeWorkOrderRepository implements WorkOrderRepository {
     );
     _orders[index] = updated;
     return updated;
+  }
+
+  @override
+  Future<MediaAsset> uploadMedia({
+    required String orderId,
+    required MediaScene scene,
+    required Uint8List bytes,
+    required DateTime capturedAt,
+    String mimeType = 'image/png',
+  }) async {
+    await _wait();
+    final asset = MediaAsset(
+      id: 'media-${uploadedMedia.length + 1}',
+      workOrderId: orderId,
+      scene: scene,
+      url: '/api/static/media/test-${scene.name}.png',
+      capturedAt: capturedAt,
+    );
+    uploadedMedia.add(asset);
+    return asset;
   }
 
   Future<void> _wait() => delay == Duration.zero

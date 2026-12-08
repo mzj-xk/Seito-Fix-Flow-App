@@ -15,6 +15,7 @@ extension FailureL10n on BuildContext {
         FailureCode.notFound => l10n.errorNotFound,
         FailureCode.conflict => l10n.errorConflict,
         FailureCode.businessRule => l10n.errorBusinessRule,
+        FailureCode.photoRequired => l10n.errorPhotoRequired,
         FailureCode.tooManyRequests => l10n.errorTooManyRequests,
         FailureCode.network => l10n.errorNetwork,
         FailureCode.timeout => l10n.errorTimeout,

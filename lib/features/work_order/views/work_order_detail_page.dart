@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -5,14 +7,18 @@ import 'package:intl/intl.dart';
 import 'package:seito_fix_flow/features/work_order/bloc/work_order_detail_bloc.dart';
 import 'package:seito_fix_flow/features/work_order/bloc/work_order_detail_event.dart';
 import 'package:seito_fix_flow/features/work_order/bloc/work_order_detail_state.dart';
+import 'package:seito_fix_flow/features/work_order/domain/entities/captured_photo.dart';
 import 'package:seito_fix_flow/features/work_order/domain/entities/work_order.dart';
 import 'package:seito_fix_flow/features/work_order/domain/repositories/work_order_repository.dart';
 import 'package:seito_fix_flow/features/work_order/domain/state_machine/work_order_state_machine.dart';
 import 'package:seito_fix_flow/features/work_order/domain/usecases/advance_work_order.dart';
 import 'package:seito_fix_flow/features/work_order/domain/usecases/load_work_order_history.dart';
+import 'package:seito_fix_flow/features/work_order/domain/usecases/upload_work_order_media.dart';
+import 'package:seito_fix_flow/features/work_order/views/watermark_camera_page.dart';
 import 'package:seito_fix_flow/features/work_order/widgets/work_order_l10n.dart';
 import 'package:seito_fix_flow/features/work_order/widgets/work_order_status_chip.dart';
 import 'package:seito_fix_flow/l10n/l10n.dart';
+import 'package:seito_fix_flow/shared/entities/user.dart';
 import 'package:seito_fix_flow/shared/l10n/failure_l10n.dart';
 import 'package:seito_fix_flow/shared/theme/app_theme_colors.dart';
 import 'package:seito_fix_flow/shared/theme/app_tokens.dart';
@@ -22,10 +28,12 @@ class WorkOrderDetailPage extends StatelessWidget {
     super.key,
     required this.order,
     required this.repository,
+    required this.operator,
   });
 
   final WorkOrder order;
   final WorkOrderRepository repository;
+  final User operator;
 
   @override
   Widget build(BuildContext context) {
@@ -33,33 +41,84 @@ class WorkOrderDetailPage extends StatelessWidget {
       create: (_) => WorkOrderDetailBloc(
         order: order,
         advanceWorkOrder: AdvanceWorkOrder(repository),
+        uploadMedia: UploadWorkOrderMedia(repository),
         loadHistory: LoadWorkOrderHistory(repository),
       )..add(const WorkOrderDetailHistoryRequested()),
-      child: const _WorkOrderDetailBody(),
+      child: _WorkOrderDetailBody(operator: operator),
     );
   }
 }
 
-class _WorkOrderDetailBody extends StatelessWidget {
-  const _WorkOrderDetailBody();
+class _WorkOrderDetailBody extends StatefulWidget {
+  const _WorkOrderDetailBody({required this.operator});
+
+  final User operator;
+
+  @override
+  State<_WorkOrderDetailBody> createState() => _WorkOrderDetailBodyState();
+}
+
+class _WorkOrderDetailBodyState extends State<_WorkOrderDetailBody> {
+  bool _cameraOpen = false;
 
   @override
   Widget build(BuildContext context) {
-    return BlocConsumer<WorkOrderDetailBloc, WorkOrderDetailState>(
+    return BlocListener<WorkOrderDetailBloc, WorkOrderDetailState>(
       listenWhen: (previous, current) =>
-          current.failure != null && previous.failure != current.failure,
-      listener: (context, state) {
-        final failure = state.failure;
-        if (failure == null) return;
-
-        ScaffoldMessenger.of(context)
-          ..hideCurrentSnackBar()
-          ..showSnackBar(
-            SnackBar(content: Text(context.messageFor(failure.code))),
-          );
-      },
-      builder: (context, state) => _DetailView(state: state),
+          current.photoRequest != null &&
+          previous.photoRequest != current.photoRequest,
+      listener: (context, state) => unawaited(_openCamera(state)),
+      child: BlocConsumer<WorkOrderDetailBloc, WorkOrderDetailState>(
+        listenWhen: (previous, current) =>
+            current.failure != null && previous.failure != current.failure,
+        listener: (context, state) {
+          final failure = state.failure;
+          if (failure == null) return;
+          ScaffoldMessenger.of(context)
+            ..hideCurrentSnackBar()
+            ..showSnackBar(
+              SnackBar(content: Text(context.messageFor(failure.code))),
+            );
+        },
+        builder: (context, state) => _DetailView(state: state),
+      ),
     );
+  }
+
+  Future<void> _openCamera(WorkOrderDetailState state) async {
+    final request = state.photoRequest;
+    if (request == null || _cameraOpen) {
+      return;
+    }
+    _cameraOpen = true;
+
+    CapturedPhoto? photo;
+    try {
+      photo = await Navigator.of(context).push<CapturedPhoto>(
+        MaterialPageRoute<CapturedPhoto>(
+          builder: (_) => WatermarkCameraPage(
+            order: state.order,
+            scene: request.scene,
+            operator: widget.operator,
+          ),
+        ),
+      );
+    } finally {
+      _cameraOpen = false;
+    }
+
+    if (!mounted) return;
+    final bloc = context.read<WorkOrderDetailBloc>();
+    if (photo == null) {
+      bloc.add(const WorkOrderPhotoCancelled());
+    } else {
+      bloc.add(
+        WorkOrderPhotoCaptured(
+          bytes: photo.bytes,
+          capturedAt: photo.capturedAt,
+        ),
+      );
+    }
   }
 }
 
@@ -124,9 +183,9 @@ class _DetailView extends StatelessWidget {
                   ),
                   _DetailRow(
                     label: context.l10n.workOrderScheduledAt,
-                    value: DateFormat('yyyy-MM-dd HH:mm').format(
-                      order.scheduledAt,
-                    ),
+                    value: DateFormat(
+                      'yyyy-MM-dd HH:mm',
+                    ).format(order.scheduledAt),
                   ),
                 ],
               ),
@@ -178,9 +237,9 @@ class _ActionBar extends StatelessWidget {
             child: FilledButton(
               onPressed: state.isSubmitting
                   ? null
-                  : () => context
-                      .read<WorkOrderDetailBloc>()
-                      .add(WorkOrderActionPressed(action)),
+                  : () => context.read<WorkOrderDetailBloc>().add(
+                      WorkOrderActionPressed(action),
+                    ),
               child: state.isSubmitting
                   ? const SizedBox(
                       width: 20,
@@ -215,8 +274,7 @@ class _DetailRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = context.appColors;
     final textTheme = Theme.of(context).textTheme;
-    final valueStyle =
-        emphasize ? textTheme.titleMedium : textTheme.bodyLarge;
+    final valueStyle = emphasize ? textTheme.titleMedium : textTheme.bodyLarge;
 
     return Padding(
       padding: const EdgeInsets.only(bottom: Insets.lg),
@@ -276,9 +334,7 @@ Future<void> _copyToClipboard(BuildContext context, String value) async {
 
   ScaffoldMessenger.of(context)
     ..hideCurrentSnackBar()
-    ..showSnackBar(
-      SnackBar(content: Text(context.l10n.commonCopied)),
-    );
+    ..showSnackBar(SnackBar(content: Text(context.l10n.commonCopied)));
 }
 
 /// 状态时间线：只渲染 state，不含业务判断。
@@ -300,7 +356,9 @@ class _TimelineCard extends StatelessWidget {
           children: [
             Text(
               context.l10n.workOrderTimeline,
-              style: textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w600),
+              style: textTheme.titleSmall?.copyWith(
+                fontWeight: FontWeight.w600,
+              ),
             ),
             const SizedBox(height: Insets.md),
             if (state.isHistoryLoading)

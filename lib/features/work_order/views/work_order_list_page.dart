@@ -153,6 +153,7 @@ class _WorkOrderListBodyState extends State<_WorkOrderListBody> {
                 WorkOrderListLoaded() => _LoadedView(
                     state: state,
                     repository: widget.repository,
+                    user: widget.user,
                   ),
               },
             ),
@@ -164,10 +165,15 @@ class _WorkOrderListBodyState extends State<_WorkOrderListBody> {
 }
 
 class _LoadedView extends StatefulWidget {
-  const _LoadedView({required this.state, required this.repository});
+  const _LoadedView({
+    required this.state,
+    required this.repository,
+    required this.user,
+  });
 
   final WorkOrderListLoaded state;
   final WorkOrderRepository repository;
+  final User user;
 
   @override
   State<_LoadedView> createState() => _LoadedViewState();
@@ -239,7 +245,7 @@ class _LoadedViewState extends State<_LoadedView> {
                               builder: (_) => WorkOrderDetailPage(
                                 order: order,
                                 repository: repository,
-                              ),
+                                operator: widget.user,                              ),
                             ),
                           );
                           if (!context.mounted) return;

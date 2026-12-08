@@ -353,5 +353,19 @@
   "workOrderServiceTypeOnSite": "On-site",
   "@workOrderServiceTypeOnSite": {
     "description": "Service type: on-site repair"
-  }
+  },
+  "workOrderPhotoTitle": "On-site photo",
+  "workOrderPhotoSceneArrive": "Arrival",
+  "workOrderPhotoSceneFault": "Fault",
+  "workOrderPhotoSceneComplete": "Completion",
+  "workOrderPhotoHint": "The photo is watermarked with the job number, employee code and capture time.",
+  "workOrderPhotoCapture": "Take photo",
+  "workOrderPhotoRetake": "Retake",
+  "workOrderPhotoUpload": "Upload and continue",
+  "workOrderPhotoCapturing": "Processing…",
+  "workOrderPhotoCameraDenied": "Camera permission is required. Allow it in system settings and retry.",
+  "workOrderPhotoCameraFailed": "Camera could not start. Please retry.",
+  "workOrderPhotoRenderFailed": "Could not process the photo. Please retake it.",
+  "errorPhotoRequired": "Take the required photo before continuing",
+  "commonRetry": "Retry"
 }

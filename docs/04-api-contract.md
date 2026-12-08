@@ -135,6 +135,8 @@
 | 409002 | 409 | `ILLEGAL_TRANSITION` | 提示状态已变化，刷新工单 |
 | 409003 | 409 | `DUPLICATE_REQUEST` | 忽略重复提交，不重复提示 |
 | 422001 | 422 | `BUSINESS_RULE_VIOLATION` | 提示业务规则不满足 |
+| 422002 | 422 | `CUSTOMER_SUSPENDED` | 客户暂停，不能建单 |
+| 422003 | 422 | `PHOTO_REQUIRED` | 缺少对应场景照片；App 重新打开水印相机 |
 | 429001 | 429 | `TOO_MANY_REQUESTS` | 提示稍后再试，禁用按钮一段时间 |
 | 500001 | 500 | `INTERNAL_ERROR` | 通用错误 + traceId 日志 |
 | 500002 | 500 | `DATABASE_ERROR` | 通用错误 + traceId 日志 |
@@ -160,6 +162,7 @@ enum FailureCode {
   notFound,
   conflict,
   businessRule,
+  photoRequired,
   tooManyRequests,
 
   // 传输
@@ -182,6 +185,7 @@ FailureCode failureCodeForApiCode(int? code) => switch (code) {
       404001 || 404002 || 404003 => FailureCode.notFound,
       409001 || 409002 || 409003 => FailureCode.conflict,
       422001 => FailureCode.businessRule,
+      422003 => FailureCode.photoRequired,
       429001 => FailureCode.tooManyRequests,
       >= 500000 => FailureCode.server,
       _ => FailureCode.unknown,   // 未知码兜底，绝不抛未捕获异常
@@ -309,6 +313,37 @@ lib/features/work_order/data/
 - App 端 `WorkOrderStateMachine` 仍保留，用于**提前拦截**（少发一次请求）；
   **两端迁移表必须同步修改**，服务端为准。
 
+### 6.7 现场照片留证（已接入）
+
+`arrive` / `startRepair` / `submitForConfirm` 是**强制拍照**动作：App 先弹水印相机 → 上传照片 → 再调状态接口。
+
+| action | 必需 `scene` |
+|---|---|
+| `arrive` | `arrive` |
+| `startRepair` | `fault` |
+| `submitForConfirm` | `complete` |
+
+**上传**：`POST /work-orders/:id/media`，`multipart/form-data`
+
+| 字段 | 必填 | 说明 |
+|---|---|---|
+| `file` | 是 | JPEG / PNG / WebP，≤10 MB |
+| `scene` | 是 | `arrive` / `fault` / `complete` |
+| `capturedAt` | 否 | ISO 8601 UTC；缺省用上传时间 |
+
+- 成功 `201000`；同工单+场景+`sha256` 已存在返回 `200000` + 已有记录（重试安全）；
+- `url` 是相对路径，展示时用 `API_BASE_URL` 去掉 `/api` 拼接；读取免鉴权；
+- 缺照片推进状态 → `422003`，映射 `FailureCode.photoRequired`。
+
+**App 实现**：
+
+- `camera` 实时预览；`WidgetsBindingObserver` 在 `inactive/paused` 释放相机、`resumed` 重建；
+- 水印内容语言中立：第一行 `工单号  工号`，第二行本地 `yyyy-MM-dd HH:mm:ss`，不带中文标签、不含经纬度；
+- 水印颜色由 `WatermarkColorResolver` 从照片底部区域采样，按 WCAG 对比度（≥4.5:1）在黑底白字/白底黑字间选择；
+- 拍照后先展示合成结果，可**重拍**，满意后点「上传并继续」；
+- `WorkOrderDetailBloc` 收到动作时先 emit `photoRequest`，UI 打开相机；上传成功后才调 `PATCH /status`；
+- Android 需要 `CAMERA` 权限（运行时由相机插件申请）；iOS 仅保留 `NSCameraUsageDescription` 与 TODO，本期不验收。
+
 ## 7. 接口清单（App 本期用）
 
 | 方法 | 路径 | 说明 |
@@ -317,7 +352,9 @@ lib/features/work_order/data/
 | GET | `/auth/me` | 当前用户 |
 | GET | `/work-orders` | 列表；`status` / `keyword` / `page` / `pageSize` |
 | GET | `/work-orders/:id` | 详情 |
-| PATCH | `/work-orders/:id/status` | 动作回写：`{ action, remark? }` → 完整工单；非法流转 `409002` |
+| GET | `/work-orders/:id/media` | 现场照片列表（按 `capturedAt` 升序） |
+| POST | `/work-orders/:id/media` | 上传现场照片（multipart：`file` / `scene` / `capturedAt?`） |
+| PATCH | `/work-orders/:id/status` | 动作回写：`{ action, remark? }` → 完整工单；非法流转 `409002`，缺照片 `422003` |
 
 **工单字段**（与 `WorkOrder` 实体一致；`customerId` 为新增，其余客户字段由服务端 join 补全）：
 
@@ -401,3 +438,4 @@ lib/features/work_order/data/
 - **时间统一 UTC**：展示时用 `DateFormat` 转本地时区。
 - **5xx 必须带 traceId 记日志**，方便和服务端对账。
 - **日志不记 token / 密码 / 完整响应体**（遵守 `logging.md` 的 PII 规则）。
+- **照片上传用 multipart**：`ApiClient.post(..., dedupe: false)`，避免两次不同照片被请求去重合并。

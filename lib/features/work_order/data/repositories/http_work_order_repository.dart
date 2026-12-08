@@ -1,8 +1,13 @@
 import 'dart:async';
+import 'dart:typed_data';
 
+import 'package:dio/dio.dart';
+import 'package:seito_fix_flow/features/work_order/data/dto/media_asset_dto.dart';
 import 'package:seito_fix_flow/features/work_order/data/dto/work_order_history_dto.dart';
 import 'package:seito_fix_flow/features/work_order/data/dto/work_order_dto.dart';
 import 'package:seito_fix_flow/features/work_order/data/realtime/work_order_socket.dart';
+import 'package:seito_fix_flow/features/work_order/domain/entities/media_asset.dart';
+import 'package:seito_fix_flow/features/work_order/domain/entities/media_scene.dart';
 import 'package:seito_fix_flow/features/work_order/domain/entities/work_order.dart';
 import 'package:seito_fix_flow/features/work_order/domain/entities/work_order_event.dart';
 import 'package:seito_fix_flow/features/work_order/domain/entities/work_order_history.dart';
@@ -113,6 +118,47 @@ class HttpWorkOrderRepository implements WorkOrderRepository {
             throw const FormatException('Malformed work order payload');
           }
           return WorkOrderDto.fromJson(data);
+        },
+      );
+      return dto.toEntity();
+    } on ApiException catch (error) {
+      throw WorkOrderException(Failure(error.failureCode));
+    } on FormatException {
+      throw const WorkOrderException(Failure(FailureCode.unknown));
+    }
+  }
+
+  /// `POST /work-orders/:id/media` (multipart). Dedupe is disabled so two
+  /// different photos never share an in-flight GET-style request.
+  @override
+  Future<MediaAsset> uploadMedia({
+    required String orderId,
+    required MediaScene scene,
+    required Uint8List bytes,
+    required DateTime capturedAt,
+    String mimeType = 'image/png',
+  }) async {
+    final extension = mimeType == 'image/jpeg' ? 'jpg' : 'png';
+    final form = FormData.fromMap({
+      'scene': scene.name,
+      'capturedAt': capturedAt.toUtc().toIso8601String(),
+      'file': MultipartFile.fromBytes(
+        bytes,
+        filename: 'photo.$extension',
+        contentType: DioMediaType.parse(mimeType),
+      ),
+    });
+
+    try {
+      final dto = await _api.post<MediaAssetDto>(
+        '/work-orders/$orderId/media',
+        body: form,
+        dedupe: false,
+        parse: (data) {
+          if (data is! Map<String, dynamic>) {
+            throw const FormatException('Malformed media payload');
+          }
+          return MediaAssetDto.fromJson(data);
         },
       );
       return dto.toEntity();

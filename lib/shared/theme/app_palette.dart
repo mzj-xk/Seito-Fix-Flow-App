@@ -54,4 +54,9 @@ abstract final class AppPalette {
   static const transparent = Color(0x00000000);
   static const overlayLight = Color(0x66000000);
   static const overlayDark = Color(0x99000000);
+
+  // Watermark / camera overlay
+  static const watermarkScrim = Color(0x8C000000);
+  static const cameraHint = Color(0xB3FFFFFF);
+  static const cameraOutline = Color(0x8AFFFFFF);
 }

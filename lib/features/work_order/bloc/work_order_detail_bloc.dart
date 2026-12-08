@@ -3,23 +3,27 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:seito_fix_flow/features/work_order/bloc/work_order_detail_event.dart';
 import 'package:seito_fix_flow/features/work_order/bloc/work_order_detail_state.dart';
 import 'package:seito_fix_flow/features/work_order/domain/entities/work_order.dart';
+import 'package:seito_fix_flow/features/work_order/domain/entities/work_order_photo_request.dart';
 import 'package:seito_fix_flow/features/work_order/domain/failures/work_order_exception.dart';
+import 'package:seito_fix_flow/features/work_order/domain/state_machine/work_order_action.dart';
 import 'package:seito_fix_flow/features/work_order/domain/usecases/advance_work_order.dart';
 import 'package:seito_fix_flow/features/work_order/domain/usecases/load_work_order_history.dart';
+import 'package:seito_fix_flow/features/work_order/domain/usecases/upload_work_order_media.dart';
 
 class WorkOrderDetailBloc
     extends Bloc<WorkOrderDetailEvent, WorkOrderDetailState> {
   WorkOrderDetailBloc({
     required WorkOrder order,
     required AdvanceWorkOrder advanceWorkOrder,
+    required UploadWorkOrderMedia uploadMedia,
     LoadWorkOrderHistory? loadHistory,
-  })  : _advance = advanceWorkOrder,
-        _loadHistory = loadHistory,
-        super(WorkOrderDetailState(order: order)) {
-    on<WorkOrderActionPressed>(
-      _onActionPressed,
-      transformer: droppable(),
-    );
+  }) : _advance = advanceWorkOrder,
+       _uploadMedia = uploadMedia,
+       _loadHistory = loadHistory,
+       super(WorkOrderDetailState(order: order)) {
+    on<WorkOrderActionPressed>(_onActionPressed, transformer: droppable());
+    on<WorkOrderPhotoCaptured>(_onPhotoCaptured, transformer: droppable());
+    on<WorkOrderPhotoCancelled>(_onPhotoCancelled);
     on<WorkOrderDetailHistoryRequested>(
       _onHistoryRequested,
       transformer: droppable(),
@@ -27,6 +31,7 @@ class WorkOrderDetailBloc
   }
 
   final AdvanceWorkOrder _advance;
+  final UploadWorkOrderMedia _uploadMedia;
   final LoadWorkOrderHistory? _loadHistory;
 
   Future<void> _onHistoryRequested(
@@ -46,10 +51,7 @@ class WorkOrderDetailBloc
     } on WorkOrderException catch (error) {
       if (emit.isDone) return;
       emit(
-        state.copyWith(
-          isHistoryLoading: false,
-          historyFailure: error.failure,
-        ),
+        state.copyWith(isHistoryLoading: false, historyFailure: error.failure),
       );
     }
   }
@@ -58,12 +60,81 @@ class WorkOrderDetailBloc
     WorkOrderActionPressed event,
     Emitter<WorkOrderDetailState> emit,
   ) async {
-    emit(state.copyWith(isSubmitting: true, clearFailure: true));
+    final scene = WorkOrderPhotoPolicy.sceneFor(event.action);
+    if (scene != null) {
+      // Never call the server first: the photo is part of the action.
+      emit(
+        state.copyWith(
+          photoRequest: WorkOrderPhotoRequest(
+            action: event.action,
+            scene: scene,
+          ),
+          clearFailure: true,
+        ),
+      );
+      return;
+    }
+
+    await _submitAction(event.action, emit);
+  }
+
+  Future<void> _onPhotoCaptured(
+    WorkOrderPhotoCaptured event,
+    Emitter<WorkOrderDetailState> emit,
+  ) async {
+    final request = state.photoRequest;
+    if (request == null) {
+      return;
+    }
+
+    emit(
+      state.copyWith(
+        isSubmitting: true,
+        clearPhotoRequest: true,
+        clearFailure: true,
+      ),
+    );
+
     try {
+      await _uploadMedia(
+        orderId: state.order.id,
+        scene: request.scene,
+        bytes: event.bytes,
+        capturedAt: event.capturedAt,
+      );
+      if (emit.isDone) return;
+
       final updated = await _advance(
         orderId: state.order.id,
-        action: event.action,
+        action: request.action,
       );
+      if (emit.isDone) return;
+
+      emit(WorkOrderDetailState(order: updated, history: state.history));
+      add(const WorkOrderDetailHistoryRequested());
+    } on WorkOrderException catch (error) {
+      if (emit.isDone) return;
+      emit(state.copyWith(isSubmitting: false, failure: error.failure));
+    }
+  }
+
+  void _onPhotoCancelled(
+    WorkOrderPhotoCancelled event,
+    Emitter<WorkOrderDetailState> emit,
+  ) {
+    if (state.photoRequest == null) {
+      return;
+    }
+    emit(state.copyWith(clearPhotoRequest: true));
+  }
+
+  Future<void> _submitAction(
+    WorkOrderAction action,
+    Emitter<WorkOrderDetailState> emit,
+  ) async {
+    emit(state.copyWith(isSubmitting: true, clearFailure: true));
+    try {
+      final updated = await _advance(orderId: state.order.id, action: action);
       if (emit.isDone) return;
       emit(WorkOrderDetailState(order: updated, history: state.history));
       add(const WorkOrderDetailHistoryRequested());

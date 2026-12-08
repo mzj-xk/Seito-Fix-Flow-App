@@ -45,5 +45,8 @@
 	<true/>
 	<key>UIApplicationSupportsIndirectInputEvents</key>
 	<true/>
+	<!-- TODO(iOS): 本期只验收 Android；iOS 相机权限文案/横竖屏/生命周期待真机验证。 -->
+	<key>NSCameraUsageDescription</key>
+	<string>用于拍摄现场维修留证照片。</string>
 </dict>
 </plist>
