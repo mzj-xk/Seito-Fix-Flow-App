@@ -1,6 +1,14 @@
-# seito_fix_flow
+# seito_fix_flow（fix_flow_app）
 
-A new Flutter project.
+Flutter 外勤维修 App。
+
+## 开发文档
+
+- [现有流程与痛点](docs/01-current-workflow-and-pain-points.md)
+- [外勤维修方案](docs/02-field-service-blueprint.md)
+- [地图 SDK 合规](docs/03-map-compliance.md)
+- [**App API 契约（Response / 错误码）**](docs/04-api-contract.md)
+- [开发规范 skill](.devin/skills/flutter-dev-standards/SKILL.md)
 
 ## Getting Started
 
