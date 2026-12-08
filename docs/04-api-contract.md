@@ -372,6 +372,8 @@ lib/features/work_order/data/
   "scheduledAt": "2026-12-08T10:30:00.000Z",
   "summary": "Receipt printer keeps jamming.",
   "assigneeId": null,
+  "assigneeEmployeeCode": null,
+  "assigneeName": null,
   "createdAt": "2026-12-08T09:00:00.000Z",
   "updatedAt": "2026-12-08T09:00:00.000Z"
 }
