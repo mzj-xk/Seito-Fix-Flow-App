@@ -7,12 +7,25 @@
 
 | 项 | 约定 |
 |---|---|
-| Base URL | `API_BASE_URL`（`--dart-define`），默认 `http://localhost:3000/api` |
+| Base URL | `API_BASE_URL`（`--dart-define`）；默认按平台：Android 模拟器 `http://10.0.2.2:3000/api`，其他 `http://localhost:3000/api` |
 | JSON 字段 | camelCase |
 | 时间 | ISO 8601 UTC（如 `2026-12-08T10:30:00.000Z`） |
 | 认证 | `Authorization: Bearer <accessToken>` |
 | Content-Type | `application/json` |
 | 追踪 | 响应头 `X-Trace-Id`，同时出现在响应体 `traceId` |
+
+### 1.1 本地联调地址
+
+| 运行环境 | Base URL | 说明 |
+|---|---|---|
+| Android 模拟器 | `http://10.0.2.2:3000/api` | 模拟器里的 `localhost` 是模拟器自己，`10.0.2.2` 才是宿主机 |
+| iOS 模拟器 | `http://localhost:3000/api` | 与宿主机共享网络 |
+| 真机（同一局域网） | `http://<电脑局域网IP>:3000/api` | 后端已监听 `0.0.0.0:3000`；注意电脑防火墙 |
+
+- 明文 HTTP 只在 debug 清单里放开（`android/app/src/debug/AndroidManifest.xml`
+  的 `usesCleartextTraffic="true"`），release 走 HTTPS；
+- 改地址不用改代码：`flutter run --dart-define=API_BASE_URL=http://192.168.1.10:3000/api
+  --dart-define=WS_URL=http://192.168.1.10:3000/ws`。
 
 ## 2. 统一 Response
 
