@@ -10,6 +10,13 @@ Flutter 外勤维修 App。
 - [**App API 契约（Response / 错误码）**](docs/04-api-contract.md)
 - [开发规范 skill](.devin/skills/flutter-dev-standards/SKILL.md)
 
+## 已接入
+
+- 真实后端（NestJS）：登录/会话恢复、工单列表与详情、状态回写（PATCH）、WebSocket 实时刷新
+- 网络层：`lib/shared/network/`（Dio 封装、错误分级、结构化日志、请求去重）
+- 本地联调：Android 模拟器默认 `http://10.0.2.2:3000/api`，其他平台 `localhost`
+- 详细契约见 [docs/04-api-contract.md](docs/04-api-contract.md)
+
 ## Getting Started
 
 This project is a starting point for a Flutter application.

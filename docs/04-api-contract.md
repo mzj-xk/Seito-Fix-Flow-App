@@ -330,6 +330,7 @@ lib/features/work_order/data/
   "contactPhone": "+852 9123 4567",
   "address": "Shop 101, 1/F, Central Plaza, 18 Harbour Road, Wan Chai",
   "status": "pending",
+  "serviceType": "onSite",
   "priority": "urgent",
   "scheduledAt": "2026-12-08T10:30:00.000Z",
   "summary": "Receipt printer keeps jamming.",
@@ -345,6 +346,7 @@ lib/features/work_order/data/
 `waitingParts` / `awaitingCustomerConfirm` / `completed` / `cancelled`
 
 **优先级**：`normal` / `urgent`
+**维修方式**：`remote`（远程）/ `onSite`（现场）；缺失或未知值按 `onSite` 处理
 
 ## 8. WebSocket（已接入）
 
