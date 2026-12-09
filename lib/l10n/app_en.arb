@@ -367,5 +367,8 @@
   "workOrderPhotoCameraFailed": "Camera could not start. Please retry.",
   "workOrderPhotoRenderFailed": "Could not process the photo. Please retake it.",
   "errorPhotoRequired": "Take the required photo before continuing",
-  "commonRetry": "Retry"
+  "commonRetry": "Retry",
+  "workOrderSearchHint": "Search job no, customer or address",
+  "workOrderSearchClear": "Clear search",
+  "workOrderSearchEmpty": "No matching work orders"
 }

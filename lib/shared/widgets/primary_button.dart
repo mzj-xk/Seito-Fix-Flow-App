@@ -19,7 +19,6 @@ class PrimaryButton extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = context.appColors;
     return SizedBox(
-      height: ControlSize.button,
       width: double.infinity,
       child: FilledButton(
         onPressed: isLoading ? null : onPressed,

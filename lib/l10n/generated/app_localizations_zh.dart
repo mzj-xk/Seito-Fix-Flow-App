@@ -311,6 +311,15 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get commonRetry => '重試';
+
+  @override
+  String get workOrderSearchHint => '搜尋工單號、客戶或地址';
+
+  @override
+  String get workOrderSearchClear => '清除搜尋';
+
+  @override
+  String get workOrderSearchEmpty => '沒有符合的工單';
 }
 
 /// The translations for Chinese, as used in China (`zh_CN`).
@@ -620,6 +629,15 @@ class AppLocalizationsZhCn extends AppLocalizationsZh {
 
   @override
   String get commonRetry => '重试';
+
+  @override
+  String get workOrderSearchHint => '搜索工单号、客户或地址';
+
+  @override
+  String get workOrderSearchClear => '清除搜索';
+
+  @override
+  String get workOrderSearchEmpty => '没有匹配的工单';
 }
 
 /// The translations for Chinese, as used in Taiwan (`zh_TW`).
@@ -929,4 +947,13 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
 
   @override
   String get commonRetry => '重試';
+
+  @override
+  String get workOrderSearchHint => '搜尋工單號、客戶或地址';
+
+  @override
+  String get workOrderSearchClear => '清除搜尋';
+
+  @override
+  String get workOrderSearchEmpty => '沒有符合的工單';
 }

@@ -86,6 +86,23 @@ void main() {
   );
 
   blocTest<WorkOrderListBloc, WorkOrderListState>(
+    'should filter by keyword across job number, customer and address',
+    build: () => WorkOrderListBloc(loadWorkOrders: load),
+    seed: () => WorkOrderListLoaded(orders: _orders),
+    act: (bloc) => bloc.add(const WorkOrderListKeywordChanged('WO-2')),
+    expect: () => [
+      isA<WorkOrderListLoaded>()
+          .having((state) => state.keyword, 'keyword', 'WO-2')
+          .having((state) => state.visibleOrders.length, 'visible', 1)
+          .having(
+            (state) => state.visibleOrders.single.jobNo,
+            'jobNo',
+            'WO-2',
+          ),
+    ],
+  );
+
+  blocTest<WorkOrderListBloc, WorkOrderListState>(
     'should emit refreshing then loaded on refresh',
     build: () => WorkOrderListBloc(loadWorkOrders: load),
     seed: () => WorkOrderListLoaded(orders: _orders),

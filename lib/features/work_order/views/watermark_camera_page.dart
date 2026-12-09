@@ -449,7 +449,6 @@ class _Controls extends StatelessWidget {
             else
               SizedBox(
                 width: double.infinity,
-                height: ControlSize.button,
                 child: FilledButton.icon(
                   onPressed: busy ? null : onCapture,
                   icon: busy

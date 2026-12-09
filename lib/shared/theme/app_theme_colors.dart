@@ -62,18 +62,20 @@ class AppThemeColors extends ThemeExtension<AppThemeColors> with Equatable {
   final Color overlay;
 
   static const light = AppThemeColors(
-    primary: AppPalette.blue500,
-    primaryHover: AppPalette.blue400,
-    primaryPressed: AppPalette.blue600,
+    // blue700 keeps white text at 5.45:1; blue500 only reaches 2.78:1.
+    primary: AppPalette.blue700,
+    primaryHover: AppPalette.blue600,
+    primaryPressed: AppPalette.blue800,
     primaryDisabled: AppPalette.blue200,
-    success: AppPalette.green500,
-    warning: AppPalette.orange500,
-    danger: AppPalette.red500,
-    info: AppPalette.gray500,
+    // 700 variants keep 12px status text above 4.5:1 on light surfaces.
+    success: AppPalette.green700,
+    warning: AppPalette.orange700,
+    danger: AppPalette.red700,
+    info: AppPalette.gray600,
     textPrimary: AppPalette.gray700,
     textRegular: AppPalette.gray600,
-    textSecondary: AppPalette.gray500,
-    textPlaceholder: AppPalette.gray400,
+    textSecondary: AppPalette.gray600,
+    textPlaceholder: AppPalette.gray600,
     textInverse: AppPalette.white,
     background: AppPalette.gray50,
     surface: AppPalette.white,

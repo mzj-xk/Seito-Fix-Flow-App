@@ -22,6 +22,7 @@ class WorkOrderListBloc extends Bloc<WorkOrderListEvent, WorkOrderListState> {
     on<WorkOrderListPushReceived>(_onPushReceived, transformer: sequential());
     on<WorkOrderListRefreshed>(_onRefreshed, transformer: droppable());
     on<WorkOrderListFilterChanged>(_onFilterChanged);
+    on<WorkOrderListKeywordChanged>(_onKeywordChanged);
   }
 
   final LoadWorkOrders _load;
@@ -100,7 +101,11 @@ class WorkOrderListBloc extends Bloc<WorkOrderListEvent, WorkOrderListState> {
     if (current is! WorkOrderListLoaded) return;
 
     emit(current.copyWith(isRefreshing: true));
-    await _loadOrders(emit, filter: current.filter);
+    await _loadOrders(
+      emit,
+      filter: current.filter,
+      keyword: current.keyword,
+    );
   }
 
   void _onFilterChanged(
@@ -113,14 +118,31 @@ class WorkOrderListBloc extends Bloc<WorkOrderListEvent, WorkOrderListState> {
     emit(current.copyWith(filter: event.filter));
   }
 
+  void _onKeywordChanged(
+    WorkOrderListKeywordChanged event,
+    Emitter<WorkOrderListState> emit,
+  ) {
+    final current = state;
+    if (current is! WorkOrderListLoaded) return;
+
+    emit(current.copyWith(keyword: event.keyword));
+  }
+
   Future<void> _loadOrders(
     Emitter<WorkOrderListState> emit, {
     WorkOrderFilter filter = WorkOrderFilter.all,
+    String keyword = '',
   }) async {
     try {
       final orders = await _load();
       if (emit.isDone) return;
-      emit(WorkOrderListLoaded(orders: orders, filter: filter));
+      emit(
+        WorkOrderListLoaded(
+          orders: orders,
+          filter: filter,
+          keyword: keyword,
+        ),
+      );
     } on WorkOrderException catch (error) {
       if (emit.isDone) return;
       emit(WorkOrderListFailure(error.failure));

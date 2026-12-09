@@ -324,4 +324,13 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get commonRetry => 'Retry';
+
+  @override
+  String get workOrderSearchHint => 'Search job no, customer or address';
+
+  @override
+  String get workOrderSearchClear => 'Clear search';
+
+  @override
+  String get workOrderSearchEmpty => 'No matching work orders';
 }

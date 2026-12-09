@@ -21,6 +21,8 @@ import 'package:seito_fix_flow/shared/theme/app_tokens.dart';
 import 'package:seito_fix_flow/shared/utils/throttler.dart';
 import 'package:seito_fix_flow/shared/widgets/language_switcher.dart';
 
+enum _AppMenuAction { logout }
+
 class WorkOrderListPage extends StatelessWidget {
   const WorkOrderListPage({
     super.key,
@@ -102,13 +104,31 @@ class _WorkOrderListBodyState extends State<_WorkOrderListBody> {
   Widget _buildScaffold(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: Text(context.l10n.workOrderTitle),
+        title: Text(
+          context.l10n.workOrderTitle,
+          overflow: TextOverflow.ellipsis,
+        ),
         actions: [
           const LanguageSwitcher(),
-          TextButton.icon(
-            onPressed: widget.onLogout,
-            icon: const Icon(Icons.logout, size: ControlSize.icon),
-            label: Text(context.l10n.homeLogout),
+          PopupMenuButton<_AppMenuAction>(
+            icon: const Icon(Icons.more_vert),
+            onSelected: (action) {
+              if (action == _AppMenuAction.logout) {
+                widget.onLogout();
+              }
+            },
+            itemBuilder: (context) => [
+              PopupMenuItem(
+                value: _AppMenuAction.logout,
+                child: Row(
+                  children: [
+                    const Icon(Icons.logout, size: ControlSize.icon),
+                    const SizedBox(width: Insets.sm),
+                    Text(context.l10n.homeLogout),
+                  ],
+                ),
+              ),
+            ],
           ),
           const SizedBox(width: Insets.sm),
         ],
@@ -173,8 +193,15 @@ class _LoadedViewState extends State<_LoadedView> {
   final Throttler _refreshThrottle = Throttler(
     interval: const Duration(milliseconds: 500),
   );
+  final TextEditingController _searchController = TextEditingController();
 
   WorkOrderListLoaded get state => widget.state;
+
+  @override
+  void dispose() {
+    _searchController.dispose();
+    super.dispose();
+  }
 
   Future<void> _refresh(BuildContext context) async {
     final bloc = context.read<WorkOrderListBloc>();
@@ -190,9 +217,42 @@ class _LoadedViewState extends State<_LoadedView> {
   @override
   Widget build(BuildContext context) {
     final orders = state.visibleOrders;
+    final searching = state.keyword.trim().isNotEmpty;
 
     return Column(
       children: [
+        Padding(
+          padding: const EdgeInsets.fromLTRB(
+            Insets.lg,
+            Insets.sm,
+            Insets.lg,
+            0,
+          ),
+          child: TextField(
+            key: const Key('workOrderSearchField'),
+            controller: _searchController,
+            textInputAction: TextInputAction.search,
+            decoration: InputDecoration(
+              hintText: context.l10n.workOrderSearchHint,
+              prefixIcon: const Icon(Icons.search),
+              suffixIcon: state.keyword.isEmpty
+                  ? null
+                  : IconButton(
+                      tooltip: context.l10n.workOrderSearchClear,
+                      icon: const Icon(Icons.close),
+                      onPressed: () {
+                        _searchController.clear();
+                        context.read<WorkOrderListBloc>().add(
+                          const WorkOrderListKeywordChanged(''),
+                        );
+                      },
+                    ),
+            ),
+            onChanged: (value) => context.read<WorkOrderListBloc>().add(
+              WorkOrderListKeywordChanged(value),
+            ),
+          ),
+        ),
         WorkOrderFilterBar(
           selected: state.filter,
           onChanged: (filter) => context
@@ -206,9 +266,13 @@ class _LoadedViewState extends State<_LoadedView> {
                 ? ListView(
                     physics: const AlwaysScrollableScrollPhysics(),
                     padding: const EdgeInsets.all(Insets.xl),
-                    children: const [
-                      SizedBox(height: 120),
-                      _EmptyView(),
+                    children: [
+                      const SizedBox(height: 120),
+                      _EmptyView(
+                        message: searching
+                            ? context.l10n.workOrderSearchEmpty
+                            : null,
+                      ),
                     ],
                   )
                 : ListView.separated(
@@ -254,7 +318,9 @@ class _LoadedViewState extends State<_LoadedView> {
 }
 
 class _EmptyView extends StatelessWidget {
-  const _EmptyView();
+  const _EmptyView({this.message});
+
+  final String? message;
 
   @override
   Widget build(BuildContext context) {
@@ -263,15 +329,25 @@ class _EmptyView extends StatelessWidget {
 
     return Column(
       children: [
-        Icon(Icons.inbox_outlined, size: 48, color: colors.textPlaceholder),
-        const SizedBox(height: Insets.md),
-        Text(context.l10n.workOrderEmptyTitle, style: textTheme.titleMedium),
-        const SizedBox(height: Insets.xs),
-        Text(
-          context.l10n.workOrderEmptySubtitle,
-          textAlign: TextAlign.center,
-          style: textTheme.bodyMedium?.copyWith(color: colors.textSecondary),
+        Icon(
+          message == null ? Icons.inbox_outlined : Icons.search_off,
+          size: 48,
+          color: colors.textPlaceholder,
         ),
+        const SizedBox(height: Insets.md),
+        Text(
+          message ?? context.l10n.workOrderEmptyTitle,
+          textAlign: TextAlign.center,
+          style: textTheme.titleMedium,
+        ),
+        if (message == null) ...[
+          const SizedBox(height: Insets.xs),
+          Text(
+            context.l10n.workOrderEmptySubtitle,
+            textAlign: TextAlign.center,
+            style: textTheme.bodyMedium?.copyWith(color: colors.textSecondary),
+          ),
+        ],
       ],
     );
   }

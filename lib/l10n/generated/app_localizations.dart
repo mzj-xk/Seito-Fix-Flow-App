@@ -699,6 +699,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Retry'**
   String get commonRetry;
+
+  /// No description provided for @workOrderSearchHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Search job no, customer or address'**
+  String get workOrderSearchHint;
+
+  /// No description provided for @workOrderSearchClear.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear search'**
+  String get workOrderSearchClear;
+
+  /// No description provided for @workOrderSearchEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No matching work orders'**
+  String get workOrderSearchEmpty;
 }
 
 class _AppLocalizationsDelegate

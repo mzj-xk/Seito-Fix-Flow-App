@@ -26,6 +26,15 @@ final class WorkOrderListFilterChanged extends WorkOrderListEvent {
   List<Object?> get props => [filter];
 }
 
+final class WorkOrderListKeywordChanged extends WorkOrderListEvent {
+  const WorkOrderListKeywordChanged(this.keyword);
+
+  final String keyword;
+
+  @override
+  List<Object?> get props => [keyword];
+}
+
 /// Internal: a `/ws` push arrived and must be merged into the list.
 final class WorkOrderListPushReceived extends WorkOrderListEvent {
   const WorkOrderListPushReceived(this.event);

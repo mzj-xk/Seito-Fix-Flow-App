@@ -143,17 +143,13 @@ class _DetailView extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Row(
-                    crossAxisAlignment: CrossAxisAlignment.start,
+                  Wrap(
+                    crossAxisAlignment: WrapCrossAlignment.center,
+                    spacing: Insets.xs,
+                    runSpacing: Insets.xs,
                     children: [
-                      Expanded(
-                        child: Text(
-                          order.jobNo,
-                          style: textTheme.headlineSmall,
-                        ),
-                      ),
+                      Text(order.jobNo, style: textTheme.headlineSmall),
                       _CopyButton(value: order.jobNo),
-                      const SizedBox(width: Insets.xs),
                       WorkOrderStatusChip(status: order.status),
                     ],
                   ),
@@ -229,7 +225,6 @@ class _ActionBar extends StatelessWidget {
         child: Padding(
           padding: const EdgeInsets.all(Insets.lg),
           child: SizedBox(
-            height: ControlSize.button,
             width: double.infinity,
             child: FilledButton(
               onPressed: state.isSubmitting

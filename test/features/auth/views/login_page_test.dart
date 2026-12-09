@@ -86,6 +86,8 @@ void main() {
     await tester.pumpWidget(_app());
     await _signIn(tester);
 
+    await tester.tap(find.byIcon(Icons.more_vert));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Sign out'));
     await tester.pumpAndSettle();
 
@@ -112,6 +114,8 @@ void main() {
     await tester.tap(find.text('简体中文'));
     await tester.pumpAndSettle();
 
+    await tester.tap(find.byIcon(Icons.more_vert));
+    await tester.pumpAndSettle();
     expect(find.text('退出登录'), findsOneWidget);
   });
 

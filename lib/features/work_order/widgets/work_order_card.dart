@@ -30,14 +30,16 @@ class WorkOrderCard extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Row(
+              Wrap(
+                alignment: WrapAlignment.spaceBetween,
+                crossAxisAlignment: WrapCrossAlignment.center,
+                spacing: Insets.sm,
+                runSpacing: Insets.xs,
                 children: [
-                  Expanded(
-                    child: Text(
-                      order.jobNo,
-                      style: textTheme.labelMedium?.copyWith(
-                        color: colors.textSecondary,
-                      ),
+                  Text(
+                    order.jobNo,
+                    style: textTheme.labelMedium?.copyWith(
+                      color: colors.textSecondary,
                     ),
                   ),
                   WorkOrderStatusChip(status: order.status),
@@ -68,19 +70,26 @@ class WorkOrderCard extends StatelessWidget {
                 ],
               ),
               const SizedBox(height: Insets.md),
-              Row(
+              Wrap(
+                spacing: Insets.sm,
+                runSpacing: Insets.xs,
+                crossAxisAlignment: WrapCrossAlignment.center,
                 children: [
-                  Icon(
-                    Icons.schedule,
-                    size: 16,
-                    color: colors.textSecondary,
+                  Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Icon(
+                        Icons.schedule,
+                        size: 16,
+                        color: colors.textSecondary,
+                      ),
+                      const SizedBox(width: 4),
+                      Text(
+                        DateFormat('MM-dd HH:mm').format(order.scheduledAt),
+                        style: textTheme.bodySmall,
+                      ),
+                    ],
                   ),
-                  const SizedBox(width: 4),
-                  Text(
-                    DateFormat('MM-dd HH:mm').format(order.scheduledAt),
-                    style: textTheme.bodySmall,
-                  ),
-                  const Spacer(),
                   if (order.priority == WorkOrderPriority.urgent)
                     const _UrgentBadge(),
                 ],

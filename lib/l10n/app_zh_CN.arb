@@ -99,5 +99,8 @@
   "workOrderPhotoCameraFailed": "相机启动失败，请重试。",
   "workOrderPhotoRenderFailed": "照片处理失败，请重拍。",
   "errorPhotoRequired": "请先拍摄对应场景的照片",
-  "commonRetry": "重试"
+  "commonRetry": "重试",
+  "workOrderSearchHint": "搜索工单号、客户或地址",
+  "workOrderSearchClear": "清除搜索",
+  "workOrderSearchEmpty": "没有匹配的工单"
 }

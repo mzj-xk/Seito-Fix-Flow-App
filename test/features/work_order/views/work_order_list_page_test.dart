@@ -46,6 +46,7 @@ FakeWorkOrderRepository _repository() =>
 Widget _app({
   LoadWorkOrders? loadWorkOrders,
   required WorkOrderRepository repository,
+  double textScale = 1.0,
 }) {
   final detailDependencies = WorkOrderDetailDependencies(
     advanceWorkOrder: AdvanceWorkOrder(repository),
@@ -63,6 +64,12 @@ Widget _app({
           ...GlobalMaterialLocalizations.delegates,
         ],
         supportedLocales: AppLocalizations.supportedLocales,
+        builder: (context, child) => MediaQuery(
+          data: MediaQuery.of(context).copyWith(
+            textScaler: TextScaler.linear(textScale),
+          ),
+          child: child!,
+        ),
         home: WorkOrderListPage(
           user: _user,
           onLogout: () {},
@@ -135,6 +142,62 @@ void main() {
 
     expect(find.byType(WorkOrderDetailPage), findsOneWidget);
     expect(find.text('Work Order'), findsOneWidget);
+  });
+
+  testWidgets('filters by keyword and shows a search empty state', (tester) async {
+    final repository = _repository();
+    await tester.pumpWidget(
+      _app(
+        repository: repository,
+        loadWorkOrders: LoadWorkOrders(repository),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.enterText(
+      find.byKey(const Key('workOrderSearchField')),
+      'Cafe',
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('WO-2026-001'), findsOneWidget);
+    expect(find.text('WO-2026-002'), findsNothing);
+
+    await tester.enterText(
+      find.byKey(const Key('workOrderSearchField')),
+      'zzz',
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('No matching work orders'), findsOneWidget);
+  });
+
+  testWidgets('puts sign out in the overflow menu', (tester) async {
+    final repository = _repository();
+    await tester.pumpWidget(
+      _app(
+        repository: repository,
+        loadWorkOrders: LoadWorkOrders(repository),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byIcon(Icons.more_vert));
+    await tester.pumpAndSettle();
+    expect(find.text('Sign out'), findsOneWidget);
+  });
+
+  testWidgets('survives 200 percent text scaling', (tester) async {
+    final repository = _repository();
+    await tester.pumpWidget(
+      _app(
+        repository: repository,
+        loadWorkOrders: LoadWorkOrders(repository),
+        textScale: 2.0,
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(tester.takeException(), isNull);
+    expect(find.text('WO-2026-001'), findsOneWidget);
   });
 
   testWidgets('reloads the list when pulled down', (tester) async {
