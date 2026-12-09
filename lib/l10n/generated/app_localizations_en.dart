@@ -333,4 +333,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get workOrderSearchEmpty => 'No matching work orders';
+
+  @override
+  String get workOrderSelectPrompt => 'Select a work order to view details';
 }

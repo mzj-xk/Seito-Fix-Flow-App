@@ -370,5 +370,6 @@
   "commonRetry": "Retry",
   "workOrderSearchHint": "Search job no, customer or address",
   "workOrderSearchClear": "Clear search",
-  "workOrderSearchEmpty": "No matching work orders"
+  "workOrderSearchEmpty": "No matching work orders",
+  "workOrderSelectPrompt": "Select a work order to view details"
 }

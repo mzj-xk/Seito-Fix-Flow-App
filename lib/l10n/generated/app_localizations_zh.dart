@@ -320,6 +320,9 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get workOrderSearchEmpty => '沒有符合的工單';
+
+  @override
+  String get workOrderSelectPrompt => '選擇左側工單查看詳情';
 }
 
 /// The translations for Chinese, as used in China (`zh_CN`).
@@ -638,6 +641,9 @@ class AppLocalizationsZhCn extends AppLocalizationsZh {
 
   @override
   String get workOrderSearchEmpty => '没有匹配的工单';
+
+  @override
+  String get workOrderSelectPrompt => '选择左侧工单查看详情';
 }
 
 /// The translations for Chinese, as used in Taiwan (`zh_TW`).
@@ -956,4 +962,7 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
 
   @override
   String get workOrderSearchEmpty => '沒有符合的工單';
+
+  @override
+  String get workOrderSelectPrompt => '選擇左側工單查看詳情';
 }

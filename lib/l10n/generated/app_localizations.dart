@@ -717,6 +717,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'No matching work orders'**
   String get workOrderSearchEmpty;
+
+  /// No description provided for @workOrderSelectPrompt.
+  ///
+  /// In en, this message translates to:
+  /// **'Select a work order to view details'**
+  String get workOrderSelectPrompt;
 }
 
 class _AppLocalizationsDelegate

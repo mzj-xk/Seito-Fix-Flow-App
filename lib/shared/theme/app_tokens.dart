@@ -11,6 +11,12 @@ abstract final class Insets {
   static const xxxl = 40.0;
 }
 
+abstract final class Breakpoints {
+  static const compact = 600.0;
+  static const expanded = 840.0;
+  static const large = 1200.0;
+}
+
 abstract final class Radii {
   static const sm = 4.0;
   static const md = 8.0;

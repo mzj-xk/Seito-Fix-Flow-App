@@ -185,6 +185,53 @@ void main() {
     expect(find.text('Sign out'), findsOneWidget);
   });
 
+  testWidgets('shows list and detail side by side on tablet', (tester) async {
+    tester.view.physicalSize = const Size(1024, 768);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+
+    final repository = _repository();
+    await tester.pumpWidget(
+      _app(
+        repository: repository,
+        loadWorkOrders: LoadWorkOrders(repository),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Cafe de Coral (Central)'));
+    await tester.pumpAndSettle();
+
+    expect(find.byType(WorkOrderDetailPage), findsNothing);
+    expect(find.text('WO-2026-001'), findsNWidgets(2));
+  });
+
+  testWidgets('keeps phone layout in portrait and landscape', (tester) async {
+    for (final size in [const Size(390, 844), const Size(844, 390)]) {
+      tester.view.physicalSize = size;
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+
+      final repository = _repository();
+      await tester.pumpWidget(
+        _app(
+          repository: repository,
+          loadWorkOrders: LoadWorkOrders(repository),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.text('Cafe de Coral (Central)'));
+      await tester.pumpAndSettle();
+
+      expect(
+        find.byType(WorkOrderDetailPage),
+        findsOneWidget,
+        reason: 'phone ${size.width}x${size.height} should push the detail route',
+      );
+    }
+  });
+
   testWidgets('survives 200 percent text scaling', (tester) async {
     final repository = _repository();
     await tester.pumpWidget(

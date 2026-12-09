@@ -102,5 +102,6 @@
   "commonRetry": "重试",
   "workOrderSearchHint": "搜索工单号、客户或地址",
   "workOrderSearchClear": "清除搜索",
-  "workOrderSearchEmpty": "没有匹配的工单"
+  "workOrderSearchEmpty": "没有匹配的工单",
+  "workOrderSelectPrompt": "选择左侧工单查看详情"
 }

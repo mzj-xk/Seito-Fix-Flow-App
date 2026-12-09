@@ -209,30 +209,48 @@ class _WatermarkCameraPageState extends State<WatermarkCameraPage>
   @override
   Widget build(BuildContext context) {
     final photo = _photo;
-    return Scaffold(
-      backgroundColor: AppPalette.black,
-      appBar: AppBar(
-        title: Text(
-          '${context.l10n.workOrderPhotoTitle} · ${_sceneLabel(context)}',
-        ),
-      ),
-      body: photo != null
-          ? _CapturedPreview(photo: photo)
-          : _LivePreview(
-              controller: _controller,
-              error: _error,
-              jobNo: widget.order.jobNo,
-              operatorId: widget.operator.watermarkId,
-              now: _now,
-              onRetry: () => _initializeCamera(resetError: true),
+    final preview = photo != null
+        ? _CapturedPreview(photo: photo)
+        : _LivePreview(
+            controller: _controller,
+            error: _error,
+            jobNo: widget.order.jobNo,
+            operatorId: widget.operator.watermarkId,
+            now: _now,
+            onRetry: () => _initializeCamera(resetError: true),
+          );
+    final controls = _Controls(
+      hasPhoto: photo != null,
+      busy: _busy,
+      onCapture: _capture,
+      onRetake: _retake,
+      onUpload: _upload,
+    );
+
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final wideLandscape =
+            constraints.maxWidth >= Breakpoints.expanded &&
+            constraints.maxHeight >= Breakpoints.compact &&
+            constraints.maxWidth > constraints.maxHeight;
+        return Scaffold(
+          backgroundColor: AppPalette.black,
+          appBar: AppBar(
+            title: Text(
+              '${context.l10n.workOrderPhotoTitle} · ${_sceneLabel(context)}',
             ),
-      bottomNavigationBar: _Controls(
-        hasPhoto: photo != null,
-        busy: _busy,
-        onCapture: _capture,
-        onRetake: _retake,
-        onUpload: _upload,
-      ),
+          ),
+          body: wideLandscape
+              ? Row(
+                  children: [
+                    Expanded(child: preview),
+                    SizedBox(width: 320, child: controls),
+                  ],
+                )
+              : preview,
+          bottomNavigationBar: wideLandscape ? null : controls,
+        );
+      },
     );
   }
 }
@@ -264,21 +282,32 @@ class _LivePreview extends StatelessWidget {
       return const Center(child: CircularProgressIndicator());
     }
 
-    return Stack(
-      fit: StackFit.expand,
-      children: [
-        Center(child: CameraPreview(camera)),
-        Positioned(
-          left: 0,
-          right: 0,
-          bottom: 0,
-          child: _WatermarkOverlay(
-            jobNo: jobNo,
-            operatorId: operatorId,
-            capturedAt: now,
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final portrait = constraints.maxHeight >= constraints.maxWidth;
+        final aspect = portrait
+            ? 1 / camera.value.aspectRatio
+            : camera.value.aspectRatio;
+        return Center(
+          child: AspectRatio(
+            aspectRatio: aspect,
+            child: Stack(
+              fit: StackFit.expand,
+              children: [
+                CameraPreview(camera),
+                Align(
+                  alignment: Alignment.bottomCenter,
+                  child: _WatermarkOverlay(
+                    jobNo: jobNo,
+                    operatorId: operatorId,
+                    capturedAt: now,
+                  ),
+                ),
+              ],
+            ),
           ),
-        ),
-      ],
+        );
+      },
     );
   }
 }
@@ -404,64 +433,75 @@ class _Controls extends StatelessWidget {
   Widget build(BuildContext context) {
     return SafeArea(
       top: false,
-      child: Padding(
-        padding: const EdgeInsets.all(Insets.lg),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Text(
-              busy
-                  ? context.l10n.workOrderPhotoCapturing
-                  : context.l10n.workOrderPhotoHint,
-              textAlign: TextAlign.center,
-              style: const TextStyle(
-                color: AppPalette.cameraHint,
-                fontSize: 12,
-              ),
-            ),
-            const SizedBox(height: Insets.md),
-            if (hasPhoto)
-              Row(
-                children: [
-                  Expanded(
-                    child: OutlinedButton(
-                      onPressed: busy ? null : onRetake,
-                      style: OutlinedButton.styleFrom(
-                        foregroundColor: AppPalette.white,
-                        side: const BorderSide(color: AppPalette.cameraOutline),
-                        minimumSize: const Size.fromHeight(ControlSize.button),
-                      ),
-                      child: Text(context.l10n.workOrderPhotoRetake),
-                    ),
+      child: Center(
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 520),
+          child: Padding(
+            padding: const EdgeInsets.all(Insets.lg),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
+                  busy
+                      ? context.l10n.workOrderPhotoCapturing
+                      : context.l10n.workOrderPhotoHint,
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(
+                    color: AppPalette.cameraHint,
+                    fontSize: 12,
                   ),
-                  const SizedBox(width: Insets.md),
-                  Expanded(
-                    child: FilledButton(
-                      onPressed: busy ? null : onUpload,
-                      style: FilledButton.styleFrom(
-                        minimumSize: const Size.fromHeight(ControlSize.button),
-                      ),
-                      child: Text(context.l10n.workOrderPhotoUpload),
-                    ),
-                  ),
-                ],
-              )
-            else
-              SizedBox(
-                width: double.infinity,
-                child: FilledButton.icon(
-                  onPressed: busy ? null : onCapture,
-                  icon: busy
-                      ? const SizedBox(
-                          width: 20,
-                          height: 20,
-                          child: CircularProgressIndicator(strokeWidth: 2),
-                        )
-                      : const Icon(Icons.camera_alt_outlined),
-                  label: Text(context.l10n.workOrderPhotoCapture),
                 ),
-              ),
-          ],
+                const SizedBox(height: Insets.md),
+                if (hasPhoto)
+                  Row(
+                    children: [
+                      Expanded(
+                        child: OutlinedButton(
+                          onPressed: busy ? null : onRetake,
+                          style: OutlinedButton.styleFrom(
+                            foregroundColor: AppPalette.white,
+                            side: const BorderSide(
+                              color: AppPalette.cameraOutline,
+                            ),
+                            minimumSize: const Size.fromHeight(
+                              ControlSize.button,
+                            ),
+                          ),
+                          child: Text(context.l10n.workOrderPhotoRetake),
+                        ),
+                      ),
+                      const SizedBox(width: Insets.md),
+                      Expanded(
+                        child: FilledButton(
+                          onPressed: busy ? null : onUpload,
+                          style: FilledButton.styleFrom(
+                            minimumSize: const Size.fromHeight(
+                              ControlSize.button,
+                            ),
+                          ),
+                          child: Text(context.l10n.workOrderPhotoUpload),
+                        ),
+                      ),
+                    ],
+                  )
+                else
+                  SizedBox(
+                    width: double.infinity,
+                    child: FilledButton.icon(
+                      onPressed: busy ? null : onCapture,
+                      icon: busy
+                          ? const SizedBox(
+                              width: 20,
+                              height: 20,
+                              child: CircularProgressIndicator(strokeWidth: 2),
+                            )
+                          : const Icon(Icons.camera_alt_outlined),
+                      label: Text(context.l10n.workOrderPhotoCapture),
+                    ),
+                  ),
+              ],
+            ),
+          ),
         ),
       ),
     );

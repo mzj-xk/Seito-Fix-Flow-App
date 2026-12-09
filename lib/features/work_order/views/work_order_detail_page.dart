@@ -34,6 +34,32 @@ class WorkOrderDetailPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(title: Text(context.l10n.workOrderDetailTitle)),
+      body: WorkOrderDetailHost(
+        order: order,
+        operator: operator,
+        dependencies: dependencies,
+      ),
+    );
+  }
+}
+
+/// Bloc-aware detail host shared by the phone route and the tablet right pane.
+class WorkOrderDetailHost extends StatelessWidget {
+  const WorkOrderDetailHost({
+    super.key,
+    required this.order,
+    required this.operator,
+    required this.dependencies,
+  });
+
+  final WorkOrder order;
+  final User operator;
+  final WorkOrderDetailDependencies dependencies;
+
+  @override
+  Widget build(BuildContext context) {
     return BlocProvider(
       create: (_) => WorkOrderDetailBloc(
         order: order,
@@ -132,73 +158,78 @@ class _DetailView extends StatelessWidget {
         ? order.contactPhone
         : '${order.contactName} · ${order.contactPhone}';
 
-    return Scaffold(
-      appBar: AppBar(title: Text(context.l10n.workOrderDetailTitle)),
-      body: ListView(
-        padding: const EdgeInsets.all(Insets.lg),
-        children: [
-          Card(
-            child: Padding(
-              padding: const EdgeInsets.all(Insets.xl),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Wrap(
-                    crossAxisAlignment: WrapCrossAlignment.center,
-                    spacing: Insets.xs,
-                    runSpacing: Insets.xs,
+    return Column(
+      children: [
+        Expanded(
+          child: ListView(
+            padding: const EdgeInsets.all(Insets.lg),
+            children: [
+              Card(
+                child: Padding(
+                  padding: const EdgeInsets.all(Insets.xl),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(order.jobNo, style: textTheme.headlineSmall),
-                      _CopyButton(value: order.jobNo),
-                      WorkOrderStatusChip(status: order.status),
+                      Wrap(
+                        crossAxisAlignment: WrapCrossAlignment.center,
+                        spacing: Insets.xs,
+                        runSpacing: Insets.xs,
+                        children: [
+                          Text(order.jobNo, style: textTheme.headlineSmall),
+                          _CopyButton(value: order.jobNo),
+                          WorkOrderStatusChip(status: order.status),
+                        ],
+                      ),
+                      const SizedBox(height: Insets.lg),
+                      _DetailRow(
+                        label: context.l10n.workOrderCustomer,
+                        value: order.customerName,
+                        emphasize: true,
+                      ),
+                      _DetailRow(
+                        label: context.l10n.workOrderContact,
+                        value: contact,
+                        copyable: true,
+                        copyValue: order.contactPhone,
+                      ),
+                      _DetailRow(
+                        label: context.l10n.workOrderAddress,
+                        value: order.address,
+                        copyable: true,
+                      ),
+                      _DetailRow(
+                        label: context.l10n.workOrderServiceType,
+                        value: context.workOrderServiceTypeLabel(
+                          order.serviceType,
+                        ),
+                      ),
+                      _DetailRow(
+                        label: context.l10n.workOrderScheduledAt,
+                        value: DateFormat(
+                          'yyyy-MM-dd HH:mm',
+                        ).format(order.scheduledAt),
+                      ),
                     ],
                   ),
-                  const SizedBox(height: Insets.lg),
-                  _DetailRow(
-                    label: context.l10n.workOrderCustomer,
-                    value: order.customerName,
-                    emphasize: true,
-                  ),
-                  _DetailRow(
-                    label: context.l10n.workOrderContact,
-                    value: contact,
-                    copyable: true,
-                    copyValue: order.contactPhone,
-                  ),
-                  _DetailRow(
-                    label: context.l10n.workOrderAddress,
-                    value: order.address,
-                    copyable: true,
-                  ),
-                  _DetailRow(
-                    label: context.l10n.workOrderServiceType,
-                    value: context.workOrderServiceTypeLabel(order.serviceType),
-                  ),
-                  _DetailRow(
-                    label: context.l10n.workOrderScheduledAt,
-                    value: DateFormat(
-                      'yyyy-MM-dd HH:mm',
-                    ).format(order.scheduledAt),
-                  ),
-                ],
+                ),
               ),
-            ),
-          ),
-          const SizedBox(height: Insets.lg),
-          Card(
-            child: Padding(
-              padding: const EdgeInsets.all(Insets.xl),
-              child: _DetailRow(
-                label: context.l10n.workOrderSummary,
-                value: order.summary,
+              const SizedBox(height: Insets.lg),
+              Card(
+                child: Padding(
+                  padding: const EdgeInsets.all(Insets.xl),
+                  child: _DetailRow(
+                    label: context.l10n.workOrderSummary,
+                    value: order.summary,
+                  ),
+                ),
               ),
-            ),
+              const SizedBox(height: Insets.lg),
+              _TimelineCard(state: state),
+            ],
           ),
-          const SizedBox(height: Insets.lg),
-          _TimelineCard(state: state),
-        ],
-      ),
-      bottomNavigationBar: _ActionBar(state: state),
+        ),
+        _ActionBar(state: state),
+      ],
     );
   }
 }
