@@ -4,6 +4,7 @@ import 'package:seito_fix_flow/l10n/l10n.dart';
 import 'package:seito_fix_flow/shared/theme/app_theme_colors.dart';
 import 'package:seito_fix_flow/shared/theme/app_tokens.dart';
 import 'package:seito_fix_flow/shared/widgets/language_switcher.dart';
+import 'package:seito_fix_flow/shared/widgets/theme_switcher.dart';
 
 class LoginView extends StatelessWidget {
   const LoginView({
@@ -54,9 +55,15 @@ class LoginView extends StatelessWidget {
                     top: Insets.sm,
                     right: Insets.sm,
                   ),
-                  child: LanguageSwitcher(
-                    color: colors.textInverse,
-                    showLabel: true,
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      ThemeSwitcher(color: colors.textInverse),
+                      LanguageSwitcher(
+                        color: colors.textInverse,
+                        showLabel: true,
+                      ),
+                    ],
                   ),
                 ),
               ),

@@ -15,9 +15,11 @@ import 'package:seito_fix_flow/features/work_order/views/work_order_list_page.da
 import 'package:seito_fix_flow/l10n/l10n.dart';
 import 'package:seito_fix_flow/shared/entities/user.dart';
 import 'package:seito_fix_flow/shared/l10n/locale_cubit.dart';
+import 'package:seito_fix_flow/shared/theme/theme_mode_cubit.dart';
 import 'package:seito_fix_flow/shared/theme/app_theme.dart';
 
 import '../../../support/fake_locale_storage.dart';
+import '../../../support/fake_theme_mode_storage.dart';
 
 const _user = User(id: 'E001', name: 'Mike Mai', role: UserRole.engineer);
 
@@ -53,8 +55,15 @@ Widget _app({
     uploadWorkOrderMedia: UploadWorkOrderMedia(repository),
     loadWorkOrderHistory: LoadWorkOrderHistory(repository),
   );
-  return BlocProvider<LocaleCubit>(
-    create: (_) => LocaleCubit(FakeLocaleStorage()),
+  return MultiBlocProvider(
+    providers: [
+      BlocProvider<LocaleCubit>(
+        create: (_) => LocaleCubit(FakeLocaleStorage()),
+      ),
+      BlocProvider<ThemeModeCubit>(
+        create: (_) => ThemeModeCubit(FakeThemeModeStorage()),
+      ),
+    ],
     child: BlocBuilder<LocaleCubit, Locale?>(
       builder: (context, locale) => MaterialApp(
         theme: AppTheme.light(),

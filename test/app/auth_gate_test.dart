@@ -7,16 +7,25 @@ import 'package:seito_fix_flow/app/di.dart';
 import 'package:seito_fix_flow/l10n/l10n.dart';
 import 'package:seito_fix_flow/shared/error/failure.dart';
 import 'package:seito_fix_flow/shared/l10n/locale_cubit.dart';
+import 'package:seito_fix_flow/shared/theme/theme_mode_cubit.dart';
 import 'package:seito_fix_flow/shared/theme/app_theme.dart';
 
 import '../support/fake_auth_repository.dart';
 import '../support/fake_locale_storage.dart';
+import '../support/fake_theme_mode_storage.dart';
 import '../support/in_memory_session_store.dart';
 import '../support/test_dependencies.dart';
 
 Widget _app(AppDependencies dependencies) {
-  return BlocProvider<LocaleCubit>(
-    create: (_) => LocaleCubit(FakeLocaleStorage()),
+  return MultiBlocProvider(
+    providers: [
+      BlocProvider<LocaleCubit>(
+        create: (_) => LocaleCubit(FakeLocaleStorage()),
+      ),
+      BlocProvider<ThemeModeCubit>(
+        create: (_) => ThemeModeCubit(FakeThemeModeStorage()),
+      ),
+    ],
     child: BlocBuilder<LocaleCubit, Locale?>(
       builder: (context, locale) => MaterialApp(
         theme: AppTheme.light(),

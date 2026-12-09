@@ -103,5 +103,7 @@
   "workOrderSearchHint": "搜尋工單號、客戶或地址",
   "workOrderSearchClear": "清除搜尋",
   "workOrderSearchEmpty": "沒有符合的工單",
-  "workOrderSelectPrompt": "選擇左側工單查看詳情"
+  "workOrderSelectPrompt": "選擇左側工單查看詳情",
+  "themeSwitchToDark": "切換到深色",
+  "themeSwitchToLight": "切換到淺色"
 }

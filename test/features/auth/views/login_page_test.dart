@@ -6,15 +6,24 @@ import 'package:seito_fix_flow/app/auth_gate.dart';
 import 'package:seito_fix_flow/features/work_order/views/work_order_list_page.dart';
 import 'package:seito_fix_flow/l10n/l10n.dart';
 import 'package:seito_fix_flow/shared/l10n/locale_cubit.dart';
+import 'package:seito_fix_flow/shared/theme/theme_mode_cubit.dart';
 import 'package:seito_fix_flow/shared/theme/app_theme.dart';
 import 'package:seito_fix_flow/shared/widgets/language_switcher.dart';
 
 import '../../../support/fake_locale_storage.dart';
+import '../../../support/fake_theme_mode_storage.dart';
 import '../../../support/test_dependencies.dart';
 
 Widget _app() {
-  return BlocProvider<LocaleCubit>(
-    create: (_) => LocaleCubit(FakeLocaleStorage()),
+  return MultiBlocProvider(
+    providers: [
+      BlocProvider<LocaleCubit>(
+        create: (_) => LocaleCubit(FakeLocaleStorage()),
+      ),
+      BlocProvider<ThemeModeCubit>(
+        create: (_) => ThemeModeCubit(FakeThemeModeStorage()),
+      ),
+    ],
     child: BlocBuilder<LocaleCubit, Locale?>(
       builder: (context, locale) => MaterialApp(
         theme: AppTheme.light(),
@@ -92,6 +101,17 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Sign in'), findsOneWidget);
+  });
+
+  testWidgets('toggles the theme from the icon next to the language switcher', (tester) async {
+    await tester.pumpWidget(_app());
+    await tester.pumpAndSettle();
+
+    expect(find.byIcon(Icons.dark_mode_outlined), findsOneWidget);
+    await tester.tap(find.byIcon(Icons.dark_mode_outlined));
+    await tester.pumpAndSettle();
+
+    expect(find.byIcon(Icons.light_mode_outlined), findsOneWidget);
   });
 
   testWidgets('switches the login page language', (tester) async {

@@ -371,5 +371,7 @@
   "workOrderSearchHint": "Search job no, customer or address",
   "workOrderSearchClear": "Clear search",
   "workOrderSearchEmpty": "No matching work orders",
-  "workOrderSelectPrompt": "Select a work order to view details"
+  "workOrderSelectPrompt": "Select a work order to view details",
+  "themeSwitchToDark": "Switch to dark",
+  "themeSwitchToLight": "Switch to light"
 }

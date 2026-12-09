@@ -723,6 +723,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Select a work order to view details'**
   String get workOrderSelectPrompt;
+
+  /// No description provided for @themeSwitchToDark.
+  ///
+  /// In en, this message translates to:
+  /// **'Switch to dark'**
+  String get themeSwitchToDark;
+
+  /// No description provided for @themeSwitchToLight.
+  ///
+  /// In en, this message translates to:
+  /// **'Switch to light'**
+  String get themeSwitchToLight;
 }
 
 class _AppLocalizationsDelegate

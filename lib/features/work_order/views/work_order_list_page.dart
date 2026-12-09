@@ -19,6 +19,7 @@ import 'package:seito_fix_flow/shared/entities/user.dart';
 import 'package:seito_fix_flow/shared/theme/app_theme_colors.dart';
 import 'package:seito_fix_flow/shared/theme/app_tokens.dart';
 import 'package:seito_fix_flow/shared/widgets/language_switcher.dart';
+import 'package:seito_fix_flow/shared/widgets/theme_switcher.dart';
 
 enum _AppMenuAction { logout }
 
@@ -129,6 +130,7 @@ class _WorkOrderListBodyState extends State<_WorkOrderListBody> {
           overflow: TextOverflow.ellipsis,
         ),
         actions: [
+          const ThemeSwitcher(),
           const LanguageSwitcher(),
           PopupMenuButton<_AppMenuAction>(
             icon: const Icon(Icons.more_vert),
@@ -332,28 +334,30 @@ class _LoadedViewState extends State<_LoadedView> {
             Insets.lg,
             0,
           ),
-          child: TextField(
-            key: const Key('workOrderSearchField'),
-            controller: _searchController,
-            textInputAction: TextInputAction.search,
-            decoration: InputDecoration(
-              hintText: context.l10n.workOrderSearchHint,
-              prefixIcon: const Icon(Icons.search),
-              suffixIcon: state.keyword.isEmpty
-                  ? null
-                  : IconButton(
-                      tooltip: context.l10n.workOrderSearchClear,
-                      icon: const Icon(Icons.close),
-                      onPressed: () {
-                        _searchController.clear();
-                        context.read<WorkOrderListBloc>().add(
-                          const WorkOrderListKeywordChanged(''),
-                        );
-                      },
-                    ),
-            ),
-            onChanged: (value) => context.read<WorkOrderListBloc>().add(
-              WorkOrderListKeywordChanged(value),
+          child: RepaintBoundary(
+            child: TextField(
+              key: const Key('workOrderSearchField'),
+              controller: _searchController,
+              textInputAction: TextInputAction.search,
+              decoration: InputDecoration(
+                hintText: context.l10n.workOrderSearchHint,
+                prefixIcon: const Icon(Icons.search),
+                suffixIcon: state.keyword.isEmpty
+                    ? null
+                    : IconButton(
+                        tooltip: context.l10n.workOrderSearchClear,
+                        icon: const Icon(Icons.close),
+                        onPressed: () {
+                          _searchController.clear();
+                          context.read<WorkOrderListBloc>().add(
+                            const WorkOrderListKeywordChanged(''),
+                          );
+                        },
+                      ),
+              ),
+              onChanged: (value) => context.read<WorkOrderListBloc>().add(
+                WorkOrderListKeywordChanged(value),
+              ),
             ),
           ),
         ),

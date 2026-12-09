@@ -323,6 +323,12 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get workOrderSelectPrompt => '選擇左側工單查看詳情';
+
+  @override
+  String get themeSwitchToDark => '切換到深色';
+
+  @override
+  String get themeSwitchToLight => '切換到淺色';
 }
 
 /// The translations for Chinese, as used in China (`zh_CN`).
@@ -644,6 +650,12 @@ class AppLocalizationsZhCn extends AppLocalizationsZh {
 
   @override
   String get workOrderSelectPrompt => '选择左侧工单查看详情';
+
+  @override
+  String get themeSwitchToDark => '切换到深色';
+
+  @override
+  String get themeSwitchToLight => '切换到浅色';
 }
 
 /// The translations for Chinese, as used in Taiwan (`zh_TW`).
@@ -965,4 +977,10 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
 
   @override
   String get workOrderSelectPrompt => '選擇左側工單查看詳情';
+
+  @override
+  String get themeSwitchToDark => '切換到深色';
+
+  @override
+  String get themeSwitchToLight => '切換到淺色';
 }

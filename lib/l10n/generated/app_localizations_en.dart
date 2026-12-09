@@ -336,4 +336,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get workOrderSelectPrompt => 'Select a work order to view details';
+
+  @override
+  String get themeSwitchToDark => 'Switch to dark';
+
+  @override
+  String get themeSwitchToLight => 'Switch to light';
 }
