@@ -5,7 +5,11 @@ import 'package:flutter_test/flutter_test.dart';
 import '../../../support/fake_work_order_repository.dart';
 import 'package:seito_fix_flow/features/work_order/domain/entities/work_order.dart';
 import 'package:seito_fix_flow/features/work_order/domain/repositories/work_order_repository.dart';
+import 'package:seito_fix_flow/features/work_order/domain/usecases/advance_work_order.dart';
+import 'package:seito_fix_flow/features/work_order/domain/usecases/load_work_order_history.dart';
 import 'package:seito_fix_flow/features/work_order/domain/usecases/load_work_orders.dart';
+import 'package:seito_fix_flow/features/work_order/domain/usecases/upload_work_order_media.dart';
+import 'package:seito_fix_flow/features/work_order/domain/usecases/work_order_detail_dependencies.dart';
 import 'package:seito_fix_flow/features/work_order/views/work_order_detail_page.dart';
 import 'package:seito_fix_flow/features/work_order/views/work_order_list_page.dart';
 import 'package:seito_fix_flow/l10n/l10n.dart';
@@ -43,6 +47,11 @@ Widget _app({
   LoadWorkOrders? loadWorkOrders,
   required WorkOrderRepository repository,
 }) {
+  final detailDependencies = WorkOrderDetailDependencies(
+    advanceWorkOrder: AdvanceWorkOrder(repository),
+    uploadWorkOrderMedia: UploadWorkOrderMedia(repository),
+    loadWorkOrderHistory: LoadWorkOrderHistory(repository),
+  );
   return BlocProvider<LocaleCubit>(
     create: (_) => LocaleCubit(FakeLocaleStorage()),
     child: BlocBuilder<LocaleCubit, Locale?>(
@@ -57,8 +66,8 @@ Widget _app({
         home: WorkOrderListPage(
           user: _user,
           onLogout: () {},
-          repository: repository,
-          loadWorkOrders: loadWorkOrders,
+          loadWorkOrders: loadWorkOrders ?? LoadWorkOrders(repository),
+          detailDependencies: detailDependencies,
         ),
       ),
     ),

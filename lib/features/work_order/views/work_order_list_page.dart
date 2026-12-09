@@ -6,9 +6,9 @@ import 'package:seito_fix_flow/features/work_order/bloc/work_order_list_bloc.dar
 import 'package:seito_fix_flow/features/work_order/bloc/work_order_list_event.dart';
 import 'package:seito_fix_flow/features/work_order/bloc/work_order_list_state.dart';
 import 'package:seito_fix_flow/features/work_order/domain/entities/work_order.dart';
-import 'package:seito_fix_flow/features/work_order/domain/repositories/work_order_repository.dart';
 import 'package:seito_fix_flow/features/work_order/domain/usecases/load_work_orders.dart';
 import 'package:seito_fix_flow/features/work_order/domain/usecases/watch_work_orders.dart';
+import 'package:seito_fix_flow/features/work_order/domain/usecases/work_order_detail_dependencies.dart';
 import 'package:seito_fix_flow/features/work_order/views/work_order_detail_page.dart';
 import 'package:seito_fix_flow/features/work_order/widgets/work_order_card.dart';
 import 'package:seito_fix_flow/features/work_order/widgets/work_order_filter_bar.dart';
@@ -26,28 +26,28 @@ class WorkOrderListPage extends StatelessWidget {
     super.key,
     required this.user,
     required this.onLogout,
-    required this.repository,
-    this.loadWorkOrders,
+    required this.loadWorkOrders,
+    required this.detailDependencies,
     this.watchWorkOrders,
   });
 
   final User user;
   final VoidCallback onLogout;
-  final WorkOrderRepository repository;
-  final LoadWorkOrders? loadWorkOrders;
+  final LoadWorkOrders loadWorkOrders;
   final WatchWorkOrders? watchWorkOrders;
+  final WorkOrderDetailDependencies detailDependencies;
 
   @override
   Widget build(BuildContext context) {
     return BlocProvider(
       create: (_) => WorkOrderListBloc(
-        loadWorkOrders: loadWorkOrders ?? LoadWorkOrders(repository),
+        loadWorkOrders: loadWorkOrders,
         watchWorkOrders: watchWorkOrders,
       )..add(const WorkOrderListStarted()),
       child: _WorkOrderListBody(
         user: user,
         onLogout: onLogout,
-        repository: repository,
+        detailDependencies: detailDependencies,
       ),
     );
   }
@@ -57,12 +57,12 @@ class _WorkOrderListBody extends StatefulWidget {
   const _WorkOrderListBody({
     required this.user,
     required this.onLogout,
-    required this.repository,
+    required this.detailDependencies,
   });
 
   final User user;
   final VoidCallback onLogout;
-  final WorkOrderRepository repository;
+  final WorkOrderDetailDependencies detailDependencies;
 
   @override
   State<_WorkOrderListBody> createState() => _WorkOrderListBodyState();
@@ -96,18 +96,7 @@ class _WorkOrderListBodyState extends State<_WorkOrderListBody> {
 
   @override
   Widget build(BuildContext context) {
-    return BlocListener<WorkOrderListBloc, WorkOrderListState>(
-      // Expired / invalid token: drop the session instead of showing a retry.
-      listenWhen: (previous, current) =>
-          current is WorkOrderListFailure && previous != current,
-      listener: (context, state) {
-        if (state is WorkOrderListFailure &&
-            state.failure.code == FailureCode.unauthenticated) {
-          widget.onLogout();
-        }
-      },
-      child: _buildScaffold(context),
-    );
+    return _buildScaffold(context);
   }
 
   Widget _buildScaffold(BuildContext context) {
@@ -152,7 +141,7 @@ class _WorkOrderListBodyState extends State<_WorkOrderListBody> {
                   ),
                 WorkOrderListLoaded() => _LoadedView(
                     state: state,
-                    repository: widget.repository,
+                    detailDependencies: widget.detailDependencies,
                     user: widget.user,
                   ),
               },
@@ -167,12 +156,12 @@ class _WorkOrderListBodyState extends State<_WorkOrderListBody> {
 class _LoadedView extends StatefulWidget {
   const _LoadedView({
     required this.state,
-    required this.repository,
+    required this.detailDependencies,
     required this.user,
   });
 
   final WorkOrderListLoaded state;
-  final WorkOrderRepository repository;
+  final WorkOrderDetailDependencies detailDependencies;
   final User user;
 
   @override
@@ -186,8 +175,6 @@ class _LoadedViewState extends State<_LoadedView> {
   );
 
   WorkOrderListLoaded get state => widget.state;
-
-  WorkOrderRepository get repository => widget.repository;
 
   Future<void> _refresh(BuildContext context) async {
     final bloc = context.read<WorkOrderListBloc>();
@@ -244,8 +231,9 @@ class _LoadedViewState extends State<_LoadedView> {
                             MaterialPageRoute<void>(
                               builder: (_) => WorkOrderDetailPage(
                                 order: order,
-                                repository: repository,
-                                operator: widget.user,                              ),
+                                dependencies: widget.detailDependencies,
+                                operator: widget.user,
+                              ),
                             ),
                           );
                           if (!context.mounted) return;

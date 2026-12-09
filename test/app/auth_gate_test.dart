@@ -43,6 +43,21 @@ void main() {
     expect(find.byType(TextFormField), findsNothing);
   });
 
+  testWidgets('returns to login when a feature reports session expiry', (tester) async {
+    final dependencies = testDependencies(
+      session: InMemorySessionStore(token: 'token-abc'),
+    );
+    await tester.pumpWidget(_app(dependencies));
+    await tester.pumpAndSettle();
+
+    expect(find.byType(TextFormField), findsNothing);
+
+    dependencies.sessionExpiry.notify();
+    await tester.pumpAndSettle();
+
+    expect(find.byType(TextFormField), findsNWidgets(2));
+  });
+
   testWidgets('shows the login form when there is no saved session', (tester) async {
     await tester.pumpWidget(_app(testDependencies()));
     await tester.pumpAndSettle();

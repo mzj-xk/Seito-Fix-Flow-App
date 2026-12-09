@@ -20,14 +20,17 @@ class ApiClient {
     required Dio dio,
     required ApiLogger logger,
     TokenProvider? tokenProvider,
+    void Function()? onUnauthenticated,
   })  : _dio = dio,
         _logger = logger,
-        _tokenProvider = tokenProvider;
+        _tokenProvider = tokenProvider,
+        _onUnauthenticated = onUnauthenticated;
 
   factory ApiClient.create({
     ApiConfig config = const ApiConfig(baseUrl: 'http://localhost:3000/api'),
     ApiLogger logger = const ConsoleApiLogger(),
     TokenProvider? tokenProvider,
+    void Function()? onUnauthenticated,
   }) {
     final dio = Dio(
       BaseOptions(
@@ -40,12 +43,18 @@ class ApiClient {
         validateStatus: (_) => true,
       ),
     );
-    return ApiClient(dio: dio, logger: logger, tokenProvider: tokenProvider);
+    return ApiClient(
+      dio: dio,
+      logger: logger,
+      tokenProvider: tokenProvider,
+      onUnauthenticated: onUnauthenticated,
+    );
   }
 
   final Dio _dio;
   final ApiLogger _logger;
   final TokenProvider? _tokenProvider;
+  final void Function()? _onUnauthenticated;
 
   final Map<String, Future<Object?>> _inFlight = {};
 
@@ -209,10 +218,12 @@ class ApiClient {
       );
       return parsed;
     } on ApiException catch (error) {
+      _notifyIfUnauthenticated(error);
       _logFailure(error, method: method, path: path, elapsed: stopwatch);
       rethrow;
     } on DioException catch (error) {
       final mapped = _mapDioException(error);
+      _notifyIfUnauthenticated(mapped);
       _logFailure(mapped, method: method, path: path, elapsed: stopwatch);
       throw mapped;
     } on FormatException catch (error) {
@@ -279,6 +290,12 @@ class ApiClient {
           cause: error,
         ),
     };
+  }
+
+  void _notifyIfUnauthenticated(ApiException error) {
+    if (error.isUnauthenticated) {
+      _onUnauthenticated?.call();
+    }
   }
 
   void _logFailure(

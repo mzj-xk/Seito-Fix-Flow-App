@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:seito_fix_flow/features/auth/bloc/auth_bloc.dart';
@@ -26,10 +28,34 @@ class AuthGate extends StatelessWidget {
   }
 }
 
-class _AuthGateBody extends StatelessWidget {
+class _AuthGateBody extends StatefulWidget {
   const _AuthGateBody({required this.dependencies});
 
   final AppDependencies dependencies;
+
+  @override
+  State<_AuthGateBody> createState() => _AuthGateBodyState();
+}
+
+class _AuthGateBodyState extends State<_AuthGateBody> {
+  late final StreamSubscription<void> _sessionExpirySubscription;
+
+  @override
+  void initState() {
+    super.initState();
+    _sessionExpirySubscription =
+        widget.dependencies.sessionExpiry.stream.listen((_) {
+      if (mounted) {
+        context.read<AuthBloc>().add(const AuthLogoutRequested());
+      }
+    });
+  }
+
+  @override
+  void dispose() {
+    _sessionExpirySubscription.cancel();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -39,9 +65,10 @@ class _AuthGateBody extends StatelessWidget {
           AuthRestoring() => const _SplashView(),
           AuthAuthenticated(:final user) => WorkOrderListPage(
               user: user,
-              repository: dependencies.workOrderRepository,
-              loadWorkOrders: dependencies.loadWorkOrders,
-              watchWorkOrders: dependencies.watchWorkOrders,
+              loadWorkOrders: widget.dependencies.loadWorkOrders,
+              watchWorkOrders: widget.dependencies.watchWorkOrders,
+              detailDependencies:
+                  widget.dependencies.workOrderDetailDependencies,
               onLogout: () => context
                   .read<AuthBloc>()
                   .add(const AuthLogoutRequested()),

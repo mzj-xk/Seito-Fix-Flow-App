@@ -81,6 +81,7 @@ ApiClient _client(
   _FakeAdapter adapter, {
   TokenProvider? tokenProvider,
   ApiLogger? logger,
+  void Function()? onUnauthenticated,
 }) {
   final dio = Dio(
     BaseOptions(
@@ -93,6 +94,7 @@ ApiClient _client(
     dio: dio,
     logger: logger ?? const NoopApiLogger(),
     tokenProvider: tokenProvider,
+    onUnauthenticated: onUnauthenticated,
   );
 }
 
@@ -162,6 +164,31 @@ void main() {
       final failure = logger.first('response.failed')!;
       expect(failure.level, ApiLogLevel.warn);
       expect(failure.fields['code'], 400001);
+    });
+
+    test('notifies the session coordinator only for auth-token failures', () async {
+      var notified = 0;
+      final adapter = _FakeAdapter(
+        (_) async => _json(_envelope(code: 401002, message: 'Missing token'), 401),
+      );
+      final client = _client(adapter, onUnauthenticated: () => notified++);
+
+      await expectLater(
+        client.get<void>('/work-orders', parse: (_) {}),
+        throwsA(isA<ApiException>()),
+      );
+      expect(notified, 1);
+
+      final badPassword = _FakeAdapter(
+        (_) async => _json(_envelope(code: 401001, message: 'Bad login'), 401),
+      );
+      final loginClient = _client(badPassword, onUnauthenticated: () => notified++);
+
+      await expectLater(
+        loginClient.post<void>('/auth/login', body: {}, parse: (_) {}),
+        throwsA(isA<ApiException>()),
+      );
+      expect(notified, 1, reason: 'wrong password is not a session expiry');
     });
 
     test('unknown business codes fall back to FailureCode.unknown', () async {

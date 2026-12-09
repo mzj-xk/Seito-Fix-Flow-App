@@ -9,11 +9,8 @@ import 'package:seito_fix_flow/features/work_order/bloc/work_order_detail_event.
 import 'package:seito_fix_flow/features/work_order/bloc/work_order_detail_state.dart';
 import 'package:seito_fix_flow/features/work_order/domain/entities/captured_photo.dart';
 import 'package:seito_fix_flow/features/work_order/domain/entities/work_order.dart';
-import 'package:seito_fix_flow/features/work_order/domain/repositories/work_order_repository.dart';
 import 'package:seito_fix_flow/features/work_order/domain/state_machine/work_order_state_machine.dart';
-import 'package:seito_fix_flow/features/work_order/domain/usecases/advance_work_order.dart';
-import 'package:seito_fix_flow/features/work_order/domain/usecases/load_work_order_history.dart';
-import 'package:seito_fix_flow/features/work_order/domain/usecases/upload_work_order_media.dart';
+import 'package:seito_fix_flow/features/work_order/domain/usecases/work_order_detail_dependencies.dart';
 import 'package:seito_fix_flow/features/work_order/views/watermark_camera_page.dart';
 import 'package:seito_fix_flow/features/work_order/widgets/work_order_l10n.dart';
 import 'package:seito_fix_flow/features/work_order/widgets/work_order_status_chip.dart';
@@ -27,12 +24,12 @@ class WorkOrderDetailPage extends StatelessWidget {
   const WorkOrderDetailPage({
     super.key,
     required this.order,
-    required this.repository,
+    required this.dependencies,
     required this.operator,
   });
 
   final WorkOrder order;
-  final WorkOrderRepository repository;
+  final WorkOrderDetailDependencies dependencies;
   final User operator;
 
   @override
@@ -40,9 +37,9 @@ class WorkOrderDetailPage extends StatelessWidget {
     return BlocProvider(
       create: (_) => WorkOrderDetailBloc(
         order: order,
-        advanceWorkOrder: AdvanceWorkOrder(repository),
-        uploadMedia: UploadWorkOrderMedia(repository),
-        loadHistory: LoadWorkOrderHistory(repository),
+        advanceWorkOrder: dependencies.advanceWorkOrder,
+        uploadMedia: dependencies.uploadWorkOrderMedia,
+        loadHistory: dependencies.loadWorkOrderHistory,
       )..add(const WorkOrderDetailHistoryRequested()),
       child: _WorkOrderDetailBody(operator: operator),
     );

@@ -292,8 +292,9 @@ lib/features/work_order/data/
 上线前换 `flutter_secure_storage`，只需替换 `SessionStore` 实现。
 
 - 登出（`AuthLogoutRequested` → `Logout` usecase）先 `SessionStore.clear()`，再回登录页；
-- 列表请求返回 `401002` / `401003` / `401004` 时，`WorkOrderListPage` 通过
-  `BlocListener` 自动触发登出，避免带着失效 token 反复重试。
+- 任何请求返回 `401002` / `401003` / `401004` 时，`ApiClient` 通过
+  `SessionExpiryNotifier` 通知 `AuthGate` 统一登出；具体 feature 不再各自判断 401。
+- `401001`（账号/密码错误）不会触发登出，只作为登录失败提示。
 
 ### 6.5 Mock 清理
 
