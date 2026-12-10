@@ -38,6 +38,9 @@ void main() {
     expect(adapter.lastRequest.data, {
       'employeeCode': '0088001',
       'password': '123456',
+      'deviceId': 'test-device',
+      'clientType': 'app',
+      'takeover': false,
     });
   });
 

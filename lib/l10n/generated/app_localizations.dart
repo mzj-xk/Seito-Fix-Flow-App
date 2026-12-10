@@ -181,7 +181,7 @@ abstract class AppLocalizations {
   /// Demo credentials hint, remove before production
   ///
   /// In en, this message translates to:
-  /// **'Demo accounts: 0088001 / 123456 (engineer), 0088005 / 123456 (dispatcher)'**
+  /// **'Demo accounts — Employee code: 0088001 · Password: 123456 (engineer), Employee code: 0088005 · Password: 123456 (dispatcher)'**
   String get loginDemoHint;
 
   /// Generic close action
@@ -735,6 +735,42 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Switch to light'**
   String get themeSwitchToLight;
+
+  /// No description provided for @errorAccountInUse.
+  ///
+  /// In en, this message translates to:
+  /// **'This employee code is already active on another device.'**
+  String get errorAccountInUse;
+
+  /// No description provided for @errorSessionReplaced.
+  ///
+  /// In en, this message translates to:
+  /// **'This account was signed in on another device.'**
+  String get errorSessionReplaced;
+
+  /// No description provided for @loginAccountInUseTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Employee code already signed in'**
+  String get loginAccountInUseTitle;
+
+  /// No description provided for @loginAccountInUseMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Continuing will sign out the other device.'**
+  String get loginAccountInUseMessage;
+
+  /// No description provided for @loginTakeoverConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue and sign out the other device'**
+  String get loginTakeoverConfirm;
+
+  /// No description provided for @loginTakeoverCancel.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel'**
+  String get loginTakeoverCancel;
 }
 
 class _AppLocalizationsDelegate

@@ -48,7 +48,8 @@ class AppLocalizationsZh extends AppLocalizations {
   String get loginHidePassword => '隱藏密碼';
 
   @override
-  String get loginDemoHint => '示範帳號：0088001 / 123456（工程師）、0088005 / 123456（調度）';
+  String get loginDemoHint =>
+      '演示帳號 — 工號：0088001 · 密碼：123456（工程師）、工號：0088005 · 密碼：123456（調度）';
 
   @override
   String get commonClose => '關閉';
@@ -329,6 +330,24 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get themeSwitchToLight => '切換到淺色';
+
+  @override
+  String get errorAccountInUse => '此工號已在另一台裝置登入';
+
+  @override
+  String get errorSessionReplaced => '此帳號已在其他裝置登入';
+
+  @override
+  String get loginAccountInUseTitle => '工號已在其他裝置登入';
+
+  @override
+  String get loginAccountInUseMessage => '繼續登入會讓另一台裝置下線。';
+
+  @override
+  String get loginTakeoverConfirm => '繼續並讓舊裝置下線';
+
+  @override
+  String get loginTakeoverCancel => '取消';
 }
 
 /// The translations for Chinese, as used in China (`zh_CN`).
@@ -375,7 +394,8 @@ class AppLocalizationsZhCn extends AppLocalizationsZh {
   String get loginHidePassword => '隐藏密码';
 
   @override
-  String get loginDemoHint => '演示账号：0088001 / 123456（工程师）、0088005 / 123456（调度）';
+  String get loginDemoHint =>
+      '演示账号 — 工号：0088001 · 密码：123456（工程师）、工号：0088005 · 密码：123456（调度）';
 
   @override
   String get commonClose => '关闭';
@@ -656,6 +676,24 @@ class AppLocalizationsZhCn extends AppLocalizationsZh {
 
   @override
   String get themeSwitchToLight => '切换到浅色';
+
+  @override
+  String get errorAccountInUse => '此工号已在另一台设备登录';
+
+  @override
+  String get errorSessionReplaced => '此账号已在其他设备登录';
+
+  @override
+  String get loginAccountInUseTitle => '工号已在其他设备登录';
+
+  @override
+  String get loginAccountInUseMessage => '继续登录会让另一台设备下线。';
+
+  @override
+  String get loginTakeoverConfirm => '继续并让旧设备下线';
+
+  @override
+  String get loginTakeoverCancel => '取消';
 }
 
 /// The translations for Chinese, as used in Taiwan (`zh_TW`).
@@ -702,7 +740,8 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
   String get loginHidePassword => '隱藏密碼';
 
   @override
-  String get loginDemoHint => '示範帳號：0088001 / 123456（工程師）、0088005 / 123456（調度）';
+  String get loginDemoHint =>
+      '演示帳號 — 工號：0088001 · 密碼：123456（工程師）、工號：0088005 · 密碼：123456（調度）';
 
   @override
   String get commonClose => '關閉';
@@ -983,4 +1022,22 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
 
   @override
   String get themeSwitchToLight => '切換到淺色';
+
+  @override
+  String get errorAccountInUse => '此工號已在另一台裝置登入';
+
+  @override
+  String get errorSessionReplaced => '此帳號已在其他裝置登入';
+
+  @override
+  String get loginAccountInUseTitle => '工號已在其他裝置登入';
+
+  @override
+  String get loginAccountInUseMessage => '繼續登入會讓另一台裝置下線。';
+
+  @override
+  String get loginTakeoverConfirm => '繼續並讓舊裝置下線';
+
+  @override
+  String get loginTakeoverCancel => '取消';
 }

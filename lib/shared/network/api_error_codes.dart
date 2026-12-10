@@ -14,6 +14,7 @@ abstract final class ApiErrorCode {
   static const unauthenticated = 401002;
   static const tokenExpired = 401003;
   static const tokenInvalid = 401004;
+  static const sessionReplaced = 401005;
 
   static const forbidden = 403001;
 
@@ -24,6 +25,7 @@ abstract final class ApiErrorCode {
   static const jobNoConflict = 409001;
   static const illegalTransition = 409002;
   static const duplicateRequest = 409003;
+  static const accountInUse = 409004;
 
   static const businessRuleViolation = 422001;
   static const customerSuspended = 422002;
@@ -46,6 +48,8 @@ FailureCode failureCodeForApiCode(int? code) => switch (code) {
       ApiErrorCode.invalidQuery =>
         FailureCode.validation,
       ApiErrorCode.invalidCredentials => FailureCode.invalidCredentials,
+      ApiErrorCode.sessionReplaced => FailureCode.sessionReplaced,
+      ApiErrorCode.accountInUse => FailureCode.accountInUse,
       ApiErrorCode.unauthenticated ||
       ApiErrorCode.tokenExpired ||
       ApiErrorCode.tokenInvalid =>

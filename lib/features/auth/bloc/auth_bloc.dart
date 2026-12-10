@@ -54,6 +54,7 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
       final user = await _login(
         account: event.account,
         password: event.password,
+        takeover: event.takeover,
       );
       if (emit.isDone) return;
       emit(AuthAuthenticated(user));

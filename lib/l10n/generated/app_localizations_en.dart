@@ -50,7 +50,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get loginDemoHint =>
-      'Demo accounts: 0088001 / 123456 (engineer), 0088005 / 123456 (dispatcher)';
+      'Demo accounts — Employee code: 0088001 · Password: 123456 (engineer), Employee code: 0088005 · Password: 123456 (dispatcher)';
 
   @override
   String get commonClose => 'Close';
@@ -342,4 +342,25 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get themeSwitchToLight => 'Switch to light';
+
+  @override
+  String get errorAccountInUse =>
+      'This employee code is already active on another device.';
+
+  @override
+  String get errorSessionReplaced =>
+      'This account was signed in on another device.';
+
+  @override
+  String get loginAccountInUseTitle => 'Employee code already signed in';
+
+  @override
+  String get loginAccountInUseMessage =>
+      'Continuing will sign out the other device.';
+
+  @override
+  String get loginTakeoverConfirm => 'Continue and sign out the other device';
+
+  @override
+  String get loginTakeoverCancel => 'Cancel';
 }

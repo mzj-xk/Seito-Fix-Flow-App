@@ -11,6 +11,8 @@ enum FailureCode {
   // 业务
   invalidCredentials,
   illegalTransition,
+  accountInUse,
+  sessionReplaced,
   validation,
   unauthenticated,
   forbidden,

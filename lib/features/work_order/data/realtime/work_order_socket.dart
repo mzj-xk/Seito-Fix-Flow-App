@@ -53,12 +53,14 @@ class WorkOrderSocket {
   WorkOrderSocket({
     required this.url,
     required TokenProvider tokenProvider,
+    this.onSessionRevoked,
     ApiLogger logger = const NoopApiLogger(),
   })  : _tokenProvider = tokenProvider,
         _logger = logger;
 
   final String url;
   final TokenProvider _tokenProvider;
+  final void Function()? onSessionRevoked;
   final ApiLogger _logger;
 
   final StreamController<WorkOrderEvent> _controller =
@@ -103,6 +105,10 @@ class WorkOrderSocket {
 
       socket.on('work_order.created', (payload) => _emit('work_order.created', payload));
       socket.on('work_order.updated', (payload) => _emit('work_order.updated', payload));
+      socket.on('session.revoked', (_) {
+        _logger.log(ApiLogLevel.info, 'socket.sessionRevoked');
+        onSessionRevoked?.call();
+      });
 
       socket.onDisconnect((_) {
         _logger.log(ApiLogLevel.warn, 'socket.disconnected');

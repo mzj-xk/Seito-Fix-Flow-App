@@ -11,14 +11,16 @@ final class AuthLoginSubmitted extends AuthEvent {
   const AuthLoginSubmitted({
     required this.account,
     required this.password,
+    this.takeover = false,
   });
 
   final String account;
   final String password;
+  final bool takeover;
 
   /// 密码不进 props，避免被日志或 toString 带出。
   @override
-  List<Object?> get props => [account];
+  List<Object?> get props => [account, takeover];
 }
 
 final class AuthLogoutRequested extends AuthEvent {

@@ -30,6 +30,9 @@ class InMemorySessionStore implements SessionStore {
   }
 
   @override
+  Future<String> readDeviceId() async => 'test-device';
+
+  @override
   Future<void> clear() async {
     _token = null;
     _user = null;

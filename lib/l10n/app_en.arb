@@ -52,7 +52,7 @@
   "@loginHidePassword": {
     "description": "Password visibility toggle, hide state"
   },
-  "loginDemoHint": "Demo accounts: 0088001 / 123456 (engineer), 0088005 / 123456 (dispatcher)",
+  "loginDemoHint": "Demo accounts — Employee code: 0088001 · Password: 123456 (engineer), Employee code: 0088005 · Password: 123456 (dispatcher)",
   "@loginDemoHint": {
     "description": "Demo credentials hint, remove before production"
   },
@@ -373,5 +373,11 @@
   "workOrderSearchEmpty": "No matching work orders",
   "workOrderSelectPrompt": "Select a work order to view details",
   "themeSwitchToDark": "Switch to dark",
-  "themeSwitchToLight": "Switch to light"
+  "themeSwitchToLight": "Switch to light",
+  "errorAccountInUse": "This employee code is already active on another device.",
+  "errorSessionReplaced": "This account was signed in on another device.",
+  "loginAccountInUseTitle": "Employee code already signed in",
+  "loginAccountInUseMessage": "Continuing will sign out the other device.",
+  "loginTakeoverConfirm": "Continue and sign out the other device",
+  "loginTakeoverCancel": "Cancel"
 }

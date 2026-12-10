@@ -48,6 +48,7 @@ class AppDependencies {
     );
 
     final socket = WorkOrderSocket(
+      onSessionRevoked: sessionExpiry.notify,
       url: (config ?? ApiConfig.fromEnvironment()).wsUrl,
       tokenProvider: store.readToken,
       logger: log,
@@ -61,7 +62,7 @@ class AppDependencies {
       workOrderRepository: workOrderRepository,
       sessionExpiry: sessionExpiry,
       login: Login(authRepository),
-      logout: Logout(store, onLoggedOut: socket.disconnect),
+      logout: Logout(store, repository: authRepository, onLoggedOut: socket.disconnect),
       restoreSession: RestoreSession(authRepository, store),
       loadWorkOrders: LoadWorkOrders(workOrderRepository),
       watchWorkOrders: WatchWorkOrders(workOrderRepository),

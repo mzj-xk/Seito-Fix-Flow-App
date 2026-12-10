@@ -6,9 +6,11 @@ import 'package:seito_fix_flow/features/auth/bloc/auth_bloc.dart';
 import 'package:seito_fix_flow/features/auth/bloc/auth_event.dart';
 import 'package:seito_fix_flow/features/auth/bloc/auth_state.dart';
 import 'package:seito_fix_flow/app/di.dart';
+import 'package:seito_fix_flow/features/auth/domain/failures/auth_exception.dart';
 import 'package:seito_fix_flow/features/auth/views/login_page.dart';
 import 'package:seito_fix_flow/features/work_order/views/work_order_list_page.dart';
 import 'package:seito_fix_flow/l10n/l10n.dart';
+import 'package:seito_fix_flow/shared/error/failure.dart';
 
 class AuthGate extends StatelessWidget {
   const AuthGate({super.key, required this.dependencies});
@@ -37,24 +39,60 @@ class _AuthGateBody extends StatefulWidget {
   State<_AuthGateBody> createState() => _AuthGateBodyState();
 }
 
-class _AuthGateBodyState extends State<_AuthGateBody> {
+class _AuthGateBodyState extends State<_AuthGateBody>
+    with WidgetsBindingObserver {
   late final StreamSubscription<void> _sessionExpirySubscription;
+  Timer? _heartbeatTimer;
 
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
     _sessionExpirySubscription =
-        widget.dependencies.sessionExpiry.stream.listen((_) {
-      if (mounted) {
-        context.read<AuthBloc>().add(const AuthLogoutRequested());
-      }
-    });
+        widget.dependencies.sessionExpiry.stream.listen((_) => _expireSession());
+    _heartbeatTimer = Timer.periodic(
+      const Duration(seconds: 60),
+      (_) => unawaited(_heartbeat()),
+    );
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) {
+      unawaited(_heartbeat());
+    }
   }
 
   @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    _heartbeatTimer?.cancel();
     _sessionExpirySubscription.cancel();
     super.dispose();
+  }
+
+  Future<void> _heartbeat() async {
+    if (!mounted) return;
+    if (context.read<AuthBloc>().state is! AuthAuthenticated) return;
+    try {
+      await widget.dependencies.authRepository.heartbeat();
+    } on AuthException catch (error) {
+      if (!mounted) return;
+      if (error.failure.code == FailureCode.sessionReplaced ||
+          error.failure.code == FailureCode.unauthenticated) {
+        _expireSession();
+      }
+    }
+  }
+
+  void _expireSession() {
+    if (!mounted) return;
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
+        SnackBar(content: Text(context.l10n.errorSessionReplaced)),
+      );
+    context.read<AuthBloc>().add(const AuthLogoutRequested());
   }
 
   @override

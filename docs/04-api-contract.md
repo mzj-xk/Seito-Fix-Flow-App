@@ -128,12 +128,14 @@
 | 401002 | 401 | `UNAUTHENTICATED` | 清 token，回登录页 |
 | 401003 | 401 | `TOKEN_EXPIRED` | 清 token，回登录页 |
 | 401004 | 401 | `TOKEN_INVALID` | 清 token，回登录页 |
+| 401005 | 401 | `SESSION_REPLACED` | 账号被其他设备接管/已登出，清 token 回登录页 |
 | 403001 | 403 | `FORBIDDEN` | 提示无权限（本期不出现） |
 | 404001 | 404 | `WORK_ORDER_NOT_FOUND` | 提示工单不存在，返回列表并刷新 |
 | 404002 | 404 | `USER_NOT_FOUND` | 清 token，回登录页 |
 | 409001 | 409 | `JOB_NO_CONFLICT` | 提示稍后重试（服务端应自动重试） |
 | 409002 | 409 | `ILLEGAL_TRANSITION` | 提示状态已变化，刷新工单 |
 | 409003 | 409 | `DUPLICATE_REQUEST` | 忽略重复提交，不重复提示 |
+| 409004 | 409 | `ACCOUNT_IN_USE` | 工号已在其他设备登录，弹确认接管 |
 | 422001 | 422 | `BUSINESS_RULE_VIOLATION` | 提示业务规则不满足 |
 | 422002 | 422 | `CUSTOMER_SUSPENDED` | 客户暂停，不能建单 |
 | 422003 | 422 | `PHOTO_REQUIRED` | 缺少对应场景照片；App 重新打开水印相机 |
@@ -314,7 +316,14 @@ lib/features/work_order/data/
 - App 端 `WorkOrderStateMachine` 仍保留，用于**提前拦截**（少发一次请求）；
   **两端迁移表必须同步修改**，服务端为准。
 
-### 6.7 现场照片留证（已接入）
+### 6.7 账号占用与心跳（已接入）
+
+- 登录默认 `takeover=false`；同工号不同设备已有活跃会话 → `409004`。
+- App 弹窗确认后带 `takeover=true` 重试；旧设备下次心跳收到 `401005`，清 token 回登录页。
+- 前台每 60 秒调 `POST /auth/heartbeat`；会话租约 3 分钟。
+- 登出调 `POST /auth/logout`；旧 token 没有 `sid` 会被 `401005` 拒绝，需要重新登录。
+
+### 6.8 现场照片留证（已接入）
 
 `arrive` / `startRepair` / `submitForConfirm` 是**强制拍照**动作：App 先弹水印相机 → 上传照片 → 再调状态接口。
 
@@ -349,7 +358,9 @@ lib/features/work_order/data/
 
 | 方法 | 路径 | 说明 |
 |---|---|---|
-| POST | `/auth/login` | `{ employeeCode, password }` → `data: { accessToken, user }` |
+| POST | `/auth/login` | `{ employeeCode, password, deviceId, clientType, takeover? }` → `data: { accessToken, user }`；冲突 `409004` |
+| POST | `/auth/heartbeat` | 60s 心跳；被接管 `401005` |
+| POST | `/auth/logout` | 撤销当前会话 |
 | GET | `/auth/me` | 当前用户 |
 | GET | `/work-orders` | 列表；`status` / `keyword` / `page` / `pageSize` |
 | GET | `/work-orders/:id` | 详情 |

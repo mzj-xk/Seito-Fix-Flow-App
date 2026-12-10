@@ -13,7 +13,7 @@
   "loginForgotPasswordMessage": "請聯絡調度或管理員重設密碼。",
   "loginShowPassword": "顯示密碼",
   "loginHidePassword": "隱藏密碼",
-  "loginDemoHint": "示範帳號：0088001 / 123456（工程師）、0088005 / 123456（調度）",
+  "loginDemoHint": "演示帳號 — 工號：0088001 · 密碼：123456（工程師）、工號：0088005 · 密碼：123456（調度）",
   "commonClose": "關閉",
   "commonLanguage": "語言",
   "commonCopy": "複製",
@@ -105,5 +105,11 @@
   "workOrderSearchEmpty": "沒有符合的工單",
   "workOrderSelectPrompt": "選擇左側工單查看詳情",
   "themeSwitchToDark": "切換到深色",
-  "themeSwitchToLight": "切換到淺色"
+  "themeSwitchToLight": "切換到淺色",
+  "errorAccountInUse": "此工號已在另一台裝置登入",
+  "errorSessionReplaced": "此帳號已在其他裝置登入",
+  "loginAccountInUseTitle": "工號已在其他裝置登入",
+  "loginAccountInUseMessage": "繼續登入會讓另一台裝置下線。",
+  "loginTakeoverConfirm": "繼續並讓舊裝置下線",
+  "loginTakeoverCancel": "取消"
 }

@@ -20,6 +20,7 @@ class FakeAuthRepository implements AuthRepository {
   Future<User> login({
     required String account,
     required String password,
+    bool takeover = false,
   }) async {
     await Future<void>.delayed(delay);
 
@@ -35,6 +36,12 @@ class FakeAuthRepository implements AuthRepository {
   }
 
   /// 测试用：固定返回演示用户；需要「token 失效」时用 [FailingMeAuthRepository]。
+  @override
+  Future<void> heartbeat() async {}
+
+  @override
+  Future<void> logout() async {}
+
   @override
   Future<User> me() async {
     if (delay > Duration.zero) {

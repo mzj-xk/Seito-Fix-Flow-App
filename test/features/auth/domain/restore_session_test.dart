@@ -20,8 +20,15 @@ class _StubAuthRepository implements AuthRepository {
   Future<User> login({
     required String account,
     required String password,
+    bool takeover = false,
   }) async =>
       throw UnimplementedError();
+
+  @override
+  Future<void> heartbeat() async {}
+
+  @override
+  Future<void> logout() async {}
 
   @override
   Future<User> me() async {

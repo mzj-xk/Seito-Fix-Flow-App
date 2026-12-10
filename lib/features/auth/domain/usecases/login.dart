@@ -11,6 +11,7 @@ class Login {
   Future<User> call({
     required String account,
     required String password,
+    bool takeover = false,
   }) async {
     final normalizedAccount = account.trim();
     if (normalizedAccount.isEmpty) {
@@ -27,6 +28,7 @@ class Login {
       return await _repository.login(
         account: normalizedAccount,
         password: password,
+        takeover: takeover,
       );
     } on AuthException {
       rethrow;

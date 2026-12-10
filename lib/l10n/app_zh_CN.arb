@@ -13,7 +13,7 @@
   "loginForgotPasswordMessage": "请联系调度或管理员重置密码。",
   "loginShowPassword": "显示密码",
   "loginHidePassword": "隐藏密码",
-  "loginDemoHint": "演示账号：0088001 / 123456（工程师）、0088005 / 123456（调度）",
+  "loginDemoHint": "演示账号 — 工号：0088001 · 密码：123456（工程师）、工号：0088005 · 密码：123456（调度）",
   "commonClose": "关闭",
   "commonLanguage": "语言",
   "commonCopy": "复制",
@@ -105,5 +105,11 @@
   "workOrderSearchEmpty": "没有匹配的工单",
   "workOrderSelectPrompt": "选择左侧工单查看详情",
   "themeSwitchToDark": "切换到深色",
-  "themeSwitchToLight": "切换到浅色"
+  "themeSwitchToLight": "切换到浅色",
+  "errorAccountInUse": "此工号已在另一台设备登录",
+  "errorSessionReplaced": "此账号已在其他设备登录",
+  "loginAccountInUseTitle": "工号已在其他设备登录",
+  "loginAccountInUseMessage": "继续登录会让另一台设备下线。",
+  "loginTakeoverConfirm": "继续并让旧设备下线",
+  "loginTakeoverCancel": "取消"
 }
