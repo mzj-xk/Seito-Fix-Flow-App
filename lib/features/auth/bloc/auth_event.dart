@@ -27,6 +27,16 @@ final class AuthLogoutRequested extends AuthEvent {
   const AuthLogoutRequested();
 }
 
+/// 心跳到期或收到 401005 后，由 Bloc 统一清理会话。
+final class AuthSessionInvalidated extends AuthEvent {
+  const AuthSessionInvalidated();
+}
+
+/// 由 App shell 定时/回到前台触发，UI 不直接调数据层。
+final class AuthHeartbeatTicked extends AuthEvent {
+  const AuthHeartbeatTicked();
+}
+
 /// 启动时尝试用本地 token 恢复会话。
 final class AuthSessionRestoreRequested extends AuthEvent {
   const AuthSessionRestoreRequested();

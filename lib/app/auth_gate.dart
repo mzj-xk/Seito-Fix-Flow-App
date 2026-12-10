@@ -6,11 +6,10 @@ import 'package:seito_fix_flow/features/auth/bloc/auth_bloc.dart';
 import 'package:seito_fix_flow/features/auth/bloc/auth_event.dart';
 import 'package:seito_fix_flow/features/auth/bloc/auth_state.dart';
 import 'package:seito_fix_flow/app/di.dart';
-import 'package:seito_fix_flow/features/auth/domain/failures/auth_exception.dart';
+import 'package:seito_fix_flow/features/auth/domain/usecases/heartbeat.dart';
 import 'package:seito_fix_flow/features/auth/views/login_page.dart';
 import 'package:seito_fix_flow/features/work_order/views/work_order_list_page.dart';
 import 'package:seito_fix_flow/l10n/l10n.dart';
-import 'package:seito_fix_flow/shared/error/failure.dart';
 
 class AuthGate extends StatelessWidget {
   const AuthGate({super.key, required this.dependencies});
@@ -23,6 +22,7 @@ class AuthGate extends StatelessWidget {
       create: (_) => AuthBloc(
         login: dependencies.login,
         logout: dependencies.logout,
+        heartbeat: Heartbeat(dependencies.authRepository),
         restoreSession: dependencies.restoreSession,
       )..add(const AuthSessionRestoreRequested()),
       child: _AuthGateBody(dependencies: dependencies),
@@ -41,26 +41,27 @@ class _AuthGateBody extends StatefulWidget {
 
 class _AuthGateBodyState extends State<_AuthGateBody>
     with WidgetsBindingObserver {
+  late final AuthBloc _authBloc;
   late final StreamSubscription<void> _sessionExpirySubscription;
   Timer? _heartbeatTimer;
-  bool _sessionExpiryHandled = false;
 
   @override
   void initState() {
     super.initState();
+    _authBloc = context.read<AuthBloc>();
     WidgetsBinding.instance.addObserver(this);
-    _sessionExpirySubscription =
-        widget.dependencies.sessionExpiry.stream.listen((_) => _expireSession());
+    _sessionExpirySubscription = widget.dependencies.sessionExpiry.stream
+        .listen((_) => _authBloc.add(const AuthSessionInvalidated()));
     _heartbeatTimer = Timer.periodic(
       const Duration(seconds: 60),
-      (_) => unawaited(_heartbeat()),
+      (_) => _authBloc.add(const AuthHeartbeatTicked()),
     );
   }
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
     if (state == AppLifecycleState.resumed) {
-      unawaited(_heartbeat());
+      _authBloc.add(const AuthHeartbeatTicked());
     }
   }
 
@@ -72,54 +73,34 @@ class _AuthGateBodyState extends State<_AuthGateBody>
     super.dispose();
   }
 
-  Future<void> _heartbeat() async {
-    if (!mounted) return;
-    if (context.read<AuthBloc>().state is! AuthAuthenticated) return;
-    try {
-      await widget.dependencies.authRepository.heartbeat();
-    } on AuthException catch (error) {
-      if (!mounted) return;
-      if (error.failure.code == FailureCode.sessionReplaced ||
-          error.failure.code == FailureCode.unauthenticated) {
-        _expireSession();
-      }
-    }
-  }
-
-  void _expireSession() {
-    if (!mounted) return;
-    if (_sessionExpiryHandled) return;
-    _sessionExpiryHandled = true;
-    ScaffoldMessenger.of(context)
-      ..hideCurrentSnackBar()
-      ..showSnackBar(
-        SnackBar(content: Text(context.l10n.errorSessionReplaced)),
-      );
-    context.read<AuthBloc>().add(const AuthLogoutRequested());
-  }
-
   @override
   Widget build(BuildContext context) {
     return BlocListener<AuthBloc, AuthState>(
-      listenWhen: (_, current) => current is AuthAuthenticated,
-      listener: (_, state) => _sessionExpiryHandled = false,
+      listenWhen: (_, current) => current is AuthSessionExpired,
+      listener: (context, state) {
+        ScaffoldMessenger.of(context)
+          ..hideCurrentSnackBar()
+          ..showSnackBar(
+            SnackBar(content: Text(context.l10n.errorSessionReplaced)),
+          );
+      },
       child: BlocBuilder<AuthBloc, AuthState>(
-      builder: (context, state) {
-        return switch (state) {
-          AuthRestoring() => const _SplashView(),
-          AuthAuthenticated(:final user) => WorkOrderListPage(
+        builder: (context, state) {
+          return switch (state) {
+            AuthRestoring() => const _SplashView(),
+            AuthSessionExpired() => const LoginPage(),
+            AuthAuthenticated(:final user) => WorkOrderListPage(
               user: user,
               loadWorkOrders: widget.dependencies.loadWorkOrders,
               watchWorkOrders: widget.dependencies.watchWorkOrders,
               detailDependencies:
                   widget.dependencies.workOrderDetailDependencies,
-              onLogout: () => context
-                  .read<AuthBloc>()
-                  .add(const AuthLogoutRequested()),
+              onLogout: () =>
+                  context.read<AuthBloc>().add(const AuthLogoutRequested()),
             ),
-          _ => const LoginPage(),
-        };
-      },
+            _ => const LoginPage(),
+          };
+        },
       ),
     );
   }

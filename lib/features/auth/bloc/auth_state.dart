@@ -31,6 +31,10 @@ final class AuthAuthenticated extends AuthState {
   List<Object?> get props => [user];
 }
 
+final class AuthSessionExpired extends AuthState {
+  const AuthSessionExpired();
+}
+
 final class AuthFailure extends AuthState {
   const AuthFailure(this.failure);
 
