@@ -43,6 +43,7 @@ class _AuthGateBodyState extends State<_AuthGateBody>
     with WidgetsBindingObserver {
   late final StreamSubscription<void> _sessionExpirySubscription;
   Timer? _heartbeatTimer;
+  bool _sessionExpiryHandled = false;
 
   @override
   void initState() {
@@ -87,6 +88,8 @@ class _AuthGateBodyState extends State<_AuthGateBody>
 
   void _expireSession() {
     if (!mounted) return;
+    if (_sessionExpiryHandled) return;
+    _sessionExpiryHandled = true;
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
       ..showSnackBar(
@@ -97,7 +100,10 @@ class _AuthGateBodyState extends State<_AuthGateBody>
 
   @override
   Widget build(BuildContext context) {
-    return BlocBuilder<AuthBloc, AuthState>(
+    return BlocListener<AuthBloc, AuthState>(
+      listenWhen: (_, current) => current is AuthAuthenticated,
+      listener: (_, state) => _sessionExpiryHandled = false,
+      child: BlocBuilder<AuthBloc, AuthState>(
       builder: (context, state) {
         return switch (state) {
           AuthRestoring() => const _SplashView(),
@@ -114,6 +120,7 @@ class _AuthGateBodyState extends State<_AuthGateBody>
           _ => const LoginPage(),
         };
       },
+      ),
     );
   }
 }

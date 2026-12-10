@@ -218,12 +218,12 @@ class ApiClient {
       );
       return parsed;
     } on ApiException catch (error) {
-      _notifyIfUnauthenticated(error);
+      _notifyIfUnauthenticated(error, path);
       _logFailure(error, method: method, path: path, elapsed: stopwatch);
       rethrow;
     } on DioException catch (error) {
       final mapped = _mapDioException(error);
-      _notifyIfUnauthenticated(mapped);
+      _notifyIfUnauthenticated(mapped, path);
       _logFailure(mapped, method: method, path: path, elapsed: stopwatch);
       throw mapped;
     } on FormatException catch (error) {
@@ -292,8 +292,10 @@ class ApiClient {
     };
   }
 
-  void _notifyIfUnauthenticated(ApiException error) {
-    if (error.isUnauthenticated) {
+  void _notifyIfUnauthenticated(ApiException error, String path) {
+    if (error.isUnauthenticated &&
+        path != '/auth/logout' &&
+        path != '/auth/login') {
       _onUnauthenticated?.call();
     }
   }
