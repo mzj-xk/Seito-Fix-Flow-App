@@ -20,7 +20,7 @@ import 'package:seito_fix_flow/shared/theme/app_tokens.dart';
 import 'package:seito_fix_flow/shared/widgets/language_switcher.dart';
 import 'package:seito_fix_flow/shared/widgets/theme_switcher.dart';
 
-enum _AppMenuAction { logout }
+enum _AppMenuAction { parts, logout }
 
 class WorkOrderListPage extends StatelessWidget {
   const WorkOrderListPage({
@@ -29,6 +29,7 @@ class WorkOrderListPage extends StatelessWidget {
     required this.onLogout,
     required this.loadWorkOrders,
     required this.detailDependencies,
+    this.onOpenParts,
     this.watchWorkOrders,
   });
 
@@ -37,6 +38,7 @@ class WorkOrderListPage extends StatelessWidget {
   final LoadWorkOrders loadWorkOrders;
   final WatchWorkOrders? watchWorkOrders;
   final WorkOrderDetailDependencies detailDependencies;
+  final VoidCallback? onOpenParts;
 
   @override
   Widget build(BuildContext context) {
@@ -50,6 +52,7 @@ class WorkOrderListPage extends StatelessWidget {
         user: user,
         onLogout: onLogout,
         detailDependencies: detailDependencies,
+        onOpenParts: onOpenParts,
       ),
     );
   }
@@ -60,11 +63,13 @@ class _WorkOrderListBody extends StatefulWidget {
     required this.user,
     required this.onLogout,
     required this.detailDependencies,
+    this.onOpenParts,
   });
 
   final User user;
   final VoidCallback onLogout;
   final WorkOrderDetailDependencies detailDependencies;
+  final VoidCallback? onOpenParts;
 
   @override
   State<_WorkOrderListBody> createState() => _WorkOrderListBodyState();
@@ -163,9 +168,25 @@ class _WorkOrderListBodyState extends State<_WorkOrderListBody> {
             onSelected: (action) {
               if (action == _AppMenuAction.logout) {
                 widget.onLogout();
+              } else if (action == _AppMenuAction.parts) {
+                widget.onOpenParts?.call();
               }
             },
             itemBuilder: (context) => [
+              if (widget.onOpenParts != null)
+                PopupMenuItem(
+                  value: _AppMenuAction.parts,
+                  child: Row(
+                    children: [
+                      const Icon(
+                        Icons.inventory_2_outlined,
+                        size: ControlSize.icon,
+                      ),
+                      const SizedBox(width: Insets.sm),
+                      Text(context.l10n.partsTitle),
+                    ],
+                  ),
+                ),
               PopupMenuItem(
                 value: _AppMenuAction.logout,
                 child: Row(

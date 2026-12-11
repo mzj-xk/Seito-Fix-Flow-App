@@ -157,5 +157,22 @@
         "type": "String"
       }
     }
-  }
+  },
+  "partsTitle": "零件库存",
+  "partsSearchHint": "搜索零件编号或名称",
+  "partsEmpty": "暂无零件",
+  "partsStock": "库存",
+  "partsClear": "清除搜索",
+  "partUnitPcs": "个",
+  "partUnitRoll": "卷",
+  "partUnitPiece": "件",
+  "partUnitSet": "套",
+  "partUnitBox": "盒",
+  "partUnitMeter": "米",
+  "partCategoryPrinter": "打印机",
+  "partCategoryConsumable": "耗材",
+  "partCategoryAccessory": "配件",
+  "partCategoryPayment": "支付设备",
+  "partCategoryPower": "电源",
+  "partCategoryCable": "线材"
 }

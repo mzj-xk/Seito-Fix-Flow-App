@@ -425,5 +425,22 @@
         "type": "String"
       }
     }
-  }
+  },
+  "partsTitle": "Parts inventory",
+  "partsSearchHint": "Search part number or name",
+  "partsEmpty": "No parts found",
+  "partsStock": "Stock",
+  "partsClear": "Clear search",
+  "partUnitPcs": "pcs",
+  "partUnitRoll": "rolls",
+  "partUnitPiece": "pcs",
+  "partUnitSet": "sets",
+  "partUnitBox": "boxes",
+  "partUnitMeter": "m",
+  "partCategoryPrinter": "Printer",
+  "partCategoryConsumable": "Consumable",
+  "partCategoryAccessory": "Accessory",
+  "partCategoryPayment": "Payment",
+  "partCategoryPower": "Power",
+  "partCategoryCable": "Cable"
 }

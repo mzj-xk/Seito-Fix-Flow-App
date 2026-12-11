@@ -363,6 +363,7 @@ lib/features/work_order/data/
 | POST | `/auth/logout` | 撤销当前会话 |
 | GET | `/auth/me` | 当前用户 |
 | GET | `/work-orders` | 列表（App 带 `assigneeScope=mine_or_unassigned`）；`status` / `keyword` / `page` / `pageSize` |
+| GET | `/parts` | 零件库存查询（keyword/page/pageSize）；App 从工单列表菜单进入 |
 | GET | `/work-orders/:id` | 详情 |
 | GET | `/work-orders/:id/media` | 现场照片列表（按 `capturedAt` 升序） |
 | POST | `/work-orders/:id/media` | 上传现场照片（multipart：`file` / `scene` / `capturedAt?`） |

@@ -819,6 +819,108 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Assigned to you ({employeeCode} - {displayName})'**
   String workOrderAssignedBody(String employeeCode, String displayName);
+
+  /// No description provided for @partsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Parts inventory'**
+  String get partsTitle;
+
+  /// No description provided for @partsSearchHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Search part number or name'**
+  String get partsSearchHint;
+
+  /// No description provided for @partsEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No parts found'**
+  String get partsEmpty;
+
+  /// No description provided for @partsStock.
+  ///
+  /// In en, this message translates to:
+  /// **'Stock'**
+  String get partsStock;
+
+  /// No description provided for @partsClear.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear search'**
+  String get partsClear;
+
+  /// No description provided for @partUnitPcs.
+  ///
+  /// In en, this message translates to:
+  /// **'pcs'**
+  String get partUnitPcs;
+
+  /// No description provided for @partUnitRoll.
+  ///
+  /// In en, this message translates to:
+  /// **'rolls'**
+  String get partUnitRoll;
+
+  /// No description provided for @partUnitPiece.
+  ///
+  /// In en, this message translates to:
+  /// **'pcs'**
+  String get partUnitPiece;
+
+  /// No description provided for @partUnitSet.
+  ///
+  /// In en, this message translates to:
+  /// **'sets'**
+  String get partUnitSet;
+
+  /// No description provided for @partUnitBox.
+  ///
+  /// In en, this message translates to:
+  /// **'boxes'**
+  String get partUnitBox;
+
+  /// No description provided for @partUnitMeter.
+  ///
+  /// In en, this message translates to:
+  /// **'m'**
+  String get partUnitMeter;
+
+  /// No description provided for @partCategoryPrinter.
+  ///
+  /// In en, this message translates to:
+  /// **'Printer'**
+  String get partCategoryPrinter;
+
+  /// No description provided for @partCategoryConsumable.
+  ///
+  /// In en, this message translates to:
+  /// **'Consumable'**
+  String get partCategoryConsumable;
+
+  /// No description provided for @partCategoryAccessory.
+  ///
+  /// In en, this message translates to:
+  /// **'Accessory'**
+  String get partCategoryAccessory;
+
+  /// No description provided for @partCategoryPayment.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment'**
+  String get partCategoryPayment;
+
+  /// No description provided for @partCategoryPower.
+  ///
+  /// In en, this message translates to:
+  /// **'Power'**
+  String get partCategoryPower;
+
+  /// No description provided for @partCategoryCable.
+  ///
+  /// In en, this message translates to:
+  /// **'Cable'**
+  String get partCategoryCable;
 }
 
 class _AppLocalizationsDelegate

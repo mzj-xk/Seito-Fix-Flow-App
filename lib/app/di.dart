@@ -1,6 +1,8 @@
 import 'package:seito_fix_flow/features/auth/data/repositories/http_auth_repository.dart';
 import 'package:seito_fix_flow/features/auth/domain/repositories/auth_repository.dart';
 import 'package:seito_fix_flow/features/auth/domain/usecases/login.dart';
+import 'package:seito_fix_flow/features/parts/data/repositories/http_parts_repository.dart';
+import 'package:seito_fix_flow/features/parts/domain/usecases/load_parts.dart';
 import 'package:seito_fix_flow/features/auth/domain/usecases/logout.dart';
 import 'package:seito_fix_flow/features/auth/domain/usecases/restore_session.dart';
 import 'package:seito_fix_flow/features/work_order/data/realtime/work_order_socket.dart';
@@ -30,6 +32,7 @@ class AppDependencies {
     required this.loadWorkOrders,
     required this.watchWorkOrders,
     required this.workOrderDetailDependencies,
+    this.loadParts,
   });
 
   factory AppDependencies.production({
@@ -55,14 +58,22 @@ class AppDependencies {
     );
 
     final authRepository = HttpAuthRepository(api: api, sessionStore: store);
-    final workOrderRepository = HttpWorkOrderRepository(api: api, socket: socket);
+    final workOrderRepository = HttpWorkOrderRepository(
+      api: api,
+      socket: socket,
+    );
+    final partsRepository = HttpPartsRepository(api: api);
 
     return AppDependencies(
       authRepository: authRepository,
       workOrderRepository: workOrderRepository,
       sessionExpiry: sessionExpiry,
       login: Login(authRepository),
-      logout: Logout(store, repository: authRepository, onLoggedOut: socket.disconnect),
+      logout: Logout(
+        store,
+        repository: authRepository,
+        onLoggedOut: socket.disconnect,
+      ),
       restoreSession: RestoreSession(authRepository, store),
       loadWorkOrders: LoadWorkOrders(workOrderRepository),
       watchWorkOrders: WatchWorkOrders(workOrderRepository),
@@ -71,6 +82,7 @@ class AppDependencies {
         uploadWorkOrderMedia: UploadWorkOrderMedia(workOrderRepository),
         loadWorkOrderHistory: LoadWorkOrderHistory(workOrderRepository),
       ),
+      loadParts: LoadParts(partsRepository),
     );
   }
 
@@ -83,4 +95,5 @@ class AppDependencies {
   final LoadWorkOrders loadWorkOrders;
   final WatchWorkOrders watchWorkOrders;
   final WorkOrderDetailDependencies workOrderDetailDependencies;
+  final LoadParts? loadParts;
 }

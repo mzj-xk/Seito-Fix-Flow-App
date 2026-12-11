@@ -382,6 +382,57 @@ class AppLocalizationsZh extends AppLocalizations {
   String workOrderAssignedBody(String employeeCode, String displayName) {
     return '已指派給你（$employeeCode - $displayName）負責';
   }
+
+  @override
+  String get partsTitle => '零件庫存';
+
+  @override
+  String get partsSearchHint => '搜尋零件編號或名稱';
+
+  @override
+  String get partsEmpty => '暫無零件';
+
+  @override
+  String get partsStock => '庫存';
+
+  @override
+  String get partsClear => '清除搜尋';
+
+  @override
+  String get partUnitPcs => '個';
+
+  @override
+  String get partUnitRoll => '捲';
+
+  @override
+  String get partUnitPiece => '件';
+
+  @override
+  String get partUnitSet => '套';
+
+  @override
+  String get partUnitBox => '盒';
+
+  @override
+  String get partUnitMeter => '公尺';
+
+  @override
+  String get partCategoryPrinter => '打印機';
+
+  @override
+  String get partCategoryConsumable => '耗材';
+
+  @override
+  String get partCategoryAccessory => '配件';
+
+  @override
+  String get partCategoryPayment => '支付設備';
+
+  @override
+  String get partCategoryPower => '電源';
+
+  @override
+  String get partCategoryCable => '線材';
 }
 
 /// The translations for Chinese, as used in China (`zh_CN`).
@@ -762,6 +813,57 @@ class AppLocalizationsZhCn extends AppLocalizationsZh {
   String workOrderAssignedBody(String employeeCode, String displayName) {
     return '已指派给你（$employeeCode - $displayName）负责';
   }
+
+  @override
+  String get partsTitle => '零件库存';
+
+  @override
+  String get partsSearchHint => '搜索零件编号或名称';
+
+  @override
+  String get partsEmpty => '暂无零件';
+
+  @override
+  String get partsStock => '库存';
+
+  @override
+  String get partsClear => '清除搜索';
+
+  @override
+  String get partUnitPcs => '个';
+
+  @override
+  String get partUnitRoll => '卷';
+
+  @override
+  String get partUnitPiece => '件';
+
+  @override
+  String get partUnitSet => '套';
+
+  @override
+  String get partUnitBox => '盒';
+
+  @override
+  String get partUnitMeter => '米';
+
+  @override
+  String get partCategoryPrinter => '打印机';
+
+  @override
+  String get partCategoryConsumable => '耗材';
+
+  @override
+  String get partCategoryAccessory => '配件';
+
+  @override
+  String get partCategoryPayment => '支付设备';
+
+  @override
+  String get partCategoryPower => '电源';
+
+  @override
+  String get partCategoryCable => '线材';
 }
 
 /// The translations for Chinese, as used in Taiwan (`zh_TW`).
@@ -1142,4 +1244,55 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
   String workOrderAssignedBody(String employeeCode, String displayName) {
     return '已指派給你（$employeeCode - $displayName）負責';
   }
+
+  @override
+  String get partsTitle => '零件庫存';
+
+  @override
+  String get partsSearchHint => '搜尋零件編號或名稱';
+
+  @override
+  String get partsEmpty => '暫無零件';
+
+  @override
+  String get partsStock => '庫存';
+
+  @override
+  String get partsClear => '清除搜尋';
+
+  @override
+  String get partUnitPcs => '個';
+
+  @override
+  String get partUnitRoll => '捲';
+
+  @override
+  String get partUnitPiece => '件';
+
+  @override
+  String get partUnitSet => '套';
+
+  @override
+  String get partUnitBox => '盒';
+
+  @override
+  String get partUnitMeter => '公尺';
+
+  @override
+  String get partCategoryPrinter => '打印機';
+
+  @override
+  String get partCategoryConsumable => '耗材';
+
+  @override
+  String get partCategoryAccessory => '配件';
+
+  @override
+  String get partCategoryPayment => '支付設備';
+
+  @override
+  String get partCategoryPower => '電源';
+
+  @override
+  String get partCategoryCable => '線材';
 }

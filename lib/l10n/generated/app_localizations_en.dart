@@ -397,4 +397,55 @@ class AppLocalizationsEn extends AppLocalizations {
   String workOrderAssignedBody(String employeeCode, String displayName) {
     return 'Assigned to you ($employeeCode - $displayName)';
   }
+
+  @override
+  String get partsTitle => 'Parts inventory';
+
+  @override
+  String get partsSearchHint => 'Search part number or name';
+
+  @override
+  String get partsEmpty => 'No parts found';
+
+  @override
+  String get partsStock => 'Stock';
+
+  @override
+  String get partsClear => 'Clear search';
+
+  @override
+  String get partUnitPcs => 'pcs';
+
+  @override
+  String get partUnitRoll => 'rolls';
+
+  @override
+  String get partUnitPiece => 'pcs';
+
+  @override
+  String get partUnitSet => 'sets';
+
+  @override
+  String get partUnitBox => 'boxes';
+
+  @override
+  String get partUnitMeter => 'm';
+
+  @override
+  String get partCategoryPrinter => 'Printer';
+
+  @override
+  String get partCategoryConsumable => 'Consumable';
+
+  @override
+  String get partCategoryAccessory => 'Accessory';
+
+  @override
+  String get partCategoryPayment => 'Payment';
+
+  @override
+  String get partCategoryPower => 'Power';
+
+  @override
+  String get partCategoryCable => 'Cable';
 }
