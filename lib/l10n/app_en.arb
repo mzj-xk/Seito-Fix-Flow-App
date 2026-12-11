@@ -444,5 +444,27 @@
   "partCategoryPower": "Power",
   "partCategoryCable": "Cable",
   "homeTabWorkOrders": "Work orders",
-  "homeTabParts": "Parts"
+  "homeTabParts": "Parts",
+  "workOrderPartsTitle": "Required parts",
+  "workOrderPartsConfirmTitle": "Confirm parts before departure",
+  "workOrderPartsConfirmHint": "Check every part you are carrying.",
+  "workOrderPartsConfirmPending": "{count} item(s) still unchecked",
+  "@workOrderPartsConfirmPending": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "workOrderPartsConfirmAction": "Confirm and depart",
+  "workOrderPartsConfirmCancel": "Cancel",
+  "workOrderPartsConfirmReady": "All parts confirmed",
+  "workOrderPartsCount": "{count} part(s) to carry",
+  "@workOrderPartsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  }
 }

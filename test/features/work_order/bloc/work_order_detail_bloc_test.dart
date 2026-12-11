@@ -10,6 +10,7 @@ import 'package:seito_fix_flow/features/work_order/domain/entities/media_asset.d
 import 'package:seito_fix_flow/features/work_order/domain/entities/media_scene.dart';
 import 'package:seito_fix_flow/features/work_order/domain/entities/work_order.dart';
 import 'package:seito_fix_flow/features/work_order/domain/entities/work_order_history.dart';
+import 'package:seito_fix_flow/features/work_order/domain/entities/work_order_part.dart';
 import 'package:seito_fix_flow/features/work_order/domain/state_machine/work_order_action.dart';
 import 'package:seito_fix_flow/features/work_order/domain/usecases/advance_work_order.dart';
 import 'package:seito_fix_flow/features/work_order/domain/failures/work_order_exception.dart';
@@ -263,6 +264,54 @@ void main() {
         'photoRequest',
         isNull,
       ),
+    ],
+  );
+  blocTest<WorkOrderDetailBloc, WorkOrderDetailState>(
+    'requires parts confirmation before departure',
+    build: () {
+      final acceptedWithParts = WorkOrder(
+        id: pending.id,
+        jobNo: pending.jobNo,
+        customerName: pending.customerName,
+        contactName: pending.contactName,
+        contactPhone: pending.contactPhone,
+        address: pending.address,
+        status: WorkOrderStatus.accepted,
+        priority: pending.priority,
+        scheduledAt: pending.scheduledAt,
+        summary: pending.summary,
+        parts: const [
+          WorkOrderPart(
+            partId: 'p-1',
+            partNo: 'K404-00007A',
+            nameEn: 'Thermal print head',
+            nameZhCn: '热敏打印头',
+            nameZhTw: '熱敏打印頭',
+            quantity: 1,
+            unit: 'pcs',
+            unitPriceHkd: 100,
+            unitPriceCny: 90,
+            lineTotalHkd: 100,
+            lineTotalCny: 90,
+          ),
+        ],
+      );
+      return WorkOrderDetailBloc(
+        order: acceptedWithParts,
+        advanceWorkOrder: advance,
+        uploadMedia: UploadWorkOrderMedia(repository),
+      );
+    },
+    act: (bloc) =>
+        bloc.add(const WorkOrderActionPressed(WorkOrderAction.depart)),
+    expect: () => [
+      isA<WorkOrderDetailState>()
+          .having(
+            (state) => state.partsConfirmationRequested,
+            'partsConfirmationRequested',
+            true,
+          )
+          .having((state) => state.isSubmitting, 'isSubmitting', false),
     ],
   );
 }

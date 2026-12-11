@@ -24,6 +24,8 @@ class WorkOrderDetailBloc
     on<WorkOrderActionPressed>(_onActionPressed, transformer: droppable());
     on<WorkOrderPhotoCaptured>(_onPhotoCaptured, transformer: droppable());
     on<WorkOrderPhotoCancelled>(_onPhotoCancelled);
+    on<WorkOrderPartsConfirmed>(_onPartsConfirmed, transformer: sequential());
+    on<WorkOrderPartsConfirmationDismissed>(_onPartsConfirmationDismissed);
     on<WorkOrderDetailHistoryRequested>(
       _onHistoryRequested,
       transformer: droppable(),
@@ -56,10 +58,37 @@ class WorkOrderDetailBloc
     }
   }
 
+  Future<void> _onPartsConfirmed(
+    WorkOrderPartsConfirmed event,
+    Emitter<WorkOrderDetailState> emit,
+  ) async {
+    emit(
+      state.copyWith(
+        partsConfirmationRequested: false,
+        partsConfirmedForDepart: true,
+      ),
+    );
+    await _submitAction(WorkOrderAction.depart, emit);
+  }
+
+  void _onPartsConfirmationDismissed(
+    WorkOrderPartsConfirmationDismissed event,
+    Emitter<WorkOrderDetailState> emit,
+  ) {
+    emit(state.copyWith(partsConfirmationRequested: false));
+  }
+
   Future<void> _onActionPressed(
     WorkOrderActionPressed event,
     Emitter<WorkOrderDetailState> emit,
   ) async {
+    if (event.action == WorkOrderAction.depart &&
+        state.order.parts.isNotEmpty &&
+        !state.partsConfirmedForDepart) {
+      emit(state.copyWith(partsConfirmationRequested: true));
+      return;
+    }
+
     final scene = WorkOrderPhotoPolicy.sceneFor(event.action);
     if (scene != null) {
       // Never call the server first: the photo is part of the action.

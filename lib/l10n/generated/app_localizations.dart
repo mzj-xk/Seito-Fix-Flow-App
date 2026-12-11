@@ -933,6 +933,54 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Parts'**
   String get homeTabParts;
+
+  /// No description provided for @workOrderPartsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Required parts'**
+  String get workOrderPartsTitle;
+
+  /// No description provided for @workOrderPartsConfirmTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm parts before departure'**
+  String get workOrderPartsConfirmTitle;
+
+  /// No description provided for @workOrderPartsConfirmHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Check every part you are carrying.'**
+  String get workOrderPartsConfirmHint;
+
+  /// No description provided for @workOrderPartsConfirmPending.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} item(s) still unchecked'**
+  String workOrderPartsConfirmPending(int count);
+
+  /// No description provided for @workOrderPartsConfirmAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm and depart'**
+  String get workOrderPartsConfirmAction;
+
+  /// No description provided for @workOrderPartsConfirmCancel.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel'**
+  String get workOrderPartsConfirmCancel;
+
+  /// No description provided for @workOrderPartsConfirmReady.
+  ///
+  /// In en, this message translates to:
+  /// **'All parts confirmed'**
+  String get workOrderPartsConfirmReady;
+
+  /// No description provided for @workOrderPartsCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} part(s) to carry'**
+  String workOrderPartsCount(int count);
 }
 
 class _AppLocalizationsDelegate

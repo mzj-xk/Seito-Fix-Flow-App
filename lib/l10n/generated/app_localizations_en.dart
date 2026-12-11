@@ -454,4 +454,32 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get homeTabParts => 'Parts';
+
+  @override
+  String get workOrderPartsTitle => 'Required parts';
+
+  @override
+  String get workOrderPartsConfirmTitle => 'Confirm parts before departure';
+
+  @override
+  String get workOrderPartsConfirmHint => 'Check every part you are carrying.';
+
+  @override
+  String workOrderPartsConfirmPending(int count) {
+    return '$count item(s) still unchecked';
+  }
+
+  @override
+  String get workOrderPartsConfirmAction => 'Confirm and depart';
+
+  @override
+  String get workOrderPartsConfirmCancel => 'Cancel';
+
+  @override
+  String get workOrderPartsConfirmReady => 'All parts confirmed';
+
+  @override
+  String workOrderPartsCount(int count) {
+    return '$count part(s) to carry';
+  }
 }

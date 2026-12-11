@@ -176,5 +176,27 @@
   "partCategoryPower": "电源",
   "partCategoryCable": "线材",
   "homeTabWorkOrders": "工单",
-  "homeTabParts": "零件"
+  "homeTabParts": "零件",
+  "workOrderPartsTitle": "所需零件",
+  "workOrderPartsConfirmTitle": "出发前确认携带零件",
+  "workOrderPartsConfirmHint": "请确认每一项已携带的零件。",
+  "workOrderPartsConfirmPending": "还需确认 {count} 项",
+  "@workOrderPartsConfirmPending": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "workOrderPartsConfirmAction": "确认携带并出发",
+  "workOrderPartsConfirmCancel": "取消",
+  "workOrderPartsConfirmReady": "已全部确认",
+  "workOrderPartsCount": "需带 {count} 种零件",
+  "@workOrderPartsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  }
 }

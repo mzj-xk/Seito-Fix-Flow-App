@@ -439,6 +439,34 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get homeTabParts => '零件';
+
+  @override
+  String get workOrderPartsTitle => '所需零件';
+
+  @override
+  String get workOrderPartsConfirmTitle => '出發前確認攜帶零件';
+
+  @override
+  String get workOrderPartsConfirmHint => '請確認每一項已攜帶的零件。';
+
+  @override
+  String workOrderPartsConfirmPending(int count) {
+    return '還需確認 $count 項';
+  }
+
+  @override
+  String get workOrderPartsConfirmAction => '確認攜帶並出發';
+
+  @override
+  String get workOrderPartsConfirmCancel => '取消';
+
+  @override
+  String get workOrderPartsConfirmReady => '已全部確認';
+
+  @override
+  String workOrderPartsCount(int count) {
+    return '需帶 $count 種零件';
+  }
 }
 
 /// The translations for Chinese, as used in China (`zh_CN`).
@@ -876,6 +904,34 @@ class AppLocalizationsZhCn extends AppLocalizationsZh {
 
   @override
   String get homeTabParts => '零件';
+
+  @override
+  String get workOrderPartsTitle => '所需零件';
+
+  @override
+  String get workOrderPartsConfirmTitle => '出发前确认携带零件';
+
+  @override
+  String get workOrderPartsConfirmHint => '请确认每一项已携带的零件。';
+
+  @override
+  String workOrderPartsConfirmPending(int count) {
+    return '还需确认 $count 项';
+  }
+
+  @override
+  String get workOrderPartsConfirmAction => '确认携带并出发';
+
+  @override
+  String get workOrderPartsConfirmCancel => '取消';
+
+  @override
+  String get workOrderPartsConfirmReady => '已全部确认';
+
+  @override
+  String workOrderPartsCount(int count) {
+    return '需带 $count 种零件';
+  }
 }
 
 /// The translations for Chinese, as used in Taiwan (`zh_TW`).
@@ -1313,4 +1369,32 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
 
   @override
   String get homeTabParts => '零件';
+
+  @override
+  String get workOrderPartsTitle => '所需零件';
+
+  @override
+  String get workOrderPartsConfirmTitle => '出發前確認攜帶零件';
+
+  @override
+  String get workOrderPartsConfirmHint => '請確認每一項已攜帶的零件。';
+
+  @override
+  String workOrderPartsConfirmPending(int count) {
+    return '還需確認 $count 項';
+  }
+
+  @override
+  String get workOrderPartsConfirmAction => '確認攜帶並出發';
+
+  @override
+  String get workOrderPartsConfirmCancel => '取消';
+
+  @override
+  String get workOrderPartsConfirmReady => '已全部確認';
+
+  @override
+  String workOrderPartsCount(int count) {
+    return '需帶 $count 種零件';
+  }
 }

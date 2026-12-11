@@ -86,14 +86,23 @@ class _WorkOrderDetailBody extends StatefulWidget {
 
 class _WorkOrderDetailBodyState extends State<_WorkOrderDetailBody> {
   bool _cameraOpen = false;
+  bool _partsSheetOpen = false;
 
   @override
   Widget build(BuildContext context) {
     return BlocListener<WorkOrderDetailBloc, WorkOrderDetailState>(
       listenWhen: (previous, current) =>
-          current.photoRequest != null &&
-          previous.photoRequest != current.photoRequest,
-      listener: (context, state) => unawaited(_openCamera(state)),
+          (current.photoRequest != null &&
+              previous.photoRequest != current.photoRequest) ||
+          (current.partsConfirmationRequested &&
+              !previous.partsConfirmationRequested),
+      listener: (context, state) {
+        if (state.partsConfirmationRequested) {
+          unawaited(_openPartsConfirmation(state));
+        } else {
+          unawaited(_openCamera(state));
+        }
+      },
       child: BlocConsumer<WorkOrderDetailBloc, WorkOrderDetailState>(
         listenWhen: (previous, current) =>
             current.failure != null && previous.failure != current.failure,
@@ -108,6 +117,256 @@ class _WorkOrderDetailBodyState extends State<_WorkOrderDetailBody> {
         },
         builder: (context, state) => _DetailView(state: state),
       ),
+    );
+  }
+
+  Future<void> _openPartsConfirmation(WorkOrderDetailState state) async {
+    if (_partsSheetOpen) return;
+    _partsSheetOpen = true;
+    final parts = state.order.parts;
+    final checked = <String>{};
+
+    final confirmed = await showModalBottomSheet<bool>(
+      context: context,
+      isScrollControlled: true,
+      useSafeArea: true,
+      showDragHandle: true,
+      clipBehavior: Clip.antiAlias,
+      backgroundColor: Theme.of(context).colorScheme.surface,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+      ),
+      builder: (sheetContext) => StatefulBuilder(
+        builder: (context, setSheetState) {
+          final allChecked = checked.length == parts.length;
+          final colors = Theme.of(context).colorScheme;
+          return ConstrainedBox(
+            constraints: BoxConstraints(
+              maxHeight: MediaQuery.sizeOf(context).height * 0.72,
+            ),
+            child: Align(
+              alignment: Alignment.topCenter,
+              heightFactor: 1,
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 560),
+                child: SafeArea(
+                  top: false,
+                  child: Padding(
+                    padding: const EdgeInsets.fromLTRB(20, 0, 20, 16),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        Row(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Container(
+                              width: 40,
+                              height: 40,
+                              decoration: BoxDecoration(
+                                color: colors.primaryContainer,
+                                borderRadius: BorderRadius.circular(12),
+                              ),
+                              child: Icon(
+                                Icons.inventory_2_outlined,
+                                color: colors.onPrimaryContainer,
+                              ),
+                            ),
+                            const SizedBox(width: 12),
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    context.l10n.workOrderPartsConfirmTitle,
+                                    style: Theme.of(context)
+                                        .textTheme
+                                        .titleLarge
+                                        ?.copyWith(fontWeight: FontWeight.w600),
+                                  ),
+                                  const SizedBox(height: 2),
+                                  Text(
+                                    '${state.order.jobNo} · ${state.order.customerName}',
+                                    style: Theme.of(context).textTheme.bodySmall
+                                        ?.copyWith(
+                                          color: colors.onSurfaceVariant,
+                                        ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 12),
+                        Text(
+                          context.l10n.workOrderPartsConfirmHint,
+                          style: Theme.of(context).textTheme.bodyMedium
+                              ?.copyWith(color: colors.onSurfaceVariant),
+                        ),
+                        const SizedBox(height: 12),
+                        Flexible(
+                          child: ListView.separated(
+                            shrinkWrap: true,
+                            itemCount: parts.length,
+                            separatorBuilder: (_, _) =>
+                                const Divider(height: 1),
+                            itemBuilder: (context, index) {
+                              final part = parts[index];
+                              final selected = checked.contains(part.partId);
+                              return AnimatedContainer(
+                                duration: const Duration(milliseconds: 120),
+                                margin: const EdgeInsets.only(bottom: 8),
+                                decoration: BoxDecoration(
+                                  color: selected
+                                      ? colors.primaryContainer.withValues(
+                                          alpha: 0.35,
+                                        )
+                                      : colors.surfaceContainerHighest
+                                            .withValues(alpha: 0.45),
+                                  borderRadius: BorderRadius.circular(12),
+                                ),
+                                child: InkWell(
+                                  borderRadius: BorderRadius.circular(12),
+                                  onTap: () => setSheetState(() {
+                                    if (selected) {
+                                      checked.remove(part.partId);
+                                    } else {
+                                      checked.add(part.partId);
+                                    }
+                                  }),
+                                  child: Padding(
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 8,
+                                      vertical: 6,
+                                    ),
+                                    child: Row(
+                                      children: [
+                                        Checkbox(
+                                          value: selected,
+                                          onChanged: (_) => setSheetState(() {
+                                            if (selected) {
+                                              checked.remove(part.partId);
+                                            } else {
+                                              checked.add(part.partId);
+                                            }
+                                          }),
+                                        ),
+                                        Expanded(
+                                          child: Column(
+                                            crossAxisAlignment:
+                                                CrossAxisAlignment.start,
+                                            children: [
+                                              Text(
+                                                part.nameFor(
+                                                  Localizations.localeOf(
+                                                    context,
+                                                  ).toLanguageTag(),
+                                                ),
+                                                style: Theme.of(
+                                                  context,
+                                                ).textTheme.bodyLarge,
+                                              ),
+                                              const SizedBox(height: 2),
+                                              Text(
+                                                '${part.partNo} · × ${part.quantity} ${part.unit}',
+                                                style: Theme.of(context)
+                                                    .textTheme
+                                                    .bodySmall
+                                                    ?.copyWith(
+                                                      color: colors
+                                                          .onSurfaceVariant,
+                                                    ),
+                                              ),
+                                            ],
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                ),
+                              );
+                            },
+                          ),
+                        ),
+                        const SizedBox(height: 8),
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 12,
+                            vertical: 10,
+                          ),
+                          decoration: BoxDecoration(
+                            color: colors.surfaceContainerHighest.withValues(
+                              alpha: 0.55,
+                            ),
+                            borderRadius: BorderRadius.circular(10),
+                          ),
+                          child: Row(
+                            children: [
+                              Text(
+                                '${checked.length} / ${parts.length}',
+                                style: Theme.of(context).textTheme.labelLarge
+                                    ?.copyWith(
+                                      color: colors.primary,
+                                      fontWeight: FontWeight.w700,
+                                    ),
+                              ),
+                              const SizedBox(width: 8),
+                              Expanded(
+                                child: Text(
+                                  allChecked
+                                      ? context.l10n.workOrderPartsConfirmReady
+                                      : context.l10n
+                                            .workOrderPartsConfirmPending(
+                                              parts.length - checked.length,
+                                            ),
+                                  style: Theme.of(context).textTheme.bodySmall
+                                      ?.copyWith(
+                                        color: colors.onSurfaceVariant,
+                                      ),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                        const SizedBox(height: 12),
+                        Row(
+                          children: [
+                            TextButton(
+                              onPressed: () => Navigator.of(context).pop(false),
+                              child: Text(
+                                context.l10n.workOrderPartsConfirmCancel,
+                              ),
+                            ),
+                            const SizedBox(width: 8),
+                            Expanded(
+                              child: FilledButton(
+                                onPressed: allChecked
+                                    ? () => Navigator.of(context).pop(true)
+                                    : null,
+                                child: Text(
+                                  context.l10n.workOrderPartsConfirmAction,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          );
+        },
+      ),
+    );
+    _partsSheetOpen = false;
+    if (!mounted) return;
+    final bloc = context.read<WorkOrderDetailBloc>();
+    bloc.add(
+      confirmed == true
+          ? const WorkOrderPartsConfirmed()
+          : const WorkOrderPartsConfirmationDismissed(),
     );
   }
 
@@ -227,6 +486,10 @@ class _DetailView extends StatelessWidget {
                   ),
                 ),
               ),
+              if (order.parts.isNotEmpty) ...[
+                const SizedBox(height: Insets.lg),
+                _PartsCard(order: order),
+              ],
               const SizedBox(height: Insets.lg),
               _TimelineCard(state: state),
             ],
@@ -234,6 +497,61 @@ class _DetailView extends StatelessWidget {
         ),
         _ActionBar(state: state),
       ],
+    );
+  }
+}
+
+class _PartsCard extends StatelessWidget {
+  const _PartsCard({required this.order});
+
+  final WorkOrder order;
+
+  @override
+  Widget build(BuildContext context) {
+    final language = Localizations.localeOf(context).toLanguageTag();
+    final hkd = NumberFormat.currency(
+      symbol: 'HK\$',
+      decimalDigits: 2,
+    ).format(order.estimatedPartsTotalHkd);
+    final cny = NumberFormat.currency(
+      symbol: '¥',
+      decimalDigits: 2,
+    ).format(order.estimatedPartsTotalCny);
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(Insets.xl),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              context.l10n.workOrderPartsTitle,
+              style: Theme.of(context).textTheme.titleSmall,
+            ),
+            const SizedBox(height: Insets.sm),
+            for (final part in order.parts)
+              Padding(
+                padding: const EdgeInsets.only(bottom: Insets.xs),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: Text('${part.nameFor(language)} · ${part.partNo}'),
+                    ),
+                    Text('× ${part.quantity} ${part.unit}'),
+                  ],
+                ),
+              ),
+            const Divider(),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.end,
+              children: [
+                Text(hkd),
+                const SizedBox(width: Insets.md),
+                Text(cny),
+              ],
+            ),
+          ],
+        ),
+      ),
     );
   }
 }

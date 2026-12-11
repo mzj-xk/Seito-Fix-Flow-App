@@ -1,4 +1,5 @@
 import 'package:equatable/equatable.dart';
+import 'package:seito_fix_flow/features/work_order/domain/entities/work_order_part.dart';
 
 enum WorkOrderStatus {
   pending,
@@ -34,6 +35,9 @@ class WorkOrder extends Equatable {
     this.assigneeId,
     this.assigneeEmployeeCode,
     this.assigneeName,
+    this.parts = const [],
+    this.estimatedPartsTotalHkd = 0,
+    this.estimatedPartsTotalCny = 0,
   });
 
   final String id;
@@ -51,6 +55,9 @@ class WorkOrder extends Equatable {
   final String? assigneeId;
   final String? assigneeEmployeeCode;
   final String? assigneeName;
+  final List<WorkOrderPart> parts;
+  final double estimatedPartsTotalHkd;
+  final double estimatedPartsTotalCny;
 
   WorkOrder copyWith({WorkOrderStatus? status}) => WorkOrder(
     id: id,
@@ -65,6 +72,12 @@ class WorkOrder extends Equatable {
     scheduledAt: scheduledAt,
     summary: summary,
     createdAt: createdAt,
+    assigneeId: assigneeId,
+    assigneeEmployeeCode: assigneeEmployeeCode,
+    assigneeName: assigneeName,
+    parts: parts,
+    estimatedPartsTotalHkd: estimatedPartsTotalHkd,
+    estimatedPartsTotalCny: estimatedPartsTotalCny,
   );
 
   @override
@@ -81,5 +94,11 @@ class WorkOrder extends Equatable {
     scheduledAt,
     summary,
     createdAt,
+    assigneeId,
+    assigneeEmployeeCode,
+    assigneeName,
+    parts,
+    estimatedPartsTotalHkd,
+    estimatedPartsTotalCny,
   ];
 }

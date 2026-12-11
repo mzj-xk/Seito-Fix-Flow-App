@@ -1,3 +1,5 @@
+import 'package:seito_fix_flow/features/work_order/data/dto/work_order_part_dto.dart';
+import 'package:seito_fix_flow/features/work_order/domain/entities/work_order_part.dart';
 import 'package:seito_fix_flow/features/work_order/domain/entities/work_order.dart';
 
 /// Backend work order payload (camelCase, ISO 8601 UTC timestamps).
@@ -18,6 +20,9 @@ class WorkOrderDto {
     this.assigneeId,
     this.assigneeEmployeeCode,
     this.assigneeName,
+    this.parts = const [],
+    this.estimatedPartsTotalHkd = 0,
+    this.estimatedPartsTotalCny = 0,
   });
 
   factory WorkOrderDto.fromJson(Map<String, dynamic> json) {
@@ -64,6 +69,16 @@ class WorkOrderDto {
       assigneeName: json['assigneeName'] is String
           ? json['assigneeName'] as String
           : null,
+      parts:
+          (json['parts'] as List?)
+              ?.whereType<Map<String, dynamic>>()
+              .map((item) => WorkOrderPartDto.fromJson(item).toEntity())
+              .toList(growable: false) ??
+          const [],
+      estimatedPartsTotalHkd:
+          (json['estimatedPartsTotalHkd'] as num?)?.toDouble() ?? 0,
+      estimatedPartsTotalCny:
+          (json['estimatedPartsTotalCny'] as num?)?.toDouble() ?? 0,
     );
   }
 
@@ -82,6 +97,9 @@ class WorkOrderDto {
   final String? assigneeId;
   final String? assigneeEmployeeCode;
   final String? assigneeName;
+  final List<WorkOrderPart> parts;
+  final double estimatedPartsTotalHkd;
+  final double estimatedPartsTotalCny;
 
   WorkOrder toEntity() => WorkOrder(
     id: id,
@@ -99,6 +117,9 @@ class WorkOrderDto {
     assigneeId: assigneeId,
     assigneeEmployeeCode: assigneeEmployeeCode,
     assigneeName: assigneeName,
+    parts: parts,
+    estimatedPartsTotalHkd: estimatedPartsTotalHkd,
+    estimatedPartsTotalCny: estimatedPartsTotalCny,
   );
 
   static String _string(Object? value) => value is String ? value : '';

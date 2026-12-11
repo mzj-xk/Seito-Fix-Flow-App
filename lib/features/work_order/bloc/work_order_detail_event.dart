@@ -35,6 +35,14 @@ final class WorkOrderPhotoCancelled extends WorkOrderDetailEvent {
   const WorkOrderPhotoCancelled();
 }
 
+final class WorkOrderPartsConfirmed extends WorkOrderDetailEvent {
+  const WorkOrderPartsConfirmed();
+}
+
+final class WorkOrderPartsConfirmationDismissed extends WorkOrderDetailEvent {
+  const WorkOrderPartsConfirmationDismissed();
+}
+
 /// 打开详情时加载状态时间线。
 final class WorkOrderDetailHistoryRequested extends WorkOrderDetailEvent {
   const WorkOrderDetailHistoryRequested();

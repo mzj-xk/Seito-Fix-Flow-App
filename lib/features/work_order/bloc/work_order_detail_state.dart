@@ -13,6 +13,8 @@ class WorkOrderDetailState extends Equatable {
     this.isHistoryLoading = false,
     this.historyFailure,
     this.photoRequest,
+    this.partsConfirmationRequested = false,
+    this.partsConfirmedForDepart = false,
   });
 
   final WorkOrder order;
@@ -24,6 +26,8 @@ class WorkOrderDetailState extends Equatable {
 
   /// Set when the pressed action needs evidence; the UI opens the camera.
   final WorkOrderPhotoRequest? photoRequest;
+  final bool partsConfirmationRequested;
+  final bool partsConfirmedForDepart;
 
   WorkOrderDetailState copyWith({
     WorkOrder? order,
@@ -36,6 +40,8 @@ class WorkOrderDetailState extends Equatable {
     bool clearHistoryFailure = false,
     WorkOrderPhotoRequest? photoRequest,
     bool clearPhotoRequest = false,
+    bool? partsConfirmationRequested,
+    bool? partsConfirmedForDepart,
   }) {
     return WorkOrderDetailState(
       order: order ?? this.order,
@@ -49,6 +55,10 @@ class WorkOrderDetailState extends Equatable {
       photoRequest: clearPhotoRequest
           ? null
           : (photoRequest ?? this.photoRequest),
+      partsConfirmationRequested:
+          partsConfirmationRequested ?? this.partsConfirmationRequested,
+      partsConfirmedForDepart:
+          partsConfirmedForDepart ?? this.partsConfirmedForDepart,
     );
   }
 
@@ -61,5 +71,7 @@ class WorkOrderDetailState extends Equatable {
     isHistoryLoading,
     historyFailure,
     photoRequest,
+    partsConfirmationRequested,
+    partsConfirmedForDepart,
   ];
 }

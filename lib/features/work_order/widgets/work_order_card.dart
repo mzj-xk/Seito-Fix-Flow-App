@@ -106,6 +106,22 @@ class WorkOrderCard extends StatelessWidget {
                   ),
                   if (order.priority == WorkOrderPriority.urgent)
                     const _UrgentBadge(),
+                  if (order.parts.isNotEmpty)
+                    Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Icon(
+                          Icons.inventory_2_outlined,
+                          size: 16,
+                          color: colors.textSecondary,
+                        ),
+                        const SizedBox(width: 4),
+                        Text(
+                          context.l10n.workOrderPartsCount(order.parts.length),
+                          style: textTheme.bodySmall,
+                        ),
+                      ],
+                    ),
                 ],
               ),
             ],
