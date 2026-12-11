@@ -13,19 +13,22 @@ WorkOrder _order({
   required String id,
   required String jobNo,
   WorkOrderStatus status = WorkOrderStatus.pending,
-}) =>
-    WorkOrder(
-      id: id,
-      jobNo: jobNo,
-      customerName: 'Cafe de Coral',
-      contactName: 'Mr. Chan',
-      contactPhone: '+852 9123 4567',
-      address: 'Central Plaza',
-      status: status,
-      priority: WorkOrderPriority.normal,
-      scheduledAt: DateTime.utc(2026, 12, 8, 10, 30),
-      summary: 'Printer jams',
-    );
+  String? assigneeId,
+}) => WorkOrder(
+  id: id,
+  jobNo: jobNo,
+  customerName: 'Cafe de Coral',
+  contactName: 'Mr. Chan',
+  contactPhone: '+852 9123 4567',
+  address: 'Central Plaza',
+  status: status,
+  priority: WorkOrderPriority.normal,
+  scheduledAt: DateTime.utc(2026, 12, 8, 10, 30),
+  summary: 'Printer jams',
+  assigneeId: assigneeId,
+  assigneeEmployeeCode: assigneeId == null ? null : '0088001',
+  assigneeName: assigneeId == null ? null : 'Mike Mai',
+);
 
 Future<void> _flush() => Future<void>.delayed(Duration.zero);
 
@@ -38,6 +41,7 @@ void main() {
     bloc = WorkOrderListBloc(
       loadWorkOrders: LoadWorkOrders(repository),
       watchWorkOrders: WatchWorkOrders(repository),
+      currentUserId: 'u-1',
     );
   });
 
@@ -50,7 +54,7 @@ void main() {
     await _flush();
     await _flush();
 
-    final loaded = bloc.state as WorkOrderListLoaded;
+    final loaded = bloc.state as WorkOrderListSuccess;
     final initialCount = loaded.orders.length;
 
     repository.emitEvent(
@@ -61,9 +65,9 @@ void main() {
     );
     await _flush();
 
-    final state = bloc.state as WorkOrderListLoaded;
+    final state = bloc.state as WorkOrderListSuccess;
     expect(state.orders, hasLength(initialCount + 1));
-    expect(state.orders.first.id, 'pushed');
+    expect(state.orders.any((order) => order.id == 'pushed'), isTrue);
   });
 
   test('replaces the row on work_order.updated', () async {
@@ -71,8 +75,8 @@ void main() {
     await _flush();
     await _flush();
 
-    final before = (bloc.state as WorkOrderListLoaded).orders.first;
-    final countBefore = (bloc.state as WorkOrderListLoaded).orders.length;
+    final before = (bloc.state as WorkOrderListSuccess).orders.first;
+    final countBefore = (bloc.state as WorkOrderListSuccess).orders.length;
     expect(before.status, WorkOrderStatus.pending);
 
     repository.emitEvent(
@@ -83,7 +87,7 @@ void main() {
     );
     await _flush();
 
-    final state = bloc.state as WorkOrderListLoaded;
+    final state = bloc.state as WorkOrderListSuccess;
     final updated = state.orders.firstWhere((order) => order.id == before.id);
     expect(updated.status, WorkOrderStatus.accepted);
     expect(state.orders, hasLength(countBefore));
@@ -114,14 +118,11 @@ void main() {
     repository.emitEvent(event);
     await _flush();
 
-    final state = bloc.state as WorkOrderListLoaded;
+    final state = bloc.state as WorkOrderListSuccess;
     expect(state.orders.where((order) => order.id == 'dup'), hasLength(1));
   });
 
-  test('exposes created pushes so the UI can notify the user', () async {
-    final created = <WorkOrder>[];
-    final sub = bloc.createdOrders.listen(created.add);
-
+  test('puts a created push notice into state', () async {
     bloc.add(const WorkOrderListStarted());
     await _flush();
     await _flush();
@@ -134,8 +135,76 @@ void main() {
     );
     await _flush();
 
-    expect(created.map((order) => order.jobNo), ['WO-2026-996']);
+    final notice = (bloc.state as WorkOrderListSuccess).notice;
+    expect(notice?.type, WorkOrderListNoticeType.created);
+    expect(notice?.order.jobNo, 'WO-2026-996');
+  });
+  test('puts an assigned notice when an updated order becomes mine', () async {
+    bloc.add(const WorkOrderListStarted());
+    await _flush();
+    await _flush();
 
-    await sub.cancel();
+    final before = (bloc.state as WorkOrderListSuccess).orders.first;
+    repository.emitEvent(
+      WorkOrderEvent(
+        type: WorkOrderEventType.updated,
+        order: _order(
+          id: before.id,
+          jobNo: before.jobNo,
+          status: WorkOrderStatus.accepted,
+          assigneeId: 'u-1',
+        ),
+      ),
+    );
+    await _flush();
+
+    final notice = (bloc.state as WorkOrderListSuccess).notice;
+    expect(notice?.type, WorkOrderListNoticeType.assigned);
+    expect(notice?.order.id, before.id);
+  });
+
+  test(
+    'inserts and notifies when an unknown order is reassigned to me',
+    () async {
+      bloc.add(const WorkOrderListStarted());
+      await _flush();
+      await _flush();
+
+      repository.emitEvent(
+        WorkOrderEvent(
+          type: WorkOrderEventType.updated,
+          order: _order(
+            id: 'reassigned',
+            jobNo: 'WO-2026-995',
+            status: WorkOrderStatus.accepted,
+            assigneeId: 'u-1',
+          ),
+        ),
+      );
+      await _flush();
+
+      final state = bloc.state as WorkOrderListSuccess;
+      expect(state.orders.any((order) => order.id == 'reassigned'), isTrue);
+      expect(state.notice?.type, WorkOrderListNoticeType.assigned);
+      expect(state.notice?.order.id, 'reassigned');
+    },
+  );
+
+  test('removes an order reassigned to another engineer', () async {
+    bloc.add(const WorkOrderListStarted());
+    await _flush();
+    await _flush();
+
+    final before = (bloc.state as WorkOrderListSuccess).orders.first;
+    repository.emitEvent(
+      WorkOrderEvent(
+        type: WorkOrderEventType.updated,
+        order: _order(id: before.id, jobNo: before.jobNo, assigneeId: 'u-2'),
+      ),
+    );
+    await _flush();
+
+    final state = bloc.state as WorkOrderListSuccess;
+    expect(state.orders.any((order) => order.id == before.id), isFalse);
   });
 }

@@ -20,11 +20,9 @@ import 'package:seito_fix_flow/shared/network/api_envelope.dart';
 import 'package:seito_fix_flow/shared/network/api_exception.dart';
 
 class HttpWorkOrderRepository implements WorkOrderRepository {
-  HttpWorkOrderRepository({
-    required ApiClient api,
-    WorkOrderSocket? socket,
-  })  : _api = api,
-        _socket = socket;
+  HttpWorkOrderRepository({required ApiClient api, WorkOrderSocket? socket})
+    : _api = api,
+      _socket = socket;
 
   /// Backend caps `pageSize` at 100; the app shows one flat list.
   static const _pageSize = 100;
@@ -71,7 +69,11 @@ class HttpWorkOrderRepository implements WorkOrderRepository {
     try {
       final page = await _api.get<Paginated<WorkOrderDto>>(
         '/work-orders',
-        query: {'page': 1, 'pageSize': _pageSize},
+        query: {
+          'page': 1,
+          'pageSize': _pageSize,
+          'assigneeScope': 'mine_or_unassigned',
+        },
         parse: (data) => parsePaginated(data, WorkOrderDto.fromJson),
       );
       return page.items.map((dto) => dto.toEntity()).toList(growable: false);

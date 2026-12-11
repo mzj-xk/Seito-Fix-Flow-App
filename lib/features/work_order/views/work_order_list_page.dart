@@ -1,5 +1,3 @@
-import 'dart:async';
-
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:seito_fix_flow/features/work_order/bloc/work_order_list_bloc.dart';
@@ -8,6 +6,7 @@ import 'package:seito_fix_flow/features/work_order/bloc/work_order_list_state.da
 import 'package:seito_fix_flow/features/work_order/domain/entities/work_order.dart';
 import 'package:seito_fix_flow/features/work_order/domain/usecases/load_work_orders.dart';
 import 'package:seito_fix_flow/features/work_order/domain/usecases/watch_work_orders.dart';
+import 'package:seito_fix_flow/features/work_order/domain/work_order_list_policy.dart';
 import 'package:seito_fix_flow/features/work_order/domain/usecases/work_order_detail_dependencies.dart';
 import 'package:seito_fix_flow/features/work_order/views/work_order_detail_page.dart';
 import 'package:seito_fix_flow/features/work_order/widgets/work_order_card.dart';
@@ -45,6 +44,7 @@ class WorkOrderListPage extends StatelessWidget {
       create: (_) => WorkOrderListBloc(
         loadWorkOrders: loadWorkOrders,
         watchWorkOrders: watchWorkOrders,
+        currentUserId: user.id,
       )..add(const WorkOrderListStarted()),
       child: _WorkOrderListBody(
         user: user,
@@ -71,37 +71,63 @@ class _WorkOrderListBody extends StatefulWidget {
 }
 
 class _WorkOrderListBodyState extends State<_WorkOrderListBody> {
-  StreamSubscription<WorkOrder>? _createdSubscription;
   String? _selectedOrderId;
 
-  @override
-  void initState() {
-    super.initState();
-    // Web 建单 → 服务端广播 → 这里弹一条提示（列表已由 Bloc 插入）。
-    _createdSubscription = context
-        .read<WorkOrderListBloc>()
-        .createdOrders
-        .listen(_onCreatedOrder);
+  void _showNotice(WorkOrderListNotice notice) {
+    if (!mounted) return;
+    if (notice.type == WorkOrderListNoticeType.created) {
+      _showSnackBar(Text(context.l10n.workOrderNewArrived(notice.order.jobNo)));
+      return;
+    }
+    _showSnackBar(
+      Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            context.l10n.workOrderNewArrived(notice.order.jobNo),
+            style: const TextStyle(fontWeight: FontWeight.w600),
+          ),
+          const SizedBox(height: 2),
+          Text(
+            context.l10n.workOrderAssignedBody(
+              notice.order.assigneeEmployeeCode ??
+                  widget.user.employeeCode ??
+                  '',
+              notice.order.assigneeName ?? widget.user.name,
+            ),
+          ),
+        ],
+      ),
+    );
   }
 
-  void _onCreatedOrder(WorkOrder order) {
+  void _showSnackBar(Widget content) {
     if (!mounted) return;
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
-      ..showSnackBar(
-        SnackBar(content: Text(context.l10n.workOrderNewArrived(order.jobNo))),
-      );
-  }
-
-  @override
-  void dispose() {
-    _createdSubscription?.cancel();
-    super.dispose();
+      ..showSnackBar(SnackBar(content: content));
   }
 
   @override
   Widget build(BuildContext context) {
-    return _buildScaffold(context);
+    return BlocListener<WorkOrderListBloc, WorkOrderListState>(
+      listenWhen: (previous, current) {
+        final previousNotice = previous is WorkOrderListSuccess
+            ? previous.notice?.id
+            : null;
+        final currentNotice = current is WorkOrderListSuccess
+            ? current.notice?.id
+            : null;
+        return currentNotice != null && currentNotice != previousNotice;
+      },
+      listener: (context, state) {
+        final loaded = state as WorkOrderListSuccess;
+        final notice = loaded.notice;
+        if (notice != null) _showNotice(notice);
+      },
+      child: _buildScaffold(context),
+    );
   }
 
   Future<void> _openOrder(WorkOrder order, bool expanded) async {
@@ -176,7 +202,7 @@ class _WorkOrderListBodyState extends State<_WorkOrderListBody> {
                 builder: (context, constraints) {
                   final expanded = constraints.maxWidth >= Breakpoints.expanded;
                   return switch (state) {
-                    WorkOrderListInitial() || WorkOrderListLoading() =>
+                    WorkOrderListInitial() || WorkOrderListInProgress() =>
                       const Center(child: CircularProgressIndicator()),
                     WorkOrderListFailure(:final failure) => _ErrorView(
                       failure: failure,
@@ -184,7 +210,7 @@ class _WorkOrderListBodyState extends State<_WorkOrderListBody> {
                         const WorkOrderListStarted(),
                       ),
                     ),
-                    WorkOrderListLoaded() =>
+                    WorkOrderListSuccess() =>
                       expanded
                           ? _ExpandedBody(
                               state: state,
@@ -218,14 +244,18 @@ class _ExpandedBody extends StatelessWidget {
     required this.onSelect,
   });
 
-  final WorkOrderListLoaded state;
+  final WorkOrderListSuccess state;
   final String? selectedOrderId;
   final User user;
   final WorkOrderDetailDependencies detailDependencies;
   final ValueChanged<String> onSelect;
 
   WorkOrder? get selected {
-    for (final order in state.visibleOrders) {
+    for (final order in filterWorkOrders(
+      state.orders,
+      state.filter,
+      state.keyword,
+    )) {
       if (order.id == selectedOrderId) return order;
     }
     return null;
@@ -290,7 +320,7 @@ class _NoSelectionView extends StatelessWidget {
 class _LoadedView extends StatefulWidget {
   const _LoadedView({required this.state, required this.onOpenOrder});
 
-  final WorkOrderListLoaded state;
+  final WorkOrderListSuccess state;
   final ValueChanged<WorkOrder> onOpenOrder;
 
   @override
@@ -301,7 +331,7 @@ class _LoadedViewState extends State<_LoadedView> {
   /// Guards pull-to-refresh + post-detail refresh against double taps.
   final TextEditingController _searchController = TextEditingController();
 
-  WorkOrderListLoaded get state => widget.state;
+  WorkOrderListSuccess get state => widget.state;
 
   @override
   void dispose() {
@@ -313,7 +343,7 @@ class _LoadedViewState extends State<_LoadedView> {
     final bloc = context.read<WorkOrderListBloc>();
     final done = bloc.stream.firstWhere(
       (next) =>
-          (next is WorkOrderListLoaded && !next.isRefreshing) ||
+          (next is WorkOrderListSuccess && !next.isRefreshing) ||
           next is WorkOrderListFailure,
     );
     bloc.add(const WorkOrderListRefreshed());
@@ -322,7 +352,7 @@ class _LoadedViewState extends State<_LoadedView> {
 
   @override
   Widget build(BuildContext context) {
-    final orders = state.visibleOrders;
+    final orders = filterWorkOrders(state.orders, state.filter, state.keyword);
     final searching = state.keyword.trim().isNotEmpty;
 
     return Column(

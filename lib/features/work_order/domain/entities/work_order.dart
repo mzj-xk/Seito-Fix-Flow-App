@@ -31,6 +31,9 @@ class WorkOrder extends Equatable {
     required this.scheduledAt,
     required this.summary,
     this.createdAt,
+    this.assigneeId,
+    this.assigneeEmployeeCode,
+    this.assigneeName,
   });
 
   final String id;
@@ -45,6 +48,9 @@ class WorkOrder extends Equatable {
   final DateTime scheduledAt;
   final String summary;
   final DateTime? createdAt;
+  final String? assigneeId;
+  final String? assigneeEmployeeCode;
+  final String? assigneeName;
 
   WorkOrder copyWith({WorkOrderStatus? status}) => WorkOrder(
     id: id,

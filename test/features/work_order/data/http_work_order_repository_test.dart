@@ -53,7 +53,11 @@ void main() {
     expect(orders.single.priority, WorkOrderPriority.urgent);
     expect(orders.single.scheduledAt.isUtc, isFalse, reason: '展示用本地时间');
     expect(adapter.lastRequest.path, '/work-orders');
-    expect(adapter.lastRequest.queryParameters, {'page': 1, 'pageSize': 100});
+    expect(adapter.lastRequest.queryParameters, {
+      'page': 1,
+      'pageSize': 100,
+      'assigneeScope': 'mine_or_unassigned',
+    });
   });
 
   test('fetches a single work order', () async {

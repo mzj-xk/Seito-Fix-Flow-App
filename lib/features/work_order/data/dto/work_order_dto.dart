@@ -15,6 +15,9 @@ class WorkOrderDto {
     required this.scheduledAt,
     required this.summary,
     this.createdAt,
+    this.assigneeId,
+    this.assigneeEmployeeCode,
+    this.assigneeName,
   });
 
   factory WorkOrderDto.fromJson(Map<String, dynamic> json) {
@@ -52,6 +55,15 @@ class WorkOrderDto {
       scheduledAt: parsedScheduledAt.toLocal(),
       summary: _string(json['summary']),
       createdAt: parsedCreatedAt,
+      assigneeId: json['assigneeId'] is String
+          ? json['assigneeId'] as String
+          : null,
+      assigneeEmployeeCode: json['assigneeEmployeeCode'] is String
+          ? json['assigneeEmployeeCode'] as String
+          : null,
+      assigneeName: json['assigneeName'] is String
+          ? json['assigneeName'] as String
+          : null,
     );
   }
 
@@ -67,6 +79,9 @@ class WorkOrderDto {
   final DateTime scheduledAt;
   final String summary;
   final DateTime? createdAt;
+  final String? assigneeId;
+  final String? assigneeEmployeeCode;
+  final String? assigneeName;
 
   WorkOrder toEntity() => WorkOrder(
     id: id,

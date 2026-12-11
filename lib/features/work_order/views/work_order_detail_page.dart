@@ -12,6 +12,7 @@ import 'package:seito_fix_flow/features/work_order/domain/entities/captured_phot
 import 'package:seito_fix_flow/features/work_order/domain/entities/work_order.dart';
 import 'package:seito_fix_flow/features/work_order/domain/entities/work_order_history.dart';
 import 'package:seito_fix_flow/features/work_order/domain/state_machine/work_order_state_machine.dart';
+import 'package:seito_fix_flow/features/work_order/domain/work_order_history_duration.dart';
 import 'package:seito_fix_flow/features/work_order/domain/usecases/work_order_detail_dependencies.dart';
 import 'package:seito_fix_flow/features/work_order/views/watermark_camera_page.dart';
 import 'package:seito_fix_flow/features/work_order/widgets/work_order_l10n.dart';
@@ -410,13 +411,14 @@ String? _historyDuration(
   WorkOrderHistoryItem item,
   DateTime? createdAt,
 ) {
-  final index = history.indexOf(item);
-  if (index < 0) return null;
-  final previous = index == 0 ? createdAt : history[index - 1].createdAt;
-  if (previous == null) return null;
+  final duration = workOrderHistoryDuration(
+    item: item,
+    history: history,
+    createdAt: createdAt,
+  );
+  if (duration == null) return null;
 
-  final rawSeconds = item.createdAt.difference(previous).inSeconds;
-  final total = rawSeconds < 0 ? 0 : rawSeconds;
+  final total = duration.inSeconds;
   final hours = total ~/ 3600;
   final minutes = (total % 3600) ~/ 60;
   final seconds = total % 60;

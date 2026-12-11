@@ -80,7 +80,7 @@
   "errorTooManyRequests": "操作過於頻繁，請稍後再試",
   "errorTimeout": "請求逾時，請檢查網路後重試",
   "errorServer": "伺服器異常，請稍後重試",
-  "workOrderNewArrived": "新工單 {jobNo}",
+  "workOrderNewArrived": "新工單 {jobNo} 已送達",
   "workOrderTimeline": "狀態時間線",
   "workOrderTimelineEmpty": "暫無狀態變更",
   "workOrderServiceType": "維修方式",
@@ -143,6 +143,18 @@
     "placeholders": {
       "seconds": {
         "type": "int"
+      }
+    }
+  },
+  "workOrderUnassigned": "未指派",
+  "workOrderAssignedBody": "已指派給你（{employeeCode} - {displayName}）負責",
+  "@workOrderAssignedBody": {
+    "placeholders": {
+      "employeeCode": {
+        "type": "String"
+      },
+      "displayName": {
+        "type": "String"
       }
     }
   }

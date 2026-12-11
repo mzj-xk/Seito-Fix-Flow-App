@@ -261,7 +261,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String workOrderNewArrived(String jobNo) {
-    return 'New work order $jobNo';
+    return 'New work order $jobNo has arrived';
   }
 
   @override
@@ -388,5 +388,13 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String workOrderDurationSeconds(int seconds) {
     return '${seconds}s';
+  }
+
+  @override
+  String get workOrderUnassigned => 'Unassigned';
+
+  @override
+  String workOrderAssignedBody(String employeeCode, String displayName) {
+    return 'Assigned to you ($employeeCode - $displayName)';
   }
 }

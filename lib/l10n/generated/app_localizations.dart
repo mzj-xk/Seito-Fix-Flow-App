@@ -583,7 +583,7 @@ abstract class AppLocalizations {
   /// Snackbar shown when a new work order arrives over the websocket
   ///
   /// In en, this message translates to:
-  /// **'New work order {jobNo}'**
+  /// **'New work order {jobNo} has arrived'**
   String workOrderNewArrived(String jobNo);
 
   /// Work order detail: status history section title
@@ -807,6 +807,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{seconds}s'**
   String workOrderDurationSeconds(int seconds);
+
+  /// No description provided for @workOrderUnassigned.
+  ///
+  /// In en, this message translates to:
+  /// **'Unassigned'**
+  String get workOrderUnassigned;
+
+  /// No description provided for @workOrderAssignedBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Assigned to you ({employeeCode} - {displayName})'**
+  String workOrderAssignedBody(String employeeCode, String displayName);
 }
 
 class _AppLocalizationsDelegate

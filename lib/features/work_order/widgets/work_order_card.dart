@@ -7,11 +7,7 @@ import 'package:seito_fix_flow/shared/theme/app_theme_colors.dart';
 import 'package:seito_fix_flow/shared/theme/app_tokens.dart';
 
 class WorkOrderCard extends StatelessWidget {
-  const WorkOrderCard({
-    super.key,
-    required this.order,
-    required this.onTap,
-  });
+  const WorkOrderCard({super.key, required this.order, required this.onTap});
 
   final WorkOrder order;
   final VoidCallback onTap;
@@ -42,6 +38,24 @@ class WorkOrderCard extends StatelessWidget {
                       color: colors.textSecondary,
                     ),
                   ),
+                  if (order.assigneeId == null)
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 8,
+                        vertical: 4,
+                      ),
+                      decoration: BoxDecoration(
+                        color: colors.warning.withValues(alpha: 0.10),
+                        borderRadius: BorderRadius.circular(Radii.pill),
+                      ),
+                      child: Text(
+                        context.l10n.workOrderUnassigned,
+                        style: textTheme.labelSmall?.copyWith(
+                          color: colors.warning,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ),
                   WorkOrderStatusChip(status: order.status),
                 ],
               ),
@@ -118,9 +132,9 @@ class _UrgentBadge extends StatelessWidget {
       child: Text(
         context.l10n.workOrderPriorityUrgent,
         style: Theme.of(context).textTheme.labelSmall?.copyWith(
-              color: colors.danger,
-              fontWeight: FontWeight.w600,
-            ),
+          color: colors.danger,
+          fontWeight: FontWeight.w600,
+        ),
       ),
     );
   }

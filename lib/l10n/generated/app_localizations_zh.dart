@@ -253,7 +253,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String workOrderNewArrived(String jobNo) {
-    return '新工單 $jobNo';
+    return '新工單 $jobNo 已送達';
   }
 
   @override
@@ -373,6 +373,14 @@ class AppLocalizationsZh extends AppLocalizations {
   @override
   String workOrderDurationSeconds(int seconds) {
     return '$seconds秒';
+  }
+
+  @override
+  String get workOrderUnassigned => '未指派';
+
+  @override
+  String workOrderAssignedBody(String employeeCode, String displayName) {
+    return '已指派給你（$employeeCode - $displayName）負責';
   }
 }
 
@@ -625,7 +633,7 @@ class AppLocalizationsZhCn extends AppLocalizationsZh {
 
   @override
   String workOrderNewArrived(String jobNo) {
-    return '新工单 $jobNo';
+    return '新工单 $jobNo 已送达';
   }
 
   @override
@@ -745,6 +753,14 @@ class AppLocalizationsZhCn extends AppLocalizationsZh {
   @override
   String workOrderDurationSeconds(int seconds) {
     return '$seconds秒';
+  }
+
+  @override
+  String get workOrderUnassigned => '未指派';
+
+  @override
+  String workOrderAssignedBody(String employeeCode, String displayName) {
+    return '已指派给你（$employeeCode - $displayName）负责';
   }
 }
 
@@ -997,7 +1013,7 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
 
   @override
   String workOrderNewArrived(String jobNo) {
-    return '新工單 $jobNo';
+    return '新工單 $jobNo 已送達';
   }
 
   @override
@@ -1117,5 +1133,13 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
   @override
   String workOrderDurationSeconds(int seconds) {
     return '$seconds秒';
+  }
+
+  @override
+  String get workOrderUnassigned => '未指派';
+
+  @override
+  String workOrderAssignedBody(String employeeCode, String displayName) {
+    return '已指派給你（$employeeCode - $displayName）負責';
   }
 }

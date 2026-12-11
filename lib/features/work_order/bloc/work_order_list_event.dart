@@ -1,5 +1,5 @@
 import 'package:equatable/equatable.dart';
-import 'package:seito_fix_flow/features/work_order/bloc/work_order_list_filter.dart';
+import 'package:seito_fix_flow/features/work_order/domain/entities/work_order_filter.dart';
 import 'package:seito_fix_flow/features/work_order/domain/entities/work_order_event.dart';
 
 sealed class WorkOrderListEvent extends Equatable {

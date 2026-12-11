@@ -1,5 +1,5 @@
 import 'package:flutter/widgets.dart';
-import 'package:seito_fix_flow/features/work_order/bloc/work_order_list_filter.dart';
+import 'package:seito_fix_flow/features/work_order/domain/entities/work_order_filter.dart';
 import 'package:seito_fix_flow/features/work_order/domain/entities/work_order.dart';
 import 'package:seito_fix_flow/features/work_order/domain/state_machine/work_order_action.dart';
 import 'package:seito_fix_flow/l10n/l10n.dart';

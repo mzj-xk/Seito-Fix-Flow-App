@@ -325,7 +325,7 @@
   "@errorServer": {
     "description": "5xx server error"
   },
-  "workOrderNewArrived": "New work order {jobNo}",
+  "workOrderNewArrived": "New work order {jobNo} has arrived",
   "@workOrderNewArrived": {
     "description": "Snackbar shown when a new work order arrives over the websocket",
     "placeholders": {
@@ -411,6 +411,18 @@
     "placeholders": {
       "seconds": {
         "type": "int"
+      }
+    }
+  },
+  "workOrderUnassigned": "Unassigned",
+  "workOrderAssignedBody": "Assigned to you ({employeeCode} - {displayName})",
+  "@workOrderAssignedBody": {
+    "placeholders": {
+      "employeeCode": {
+        "type": "String"
+      },
+      "displayName": {
+        "type": "String"
       }
     }
   }
