@@ -35,6 +35,9 @@ class WorkOrderListBloc extends Bloc<WorkOrderListEvent, WorkOrderListState> {
   StreamSubscription<WorkOrderEvent>? _subscription;
   int _noticeSeq = 0;
 
+  /// 本次会话里新到的工单：推送新增后置顶，接单/推进后移除。
+  final Set<String> _pinnedOrderIds = {};
+
   Future<void> _onStarted(
     WorkOrderListStarted event,
     Emitter<WorkOrderListState> emit,
@@ -75,6 +78,7 @@ class WorkOrderListBloc extends Bloc<WorkOrderListEvent, WorkOrderListState> {
         if (_isAssignedToOther(event.order)) return;
         if (index == -1) {
           orders.add(event.order);
+          _pinnedOrderIds.add(event.order.id);
           notice = _notice(
             event.order.assigneeId == _currentUserId
                 ? WorkOrderListNoticeType.assigned
@@ -84,26 +88,40 @@ class WorkOrderListBloc extends Bloc<WorkOrderListEvent, WorkOrderListState> {
         }
       case WorkOrderEventType.updated:
         if (_isAssignedToOther(event.order)) {
-          if (index >= 0) orders.removeAt(index);
+          if (index >= 0) {
+            orders.removeAt(index);
+            _pinnedOrderIds.remove(event.order.id);
+          }
           break;
         }
         if (index == -1) {
           if (event.order.assigneeId == null) {
             orders.add(event.order);
+            _pinnedOrderIds.add(event.order.id);
           } else if (event.order.assigneeId == _currentUserId) {
             orders.add(event.order);
+            _pinnedOrderIds.add(event.order.id);
             notice = _notice(WorkOrderListNoticeType.assigned, event.order);
           }
           break;
         }
         orders[index] = event.order;
+        // 接单/推进后不再是“新到”，回到日历队列。
+        if (event.order.status != WorkOrderStatus.pending) {
+          _pinnedOrderIds.remove(event.order.id);
+        }
         if (previous?.assigneeId != _currentUserId &&
             event.order.assigneeId == _currentUserId) {
           notice = _notice(WorkOrderListNoticeType.assigned, event.order);
         }
     }
 
-    emit(current.copyWith(orders: sortWorkOrders(orders), notice: notice));
+    emit(
+      current.copyWith(
+        orders: sortWorkOrders(orders, pinnedIds: _pinnedOrderIds),
+        notice: notice,
+      ),
+    );
   }
 
   WorkOrderListNotice _notice(WorkOrderListNoticeType type, WorkOrder order) =>
@@ -158,8 +176,16 @@ class WorkOrderListBloc extends Bloc<WorkOrderListEvent, WorkOrderListState> {
     try {
       final orders = await _load();
       if (emit.isDone) return;
+      // 刷新后清掉已不在列表里的置顶 id，避免集合无限增长。
+      _pinnedOrderIds.removeWhere(
+        (id) => !orders.any((order) => order.id == id),
+      );
       emit(
-        WorkOrderListSuccess(orders: orders, filter: filter, keyword: keyword),
+        WorkOrderListSuccess(
+          orders: sortWorkOrders(orders, pinnedIds: _pinnedOrderIds),
+          filter: filter,
+          keyword: keyword,
+        ),
       );
     } on WorkOrderException catch (error) {
       if (emit.isDone) return;

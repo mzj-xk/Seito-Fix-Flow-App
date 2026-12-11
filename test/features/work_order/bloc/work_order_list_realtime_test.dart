@@ -14,6 +14,7 @@ WorkOrder _order({
   required String jobNo,
   WorkOrderStatus status = WorkOrderStatus.pending,
   String? assigneeId,
+  DateTime? scheduledAt,
 }) => WorkOrder(
   id: id,
   jobNo: jobNo,
@@ -23,7 +24,7 @@ WorkOrder _order({
   address: 'Central Plaza',
   status: status,
   priority: WorkOrderPriority.normal,
-  scheduledAt: DateTime.utc(2026, 12, 8, 10, 30),
+  scheduledAt: scheduledAt ?? DateTime.utc(2026, 12, 8, 10, 30),
   summary: 'Printer jams',
   assigneeId: assigneeId,
   assigneeEmployeeCode: assigneeId == null ? null : '0088001',
@@ -68,6 +69,64 @@ void main() {
     final state = bloc.state as WorkOrderListSuccess;
     expect(state.orders, hasLength(initialCount + 1));
     expect(state.orders.any((order) => order.id == 'pushed'), isTrue);
+    expect(state.orders.first.id, 'pushed');
+  });
+
+  test('keeps a new order on top even when scheduled later', () async {
+    bloc.add(const WorkOrderListStarted());
+    await _flush();
+    await _flush();
+
+    repository.emitEvent(
+      WorkOrderEvent(
+        type: WorkOrderEventType.created,
+        order: _order(
+          id: 'pushed',
+          jobNo: 'WO-2026-999',
+          scheduledAt: DateTime.utc(2026, 12, 20, 9),
+        ),
+      ),
+    );
+    await _flush();
+
+    final state = bloc.state as WorkOrderListSuccess;
+    expect(state.orders.first.id, 'pushed');
+  });
+
+  test('returns a new order to the calendar after it is accepted', () async {
+    bloc.add(const WorkOrderListStarted());
+    await _flush();
+    await _flush();
+
+    repository.emitEvent(
+      WorkOrderEvent(
+        type: WorkOrderEventType.created,
+        order: _order(
+          id: 'pushed',
+          jobNo: 'WO-2026-999',
+          scheduledAt: DateTime.utc(2026, 12, 20, 9),
+        ),
+      ),
+    );
+    await _flush();
+    expect((bloc.state as WorkOrderListSuccess).orders.first.id, 'pushed');
+
+    repository.emitEvent(
+      WorkOrderEvent(
+        type: WorkOrderEventType.updated,
+        order: _order(
+          id: 'pushed',
+          jobNo: 'WO-2026-999',
+          status: WorkOrderStatus.accepted,
+          scheduledAt: DateTime.utc(2026, 12, 20, 9),
+        ),
+      ),
+    );
+    await _flush();
+
+    final state = bloc.state as WorkOrderListSuccess;
+    expect(state.orders.first.id, isNot('pushed'));
+    expect(state.orders.where((order) => order.id == 'pushed'), hasLength(1));
   });
 
   test('replaces the row on work_order.updated', () async {
@@ -75,7 +134,9 @@ void main() {
     await _flush();
     await _flush();
 
-    final before = (bloc.state as WorkOrderListSuccess).orders.first;
+    final before = (bloc.state as WorkOrderListSuccess).orders.firstWhere(
+      (order) => order.status == WorkOrderStatus.pending,
+    );
     final countBefore = (bloc.state as WorkOrderListSuccess).orders.length;
     expect(before.status, WorkOrderStatus.pending);
 
@@ -144,7 +205,9 @@ void main() {
     await _flush();
     await _flush();
 
-    final before = (bloc.state as WorkOrderListSuccess).orders.first;
+    final before = (bloc.state as WorkOrderListSuccess).orders.firstWhere(
+      (order) => order.status == WorkOrderStatus.pending,
+    );
     repository.emitEvent(
       WorkOrderEvent(
         type: WorkOrderEventType.updated,
