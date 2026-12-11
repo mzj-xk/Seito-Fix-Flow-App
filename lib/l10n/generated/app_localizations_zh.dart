@@ -354,6 +354,26 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get workOrderCallFailed => '無法開啟撥號程式';
+
+  @override
+  String workOrderDuration(String duration) {
+    return '用時 $duration';
+  }
+
+  @override
+  String workOrderDurationHours(int hours) {
+    return '$hours小時';
+  }
+
+  @override
+  String workOrderDurationMinutes(int minutes) {
+    return '$minutes分';
+  }
+
+  @override
+  String workOrderDurationSeconds(int seconds) {
+    return '$seconds秒';
+  }
 }
 
 /// The translations for Chinese, as used in China (`zh_CN`).
@@ -706,6 +726,26 @@ class AppLocalizationsZhCn extends AppLocalizationsZh {
 
   @override
   String get workOrderCallFailed => '无法打开拨号器';
+
+  @override
+  String workOrderDuration(String duration) {
+    return '用时 $duration';
+  }
+
+  @override
+  String workOrderDurationHours(int hours) {
+    return '$hours小时';
+  }
+
+  @override
+  String workOrderDurationMinutes(int minutes) {
+    return '$minutes分';
+  }
+
+  @override
+  String workOrderDurationSeconds(int seconds) {
+    return '$seconds秒';
+  }
 }
 
 /// The translations for Chinese, as used in Taiwan (`zh_TW`).
@@ -1058,4 +1098,24 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
 
   @override
   String get workOrderCallFailed => '無法開啟撥號程式';
+
+  @override
+  String workOrderDuration(String duration) {
+    return '用時 $duration';
+  }
+
+  @override
+  String workOrderDurationHours(int hours) {
+    return '$hours小時';
+  }
+
+  @override
+  String workOrderDurationMinutes(int minutes) {
+    return '$minutes分';
+  }
+
+  @override
+  String workOrderDurationSeconds(int seconds) {
+    return '$seconds秒';
+  }
 }

@@ -14,6 +14,7 @@ class WorkOrderDto {
     required this.priority,
     required this.scheduledAt,
     required this.summary,
+    this.createdAt,
   });
 
   factory WorkOrderDto.fromJson(Map<String, dynamic> json) {
@@ -30,6 +31,10 @@ class WorkOrderDto {
     }
 
     final parsedScheduledAt = DateTime.tryParse(scheduledAt);
+    final rawCreatedAt = json['createdAt'];
+    final parsedCreatedAt = rawCreatedAt is String
+        ? DateTime.tryParse(rawCreatedAt)?.toLocal()
+        : null;
     if (parsedScheduledAt == null) {
       throw FormatException('Invalid scheduledAt: $scheduledAt');
     }
@@ -46,6 +51,7 @@ class WorkOrderDto {
       priority: _priority(json['priority']),
       scheduledAt: parsedScheduledAt.toLocal(),
       summary: _string(json['summary']),
+      createdAt: parsedCreatedAt,
     );
   }
 
@@ -60,45 +66,47 @@ class WorkOrderDto {
   final WorkOrderPriority priority;
   final DateTime scheduledAt;
   final String summary;
+  final DateTime? createdAt;
 
   WorkOrder toEntity() => WorkOrder(
-        id: id,
-        jobNo: jobNo,
-        customerName: customerName,
-        contactName: contactName,
-        contactPhone: contactPhone,
-        address: address,
-        status: status,
-        serviceType: serviceType,
-        priority: priority,
-        scheduledAt: scheduledAt,
-        summary: summary,
-      );
+    id: id,
+    jobNo: jobNo,
+    customerName: customerName,
+    contactName: contactName,
+    contactPhone: contactPhone,
+    address: address,
+    status: status,
+    serviceType: serviceType,
+    priority: priority,
+    scheduledAt: scheduledAt,
+    summary: summary,
+    createdAt: createdAt,
+  );
 
   static String _string(Object? value) => value is String ? value : '';
 
   static WorkOrderStatus _status(Object? value) => switch (value) {
-        'pending' => WorkOrderStatus.pending,
-        'accepted' => WorkOrderStatus.accepted,
-        'enRoute' => WorkOrderStatus.enRoute,
-        'onSite' => WorkOrderStatus.onSite,
-        'repairing' => WorkOrderStatus.repairing,
-        'waitingParts' => WorkOrderStatus.waitingParts,
-        'awaitingCustomerConfirm' => WorkOrderStatus.awaitingCustomerConfirm,
-        'completed' => WorkOrderStatus.completed,
-        'cancelled' => WorkOrderStatus.cancelled,
-        _ => throw FormatException('Unknown work order status: $value'),
-      };
+    'pending' => WorkOrderStatus.pending,
+    'accepted' => WorkOrderStatus.accepted,
+    'enRoute' => WorkOrderStatus.enRoute,
+    'onSite' => WorkOrderStatus.onSite,
+    'repairing' => WorkOrderStatus.repairing,
+    'waitingParts' => WorkOrderStatus.waitingParts,
+    'awaitingCustomerConfirm' => WorkOrderStatus.awaitingCustomerConfirm,
+    'completed' => WorkOrderStatus.completed,
+    'cancelled' => WorkOrderStatus.cancelled,
+    _ => throw FormatException('Unknown work order status: $value'),
+  };
 
   static WorkOrderServiceType _serviceType(Object? value) => switch (value) {
-        'remote' => WorkOrderServiceType.remote,
-        'onSite' => WorkOrderServiceType.onSite,
-        _ => WorkOrderServiceType.onSite,
-      };
+    'remote' => WorkOrderServiceType.remote,
+    'onSite' => WorkOrderServiceType.onSite,
+    _ => WorkOrderServiceType.onSite,
+  };
 
   static WorkOrderPriority _priority(Object? value) => switch (value) {
-        'urgent' => WorkOrderPriority.urgent,
-        'normal' => WorkOrderPriority.normal,
-        _ => throw FormatException('Unknown work order priority: $value'),
-      };
+    'urgent' => WorkOrderPriority.urgent,
+    'normal' => WorkOrderPriority.normal,
+    _ => throw FormatException('Unknown work order priority: $value'),
+  };
 }

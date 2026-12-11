@@ -381,5 +381,37 @@
   "loginTakeoverConfirm": "Continue and sign out the other device",
   "loginTakeoverCancel": "Cancel",
   "workOrderCall": "Call",
-  "workOrderCallFailed": "Unable to open the dialer"
+  "workOrderCallFailed": "Unable to open the dialer",
+  "workOrderDuration": "Duration {duration}",
+  "@workOrderDuration": {
+    "placeholders": {
+      "duration": {
+        "type": "String"
+      }
+    }
+  },
+  "workOrderDurationHours": "{hours}h",
+  "@workOrderDurationHours": {
+    "placeholders": {
+      "hours": {
+        "type": "int"
+      }
+    }
+  },
+  "workOrderDurationMinutes": "{minutes}m",
+  "@workOrderDurationMinutes": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "workOrderDurationSeconds": "{seconds}s",
+  "@workOrderDurationSeconds": {
+    "placeholders": {
+      "seconds": {
+        "type": "int"
+      }
+    }
+  }
 }

@@ -30,6 +30,7 @@ class WorkOrder extends Equatable {
     required this.priority,
     required this.scheduledAt,
     required this.summary,
+    this.createdAt,
   });
 
   final String id;
@@ -43,33 +44,36 @@ class WorkOrder extends Equatable {
   final WorkOrderPriority priority;
   final DateTime scheduledAt;
   final String summary;
+  final DateTime? createdAt;
 
   WorkOrder copyWith({WorkOrderStatus? status}) => WorkOrder(
-        id: id,
-        jobNo: jobNo,
-        customerName: customerName,
-        contactName: contactName,
-        contactPhone: contactPhone,
-        address: address,
-        status: status ?? this.status,
-        serviceType: serviceType,
-        priority: priority,
-        scheduledAt: scheduledAt,
-        summary: summary,
-      );
+    id: id,
+    jobNo: jobNo,
+    customerName: customerName,
+    contactName: contactName,
+    contactPhone: contactPhone,
+    address: address,
+    status: status ?? this.status,
+    serviceType: serviceType,
+    priority: priority,
+    scheduledAt: scheduledAt,
+    summary: summary,
+    createdAt: createdAt,
+  );
 
   @override
   List<Object?> get props => [
-        id,
-        jobNo,
-        customerName,
-        contactName,
-        contactPhone,
-        address,
-        status,
-        serviceType,
-        priority,
-        scheduledAt,
-        summary,
-      ];
+    id,
+    jobNo,
+    customerName,
+    contactName,
+    contactPhone,
+    address,
+    status,
+    serviceType,
+    priority,
+    scheduledAt,
+    summary,
+    createdAt,
+  ];
 }

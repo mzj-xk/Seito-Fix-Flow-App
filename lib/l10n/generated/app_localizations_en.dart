@@ -369,4 +369,24 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get workOrderCallFailed => 'Unable to open the dialer';
+
+  @override
+  String workOrderDuration(String duration) {
+    return 'Duration $duration';
+  }
+
+  @override
+  String workOrderDurationHours(int hours) {
+    return '${hours}h';
+  }
+
+  @override
+  String workOrderDurationMinutes(int minutes) {
+    return '${minutes}m';
+  }
+
+  @override
+  String workOrderDurationSeconds(int seconds) {
+    return '${seconds}s';
+  }
 }

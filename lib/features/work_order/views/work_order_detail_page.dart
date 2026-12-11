@@ -10,6 +10,7 @@ import 'package:seito_fix_flow/features/work_order/bloc/work_order_detail_event.
 import 'package:seito_fix_flow/features/work_order/bloc/work_order_detail_state.dart';
 import 'package:seito_fix_flow/features/work_order/domain/entities/captured_photo.dart';
 import 'package:seito_fix_flow/features/work_order/domain/entities/work_order.dart';
+import 'package:seito_fix_flow/features/work_order/domain/entities/work_order_history.dart';
 import 'package:seito_fix_flow/features/work_order/domain/state_machine/work_order_state_machine.dart';
 import 'package:seito_fix_flow/features/work_order/domain/usecases/work_order_detail_dependencies.dart';
 import 'package:seito_fix_flow/features/work_order/views/watermark_camera_page.dart';
@@ -403,6 +404,31 @@ Future<void> _copyToClipboard(BuildContext context, String value) async {
     ..showSnackBar(SnackBar(content: Text(context.l10n.commonCopied)));
 }
 
+String? _historyDuration(
+  BuildContext context,
+  List<WorkOrderHistoryItem> history,
+  WorkOrderHistoryItem item,
+  DateTime? createdAt,
+) {
+  final index = history.indexOf(item);
+  if (index < 0) return null;
+  final previous = index == 0 ? createdAt : history[index - 1].createdAt;
+  if (previous == null) return null;
+
+  final rawSeconds = item.createdAt.difference(previous).inSeconds;
+  final total = rawSeconds < 0 ? 0 : rawSeconds;
+  final hours = total ~/ 3600;
+  final minutes = (total % 3600) ~/ 60;
+  final seconds = total % 60;
+  final parts = <String>[
+    if (hours > 0) context.l10n.workOrderDurationHours(hours),
+    if (minutes > 0) context.l10n.workOrderDurationMinutes(minutes),
+    if (seconds > 0 || (hours == 0 && minutes == 0))
+      context.l10n.workOrderDurationSeconds(seconds),
+  ];
+  return context.l10n.workOrderDuration(parts.join());
+}
+
 /// 状态时间线：只渲染 state，不含业务判断。
 class _TimelineCard extends StatelessWidget {
   const _TimelineCard({required this.state});
@@ -442,52 +468,112 @@ class _TimelineCard extends StatelessWidget {
                 ),
               )
             else
-              ...state.history.map(
-                (item) => Padding(
-                  padding: const EdgeInsets.only(bottom: Insets.md),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Row(
-                        children: [
-                          Expanded(
-                            child: Text(
-                              context.workOrderActionLabelByName(item.action),
-                              style: textTheme.bodyMedium?.copyWith(
-                                fontWeight: FontWeight.w600,
+              ...state.history.asMap().entries.map((entry) {
+                final index = entry.key;
+                final item = entry.value;
+                final isLast = index == state.history.length - 1;
+                final duration = _historyDuration(
+                  context,
+                  state.history,
+                  item,
+                  state.order.createdAt,
+                );
+                return Padding(
+                  padding: EdgeInsets.only(bottom: isLast ? 0 : Insets.md),
+                  child: IntrinsicHeight(
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        SizedBox(
+                          width: 20,
+                          child: Column(
+                            children: [
+                              Padding(
+                                padding: const EdgeInsets.only(top: 4),
+                                child: Container(
+                                  width: 10,
+                                  height: 10,
+                                  decoration: BoxDecoration(
+                                    shape: BoxShape.circle,
+                                    color: workOrderStatusColor(
+                                      item.toStatus,
+                                      colors,
+                                    ),
+                                  ),
+                                ),
                               ),
-                            ),
-                          ),
-                          Text(
-                            DateFormat('MM-dd HH:mm').format(item.createdAt),
-                            style: textTheme.bodySmall?.copyWith(
-                              color: colors.textSecondary,
-                            ),
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: 2),
-                      Text(
-                        '${context.workOrderStatusLabel(item.fromStatus)} → '
-                        '${context.workOrderStatusLabel(item.toStatus)}',
-                        style: textTheme.bodySmall?.copyWith(
-                          color: colors.textSecondary,
-                        ),
-                      ),
-                      if (item.operatorName != null || item.remark != null)
-                        Text(
-                          [
-                            if (item.operatorName != null) item.operatorName!,
-                            if (item.remark != null) item.remark!,
-                          ].join(' · '),
-                          style: textTheme.bodySmall?.copyWith(
-                            color: colors.textSecondary,
+                              if (!isLast)
+                                Expanded(
+                                  child: Container(
+                                    width: 2,
+                                    color: colors.divider,
+                                  ),
+                                ),
+                            ],
                           ),
                         ),
-                    ],
+                        const SizedBox(width: Insets.sm),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Row(
+                                children: [
+                                  Expanded(
+                                    child: Text(
+                                      context.workOrderActionLabelByName(
+                                        item.action,
+                                      ),
+                                      style: textTheme.bodyMedium?.copyWith(
+                                        fontWeight: FontWeight.w600,
+                                      ),
+                                    ),
+                                  ),
+                                  Text(
+                                    DateFormat(
+                                      'MM-dd HH:mm',
+                                    ).format(item.createdAt),
+                                    style: textTheme.bodySmall?.copyWith(
+                                      color: colors.textSecondary,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                              const SizedBox(height: 2),
+                              Text(
+                                '${context.workOrderStatusLabel(item.fromStatus)} → '
+                                '${context.workOrderStatusLabel(item.toStatus)}',
+                                style: textTheme.bodySmall?.copyWith(
+                                  color: colors.textSecondary,
+                                ),
+                              ),
+                              if (duration != null)
+                                Text(
+                                  duration,
+                                  style: textTheme.bodySmall?.copyWith(
+                                    color: colors.textSecondary,
+                                  ),
+                                ),
+                              if (item.operatorName != null ||
+                                  item.remark != null)
+                                Text(
+                                  [
+                                    if (item.operatorName != null)
+                                      item.operatorName!,
+                                    if (item.remark != null) item.remark!,
+                                  ].join(' · '),
+                                  style: textTheme.bodySmall?.copyWith(
+                                    color: colors.textSecondary,
+                                  ),
+                                ),
+                            ],
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
-                ),
-              ),
+                );
+              }),
           ],
         ),
       ),

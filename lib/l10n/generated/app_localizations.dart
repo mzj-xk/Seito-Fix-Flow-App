@@ -783,6 +783,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Unable to open the dialer'**
   String get workOrderCallFailed;
+
+  /// No description provided for @workOrderDuration.
+  ///
+  /// In en, this message translates to:
+  /// **'Duration {duration}'**
+  String workOrderDuration(String duration);
+
+  /// No description provided for @workOrderDurationHours.
+  ///
+  /// In en, this message translates to:
+  /// **'{hours}h'**
+  String workOrderDurationHours(int hours);
+
+  /// No description provided for @workOrderDurationMinutes.
+  ///
+  /// In en, this message translates to:
+  /// **'{minutes}m'**
+  String workOrderDurationMinutes(int minutes);
+
+  /// No description provided for @workOrderDurationSeconds.
+  ///
+  /// In en, this message translates to:
+  /// **'{seconds}s'**
+  String workOrderDurationSeconds(int seconds);
 }
 
 class _AppLocalizationsDelegate

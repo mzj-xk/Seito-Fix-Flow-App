@@ -12,7 +12,7 @@ class WorkOrderStatusChip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = context.appColors;
-    final color = _colorFor(status, colors);
+    final color = workOrderStatusColor(status, colors);
 
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
@@ -23,24 +23,23 @@ class WorkOrderStatusChip extends StatelessWidget {
       child: Text(
         context.workOrderStatusLabel(status),
         style: Theme.of(context).textTheme.labelSmall?.copyWith(
-              color: color,
-              fontWeight: FontWeight.w600,
-            ),
+          color: color,
+          fontWeight: FontWeight.w600,
+        ),
       ),
     );
   }
-
-  Color _colorFor(WorkOrderStatus status, AppThemeColors colors) =>
-      switch (status) {
-        WorkOrderStatus.pending => colors.warning,
-        WorkOrderStatus.accepted ||
-        WorkOrderStatus.enRoute ||
-        WorkOrderStatus.onSite ||
-        WorkOrderStatus.repairing =>
-          colors.primary,
-        WorkOrderStatus.waitingParts => colors.warning,
-        WorkOrderStatus.awaitingCustomerConfirm => colors.info,
-        WorkOrderStatus.completed => colors.success,
-        WorkOrderStatus.cancelled => colors.textSecondary,
-      };
 }
+
+Color workOrderStatusColor(WorkOrderStatus status, AppThemeColors colors) =>
+    switch (status) {
+      WorkOrderStatus.pending => colors.warning,
+      WorkOrderStatus.accepted ||
+      WorkOrderStatus.enRoute ||
+      WorkOrderStatus.onSite ||
+      WorkOrderStatus.repairing => colors.primary,
+      WorkOrderStatus.waitingParts => colors.warning,
+      WorkOrderStatus.awaitingCustomerConfirm => colors.info,
+      WorkOrderStatus.completed => colors.success,
+      WorkOrderStatus.cancelled => colors.textSecondary,
+    };

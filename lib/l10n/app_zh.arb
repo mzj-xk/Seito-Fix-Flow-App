@@ -113,5 +113,37 @@
   "loginTakeoverConfirm": "繼續並讓舊裝置下線",
   "loginTakeoverCancel": "取消",
   "workOrderCall": "撥打",
-  "workOrderCallFailed": "無法開啟撥號程式"
+  "workOrderCallFailed": "無法開啟撥號程式",
+  "workOrderDuration": "用時 {duration}",
+  "@workOrderDuration": {
+    "placeholders": {
+      "duration": {
+        "type": "String"
+      }
+    }
+  },
+  "workOrderDurationHours": "{hours}小時",
+  "@workOrderDurationHours": {
+    "placeholders": {
+      "hours": {
+        "type": "int"
+      }
+    }
+  },
+  "workOrderDurationMinutes": "{minutes}分",
+  "@workOrderDurationMinutes": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "workOrderDurationSeconds": "{seconds}秒",
+  "@workOrderDurationSeconds": {
+    "placeholders": {
+      "seconds": {
+        "type": "int"
+      }
+    }
+  }
 }
