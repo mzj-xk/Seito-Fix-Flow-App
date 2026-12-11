@@ -13,7 +13,7 @@
   "loginForgotPasswordMessage": "請聯絡調度或管理員重設密碼。",
   "loginShowPassword": "顯示密碼",
   "loginHidePassword": "隱藏密碼",
-  "loginDemoHint": "演示帳號 — 工號：0088001 · 密碼：123456（工程師）、工號：0088005 · 密碼：123456（調度）",
+  "loginDemoHint": "演示帳號 — 工號：0088001 · 密碼：123456（工程師）、工號：0088005 · 密碼：123456（工程師）",
   "commonClose": "關閉",
   "commonLanguage": "語言",
   "commonCopy": "複製",

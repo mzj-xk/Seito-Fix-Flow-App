@@ -50,7 +50,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get loginDemoHint =>
-      'Demo accounts — Employee code: 0088001 · Password: 123456 (engineer), Employee code: 0088005 · Password: 123456 (dispatcher)';
+      'Demo accounts — Employee code: 0088001 · Password: 123456 (engineer), Employee code: 0088005 · Password: 123456 (engineer)';
 
   @override
   String get commonClose => 'Close';

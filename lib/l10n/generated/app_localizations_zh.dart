@@ -49,7 +49,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get loginDemoHint =>
-      '演示帳號 — 工號：0088001 · 密碼：123456（工程師）、工號：0088005 · 密碼：123456（調度）';
+      '演示帳號 — 工號：0088001 · 密碼：123456（工程師）、工號：0088005 · 密碼：123456（工程師）';
 
   @override
   String get commonClose => '關閉';
@@ -421,7 +421,7 @@ class AppLocalizationsZhCn extends AppLocalizationsZh {
 
   @override
   String get loginDemoHint =>
-      '演示账号 — 工号：0088001 · 密码：123456（工程师）、工号：0088005 · 密码：123456（调度）';
+      '演示账号 — 工号：0088001 · 密码：123456（工程师）、工号：0088005 · 密码：123456（工程师）';
 
   @override
   String get commonClose => '关闭';
@@ -793,7 +793,7 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
 
   @override
   String get loginDemoHint =>
-      '演示帳號 — 工號：0088001 · 密碼：123456（工程師）、工號：0088005 · 密碼：123456（調度）';
+      '演示帳號 — 工號：0088001 · 密碼：123456（工程師）、工號：0088005 · 密碼：123456（工程師）';
 
   @override
   String get commonClose => '關閉';
