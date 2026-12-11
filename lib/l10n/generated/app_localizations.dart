@@ -771,6 +771,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Cancel'**
   String get loginTakeoverCancel;
+
+  /// No description provided for @workOrderCall.
+  ///
+  /// In en, this message translates to:
+  /// **'Call'**
+  String get workOrderCall;
+
+  /// No description provided for @workOrderCallFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Unable to open the dialer'**
+  String get workOrderCallFailed;
 }
 
 class _AppLocalizationsDelegate

@@ -111,5 +111,7 @@
   "loginAccountInUseTitle": "工号已在其他设备登录",
   "loginAccountInUseMessage": "继续登录会让另一台设备下线。",
   "loginTakeoverConfirm": "继续并让旧设备下线",
-  "loginTakeoverCancel": "取消"
+  "loginTakeoverCancel": "取消",
+  "workOrderCall": "拨打",
+  "workOrderCallFailed": "无法打开拨号器"
 }

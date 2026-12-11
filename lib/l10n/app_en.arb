@@ -379,5 +379,7 @@
   "loginAccountInUseTitle": "Employee code already signed in",
   "loginAccountInUseMessage": "Continuing will sign out the other device.",
   "loginTakeoverConfirm": "Continue and sign out the other device",
-  "loginTakeoverCancel": "Cancel"
+  "loginTakeoverCancel": "Cancel",
+  "workOrderCall": "Call",
+  "workOrderCallFailed": "Unable to open the dialer"
 }

@@ -363,4 +363,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get loginTakeoverCancel => 'Cancel';
+
+  @override
+  String get workOrderCall => 'Call';
+
+  @override
+  String get workOrderCallFailed => 'Unable to open the dialer';
 }

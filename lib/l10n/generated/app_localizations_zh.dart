@@ -348,6 +348,12 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get loginTakeoverCancel => '取消';
+
+  @override
+  String get workOrderCall => '撥打';
+
+  @override
+  String get workOrderCallFailed => '無法開啟撥號程式';
 }
 
 /// The translations for Chinese, as used in China (`zh_CN`).
@@ -694,6 +700,12 @@ class AppLocalizationsZhCn extends AppLocalizationsZh {
 
   @override
   String get loginTakeoverCancel => '取消';
+
+  @override
+  String get workOrderCall => '拨打';
+
+  @override
+  String get workOrderCallFailed => '无法打开拨号器';
 }
 
 /// The translations for Chinese, as used in Taiwan (`zh_TW`).
@@ -1040,4 +1052,10 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
 
   @override
   String get loginTakeoverCancel => '取消';
+
+  @override
+  String get workOrderCall => '撥打';
+
+  @override
+  String get workOrderCallFailed => '無法開啟撥號程式';
 }

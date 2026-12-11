@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:intl/intl.dart';
+import 'package:url_launcher/url_launcher.dart';
 import 'package:seito_fix_flow/features/work_order/bloc/work_order_detail_bloc.dart';
 import 'package:seito_fix_flow/features/work_order/bloc/work_order_detail_event.dart';
 import 'package:seito_fix_flow/features/work_order/bloc/work_order_detail_state.dart';
@@ -189,6 +190,7 @@ class _DetailView extends StatelessWidget {
                       _DetailRow(
                         label: context.l10n.workOrderContact,
                         value: contact,
+                        callable: order.contactPhone.trim().isNotEmpty,
                         copyable: true,
                         copyValue: order.contactPhone,
                       ),
@@ -283,6 +285,7 @@ class _DetailRow extends StatelessWidget {
     required this.label,
     required this.value,
     this.copyable = false,
+    this.callable = false,
     this.copyValue,
     this.emphasize = false,
   });
@@ -290,6 +293,7 @@ class _DetailRow extends StatelessWidget {
   final String label;
   final String value;
   final bool copyable;
+  final bool callable;
   final String? copyValue;
   final bool emphasize;
 
@@ -324,6 +328,10 @@ class _DetailRow extends StatelessWidget {
                   ),
                 ),
               ),
+              if (callable) ...[
+                const SizedBox(width: Insets.sm),
+                _CallButton(value: copyValue ?? value),
+              ],
               if (copyable) ...[
                 const SizedBox(width: Insets.sm),
                 _CopyButton(value: copyValue ?? value),
@@ -334,6 +342,41 @@ class _DetailRow extends StatelessWidget {
       ),
     );
   }
+}
+
+class _CallButton extends StatelessWidget {
+  const _CallButton({required this.value});
+
+  final String value;
+
+  @override
+  Widget build(BuildContext context) {
+    return IconButton(
+      tooltip: context.l10n.workOrderCall,
+      onPressed: () => _dialPhone(context, value),
+      icon: const Icon(Icons.phone_outlined, size: 20),
+    );
+  }
+}
+
+Future<void> _dialPhone(BuildContext context, String value) async {
+  final phone = value.replaceAll(RegExp(r'\s+'), '');
+  if (phone.isEmpty) return;
+  try {
+    final launched = await launchUrl(
+      Uri(scheme: 'tel', path: phone),
+      mode: LaunchMode.externalApplication,
+    );
+    if (!launched && context.mounted) _showDialError(context);
+  } catch (_) {
+    if (context.mounted) _showDialError(context);
+  }
+}
+
+void _showDialError(BuildContext context) {
+  ScaffoldMessenger.of(context)
+    ..hideCurrentSnackBar()
+    ..showSnackBar(SnackBar(content: Text(context.l10n.workOrderCallFailed)));
 }
 
 class _CopyButton extends StatelessWidget {

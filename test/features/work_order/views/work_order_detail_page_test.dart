@@ -96,6 +96,7 @@ void main() {
     await tester.pumpWidget(_app(order: order, repository: repository));
     await tester.pumpAndSettle();
 
+    expect(find.byIcon(Icons.phone_outlined), findsOneWidget);
     expect(find.byIcon(Icons.copy), findsNWidgets(3));
 
     await tester.tap(find.byIcon(Icons.copy).first);

@@ -111,5 +111,7 @@
   "loginAccountInUseTitle": "工號已在其他裝置登入",
   "loginAccountInUseMessage": "繼續登入會讓另一台裝置下線。",
   "loginTakeoverConfirm": "繼續並讓舊裝置下線",
-  "loginTakeoverCancel": "取消"
+  "loginTakeoverCancel": "取消",
+  "workOrderCall": "撥打",
+  "workOrderCallFailed": "無法開啟撥號程式"
 }
