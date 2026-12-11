@@ -96,6 +96,9 @@ class WorkOrderDto {
     scheduledAt: scheduledAt,
     summary: summary,
     createdAt: createdAt,
+    assigneeId: assigneeId,
+    assigneeEmployeeCode: assigneeEmployeeCode,
+    assigneeName: assigneeName,
   );
 
   static String _string(Object? value) => value is String ? value : '';

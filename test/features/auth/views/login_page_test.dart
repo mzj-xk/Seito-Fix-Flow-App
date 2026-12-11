@@ -47,8 +47,12 @@ Future<void> _signIn(WidgetTester tester) async {
 }
 
 void main() {
-  testWidgets('shows validation messages when the form is empty', (tester) async {
+  testWidgets('shows validation messages when the form is empty', (
+    tester,
+  ) async {
     await tester.pumpWidget(_app());
+    await tester.enterText(find.byType(TextFormField).at(0), '');
+    await tester.enterText(find.byType(TextFormField).at(1), '');
 
     await tester.tap(find.text('Sign in'));
     await tester.pump();
@@ -57,8 +61,9 @@ void main() {
     expect(find.text('Please enter your password'), findsOneWidget);
   });
 
-  testWidgets('navigates to the home page with valid credentials',
-      (tester) async {
+  testWidgets('navigates to the home page with valid credentials', (
+    tester,
+  ) async {
     await tester.pumpWidget(_app());
     await _signIn(tester);
 
@@ -66,8 +71,9 @@ void main() {
     expect(find.text('Welcome, Mike Mai'), findsOneWidget);
   });
 
-  testWidgets('shows an error message with invalid credentials',
-      (tester) async {
+  testWidgets('shows an error message with invalid credentials', (
+    tester,
+  ) async {
     await tester.pumpWidget(_app());
 
     await tester.enterText(find.byType(TextFormField).at(0), '0088001');
@@ -86,7 +92,9 @@ void main() {
 
     expect(find.text('Forgot password'), findsOneWidget);
     expect(
-      find.text('Please contact your dispatcher or administrator to reset your password.'),
+      find.text(
+        'Please contact your dispatcher or administrator to reset your password.',
+      ),
       findsOneWidget,
     );
   });
@@ -103,7 +111,9 @@ void main() {
     expect(find.text('Sign in'), findsOneWidget);
   });
 
-  testWidgets('toggles the theme from the icon next to the language switcher', (tester) async {
+  testWidgets('toggles the theme from the icon next to the language switcher', (
+    tester,
+  ) async {
     await tester.pumpWidget(_app());
     await tester.pumpAndSettle();
 
@@ -139,17 +149,19 @@ void main() {
     expect(find.text('退出登录'), findsOneWidget);
   });
 
-  testWidgets('keeps the language switcher above the form when the keyboard opens',
-      (tester) async {
-    await tester.pumpWidget(_app());
+  testWidgets(
+    'keeps the language switcher above the form when the keyboard opens',
+    (tester) async {
+      await tester.pumpWidget(_app());
 
-    tester.view.viewInsets = const FakeViewPadding(bottom: 300);
-    addTearDown(tester.view.reset);
-    await tester.pumpAndSettle();
+      tester.view.viewInsets = const FakeViewPadding(bottom: 300);
+      addTearDown(tester.view.reset);
+      await tester.pumpAndSettle();
 
-    final switcher = tester.getRect(find.byType(LanguageSwitcher));
-    final card = tester.getRect(find.byType(Card));
+      final switcher = tester.getRect(find.byType(LanguageSwitcher));
+      final card = tester.getRect(find.byType(Card));
 
-    expect(switcher.overlaps(card), isFalse);
-  });
+      expect(switcher.overlaps(card), isFalse);
+    },
+  );
 }

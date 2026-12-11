@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:seito_fix_flow/l10n/l10n.dart';
 import 'package:seito_fix_flow/shared/theme/app_theme_colors.dart';
@@ -28,6 +29,15 @@ class _LoginFormState extends State<LoginForm> {
   bool _obscurePassword = true;
 
   @override
+  void initState() {
+    super.initState();
+    if (kDebugMode) {
+      _accountController.text = '0088001';
+      _passwordController.text = '123456';
+    }
+  }
+
+  @override
   void dispose() {
     _accountController.dispose();
     _passwordController.dispose();
@@ -40,10 +50,7 @@ class _LoginFormState extends State<LoginForm> {
     if (form == null || !form.validate()) return;
 
     FocusScope.of(context).unfocus();
-    widget.onSubmit(
-      _accountController.text.trim(),
-      _passwordController.text,
-    );
+    widget.onSubmit(_accountController.text.trim(), _passwordController.text);
   }
 
   @override
@@ -63,8 +70,9 @@ class _LoginFormState extends State<LoginForm> {
               hint: l10n.loginAccountHint,
               textInputAction: TextInputAction.next,
               autofillHints: const [AutofillHints.username],
-              validator: (value) =>
-                  (value ?? '').trim().isEmpty ? l10n.errorAccountRequired : null,
+              validator: (value) => (value ?? '').trim().isEmpty
+                  ? l10n.errorAccountRequired
+                  : null,
             ),
             const SizedBox(height: Insets.lg),
             AppTextField(
@@ -97,8 +105,7 @@ class _LoginFormState extends State<LoginForm> {
             Align(
               alignment: Alignment.centerRight,
               child: TextButton(
-                onPressed:
-                    widget.isSubmitting ? null : widget.onForgotPassword,
+                onPressed: widget.isSubmitting ? null : widget.onForgotPassword,
                 child: Text(l10n.loginForgotPassword),
               ),
             ),
@@ -112,10 +119,9 @@ class _LoginFormState extends State<LoginForm> {
             Text(
               l10n.loginDemoHint,
               textAlign: TextAlign.center,
-              style: Theme.of(context)
-                  .textTheme
-                  .bodySmall
-                  ?.copyWith(color: colors.textSecondary),
+              style: Theme.of(
+                context,
+              ).textTheme.bodySmall?.copyWith(color: colors.textSecondary),
             ),
           ],
         ),
