@@ -433,6 +433,12 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get partCategoryCable => '線材';
+
+  @override
+  String get homeTabWorkOrders => '工單';
+
+  @override
+  String get homeTabParts => '零件';
 }
 
 /// The translations for Chinese, as used in China (`zh_CN`).
@@ -864,6 +870,12 @@ class AppLocalizationsZhCn extends AppLocalizationsZh {
 
   @override
   String get partCategoryCable => '线材';
+
+  @override
+  String get homeTabWorkOrders => '工单';
+
+  @override
+  String get homeTabParts => '零件';
 }
 
 /// The translations for Chinese, as used in Taiwan (`zh_TW`).
@@ -1295,4 +1307,10 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
 
   @override
   String get partCategoryCable => '線材';
+
+  @override
+  String get homeTabWorkOrders => '工單';
+
+  @override
+  String get homeTabParts => '零件';
 }

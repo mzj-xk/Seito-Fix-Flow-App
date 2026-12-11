@@ -174,5 +174,7 @@
   "partCategoryAccessory": "配件",
   "partCategoryPayment": "支付設備",
   "partCategoryPower": "電源",
-  "partCategoryCable": "線材"
+  "partCategoryCable": "線材",
+  "homeTabWorkOrders": "工單",
+  "homeTabParts": "零件"
 }

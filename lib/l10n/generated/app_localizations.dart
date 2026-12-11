@@ -921,6 +921,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Cable'**
   String get partCategoryCable;
+
+  /// No description provided for @homeTabWorkOrders.
+  ///
+  /// In en, this message translates to:
+  /// **'Work orders'**
+  String get homeTabWorkOrders;
+
+  /// No description provided for @homeTabParts.
+  ///
+  /// In en, this message translates to:
+  /// **'Parts'**
+  String get homeTabParts;
 }
 
 class _AppLocalizationsDelegate

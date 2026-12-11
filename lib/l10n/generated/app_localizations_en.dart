@@ -448,4 +448,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get partCategoryCable => 'Cable';
+
+  @override
+  String get homeTabWorkOrders => 'Work orders';
+
+  @override
+  String get homeTabParts => 'Parts';
 }

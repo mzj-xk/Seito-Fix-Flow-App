@@ -8,8 +8,7 @@ import 'package:seito_fix_flow/features/auth/bloc/auth_state.dart';
 import 'package:seito_fix_flow/app/di.dart';
 import 'package:seito_fix_flow/features/auth/domain/usecases/heartbeat.dart';
 import 'package:seito_fix_flow/features/auth/views/login_page.dart';
-import 'package:seito_fix_flow/features/parts/views/parts_page.dart';
-import 'package:seito_fix_flow/features/work_order/views/work_order_list_page.dart';
+import 'package:seito_fix_flow/app/home_shell.dart';
 import 'package:seito_fix_flow/l10n/l10n.dart';
 
 class AuthGate extends StatelessWidget {
@@ -74,14 +73,6 @@ class _AuthGateBodyState extends State<_AuthGateBody>
     super.dispose();
   }
 
-  void _openParts(BuildContext context) {
-    final loadParts = widget.dependencies.loadParts;
-    if (loadParts == null) return;
-    Navigator.of(context).push<void>(
-      MaterialPageRoute<void>(builder: (_) => PartsPage(loadParts: loadParts)),
-    );
-  }
-
   @override
   Widget build(BuildContext context) {
     return BlocListener<AuthBloc, AuthState>(
@@ -98,15 +89,13 @@ class _AuthGateBodyState extends State<_AuthGateBody>
           return switch (state) {
             AuthRestoring() => const _SplashView(),
             AuthSessionExpired() => const LoginPage(),
-            AuthAuthenticated(:final user) => WorkOrderListPage(
+            AuthAuthenticated(:final user) => HomeShell(
               user: user,
               loadWorkOrders: widget.dependencies.loadWorkOrders,
               watchWorkOrders: widget.dependencies.watchWorkOrders,
               detailDependencies:
                   widget.dependencies.workOrderDetailDependencies,
-              onOpenParts: widget.dependencies.loadParts == null
-                  ? null
-                  : () => _openParts(context),
+              loadParts: widget.dependencies.loadParts,
               onLogout: () =>
                   context.read<AuthBloc>().add(const AuthLogoutRequested()),
             ),

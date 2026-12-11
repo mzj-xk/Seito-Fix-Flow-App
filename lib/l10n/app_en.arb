@@ -442,5 +442,7 @@
   "partCategoryAccessory": "Accessory",
   "partCategoryPayment": "Payment",
   "partCategoryPower": "Power",
-  "partCategoryCable": "Cable"
+  "partCategoryCable": "Cable",
+  "homeTabWorkOrders": "Work orders",
+  "homeTabParts": "Parts"
 }

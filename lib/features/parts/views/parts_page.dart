@@ -10,6 +10,8 @@ import 'package:seito_fix_flow/shared/l10n/failure_l10n.dart';
 import 'package:seito_fix_flow/shared/utils/debouncer.dart';
 import 'package:seito_fix_flow/shared/theme/app_theme_colors.dart';
 import 'package:seito_fix_flow/shared/theme/app_tokens.dart';
+import 'package:seito_fix_flow/shared/widgets/language_switcher.dart';
+import 'package:seito_fix_flow/shared/widgets/theme_switcher.dart';
 
 class PartsPage extends StatelessWidget {
   const PartsPage({super.key, required this.loadParts});
@@ -48,7 +50,14 @@ class _PartsViewState extends State<_PartsView> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: Text(context.l10n.partsTitle)),
+      appBar: AppBar(
+        title: Text(context.l10n.partsTitle),
+        actions: const [
+          ThemeSwitcher(),
+          LanguageSwitcher(),
+          SizedBox(width: Insets.sm),
+        ],
+      ),
       body: Column(
         children: [
           Padding(
