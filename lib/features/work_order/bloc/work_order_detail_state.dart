@@ -15,6 +15,8 @@ class WorkOrderDetailState extends Equatable {
     this.photoRequest,
     this.partsConfirmationRequested = false,
     this.partsConfirmedForDepart = false,
+    this.confirmedPartIds = const <String>{},
+    this.checklistFingerprint = '',
   });
 
   final WorkOrder order;
@@ -29,6 +31,12 @@ class WorkOrderDetailState extends Equatable {
   final bool partsConfirmationRequested;
   final bool partsConfirmedForDepart;
 
+  /// 已勾选的零件；与 [order.parts] 求交后保存，工单零件被 Web 改动时自动收敛。
+  final Set<String> confirmedPartIds;
+
+  /// 当前 [order.parts] 的指纹，用于标记草稿对应哪一版清单。
+  final String checklistFingerprint;
+
   WorkOrderDetailState copyWith({
     WorkOrder? order,
     bool? isSubmitting,
@@ -42,6 +50,8 @@ class WorkOrderDetailState extends Equatable {
     bool clearPhotoRequest = false,
     bool? partsConfirmationRequested,
     bool? partsConfirmedForDepart,
+    Set<String>? confirmedPartIds,
+    String? checklistFingerprint,
   }) {
     return WorkOrderDetailState(
       order: order ?? this.order,
@@ -59,6 +69,8 @@ class WorkOrderDetailState extends Equatable {
           partsConfirmationRequested ?? this.partsConfirmationRequested,
       partsConfirmedForDepart:
           partsConfirmedForDepart ?? this.partsConfirmedForDepart,
+      confirmedPartIds: confirmedPartIds ?? this.confirmedPartIds,
+      checklistFingerprint: checklistFingerprint ?? this.checklistFingerprint,
     );
   }
 
@@ -73,5 +85,8 @@ class WorkOrderDetailState extends Equatable {
     photoRequest,
     partsConfirmationRequested,
     partsConfirmedForDepart,
+    // Set 默认按引用比较；排序成 List 让 Equatable 做内容比较。
+    confirmedPartIds.toList()..sort(),
+    checklistFingerprint,
   ];
 }

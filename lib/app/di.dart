@@ -6,7 +6,9 @@ import 'package:seito_fix_flow/features/parts/domain/usecases/load_parts.dart';
 import 'package:seito_fix_flow/features/auth/domain/usecases/logout.dart';
 import 'package:seito_fix_flow/features/auth/domain/usecases/restore_session.dart';
 import 'package:seito_fix_flow/features/work_order/data/realtime/work_order_socket.dart';
+import 'package:seito_fix_flow/features/work_order/data/stores/parts_checklist_store.dart';
 import 'package:seito_fix_flow/features/work_order/data/repositories/http_work_order_repository.dart';
+import 'package:seito_fix_flow/features/work_order/domain/repositories/parts_checklist_store.dart';
 import 'package:seito_fix_flow/features/work_order/domain/repositories/work_order_repository.dart';
 import 'package:seito_fix_flow/features/work_order/domain/usecases/advance_work_order.dart';
 import 'package:seito_fix_flow/features/work_order/domain/usecases/load_work_order_history.dart';
@@ -33,7 +35,9 @@ class AppDependencies {
     required this.watchWorkOrders,
     required this.workOrderDetailDependencies,
     this.loadParts,
-  });
+    this.partsChecklistStore,
+    ApiLogger? logger,
+  }) : logger = logger ?? const ConsoleApiLogger();
 
   factory AppDependencies.production({
     ApiConfig? config,
@@ -63,6 +67,7 @@ class AppDependencies {
       socket: socket,
     );
     final partsRepository = HttpPartsRepository(api: api);
+    final partsChecklistStore = SharedPreferencesPartsChecklistStore();
 
     return AppDependencies(
       authRepository: authRepository,
@@ -72,7 +77,11 @@ class AppDependencies {
       logout: Logout(
         store,
         repository: authRepository,
-        onLoggedOut: socket.disconnect,
+        onLoggedOut: () async {
+          socket.disconnect();
+          // 换账号后不应看到上一个工程师的零件勾选。
+          await partsChecklistStore.clearAll();
+        },
       ),
       restoreSession: RestoreSession(authRepository, store),
       loadWorkOrders: LoadWorkOrders(workOrderRepository),
@@ -81,8 +90,11 @@ class AppDependencies {
         advanceWorkOrder: AdvanceWorkOrder(workOrderRepository),
         uploadWorkOrderMedia: UploadWorkOrderMedia(workOrderRepository),
         loadWorkOrderHistory: LoadWorkOrderHistory(workOrderRepository),
+        partsChecklistStore: partsChecklistStore,
       ),
       loadParts: LoadParts(partsRepository),
+      partsChecklistStore: partsChecklistStore,
+      logger: log,
     );
   }
 
@@ -96,4 +108,6 @@ class AppDependencies {
   final WatchWorkOrders watchWorkOrders;
   final WorkOrderDetailDependencies workOrderDetailDependencies;
   final LoadParts? loadParts;
+  final PartsChecklistStore? partsChecklistStore;
+  final ApiLogger logger;
 }

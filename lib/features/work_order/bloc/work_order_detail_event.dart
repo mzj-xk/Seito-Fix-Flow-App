@@ -43,6 +43,21 @@ final class WorkOrderPartsConfirmationDismissed extends WorkOrderDetailEvent {
   const WorkOrderPartsConfirmationDismissed();
 }
 
+/// 打开详情时读取本地草稿，按当前工单零件合并后放进 State。
+final class WorkOrderPartsDraftRequested extends WorkOrderDetailEvent {
+  const WorkOrderPartsDraftRequested();
+}
+
+/// 勾选/取消某个零件；Bloc 负责更新 State 并持久化草稿。
+final class WorkOrderPartToggled extends WorkOrderDetailEvent {
+  const WorkOrderPartToggled(this.partId);
+
+  final String partId;
+
+  @override
+  List<Object?> get props => [partId];
+}
+
 /// 打开详情时加载状态时间线。
 final class WorkOrderDetailHistoryRequested extends WorkOrderDetailEvent {
   const WorkOrderDetailHistoryRequested();

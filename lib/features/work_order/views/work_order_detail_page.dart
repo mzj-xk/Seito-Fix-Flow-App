@@ -66,10 +66,13 @@ class WorkOrderDetailHost extends StatelessWidget {
     return BlocProvider(
       create: (_) => WorkOrderDetailBloc(
         order: order,
+        operatorId: operator.id,
         advanceWorkOrder: dependencies.advanceWorkOrder,
         uploadMedia: dependencies.uploadWorkOrderMedia,
         loadHistory: dependencies.loadWorkOrderHistory,
-      )..add(const WorkOrderDetailHistoryRequested()),
+        partsChecklistStore: dependencies.partsChecklistStore,
+      )..add(const WorkOrderDetailHistoryRequested())
+       ..add(const WorkOrderPartsDraftRequested()),
       child: _WorkOrderDetailBody(operator: operator),
     );
   }
@@ -123,8 +126,7 @@ class _WorkOrderDetailBodyState extends State<_WorkOrderDetailBody> {
   Future<void> _openPartsConfirmation(WorkOrderDetailState state) async {
     if (_partsSheetOpen) return;
     _partsSheetOpen = true;
-    final parts = state.order.parts;
-    final checked = <String>{};
+    final bloc = context.read<WorkOrderDetailBloc>();
 
     final confirmed = await showModalBottomSheet<bool>(
       context: context,
@@ -136,233 +138,14 @@ class _WorkOrderDetailBodyState extends State<_WorkOrderDetailBody> {
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
       ),
-      builder: (sheetContext) => StatefulBuilder(
-        builder: (context, setSheetState) {
-          final allChecked = checked.length == parts.length;
-          final colors = Theme.of(context).colorScheme;
-          return ConstrainedBox(
-            constraints: BoxConstraints(
-              maxHeight: MediaQuery.sizeOf(context).height * 0.72,
-            ),
-            child: Align(
-              alignment: Alignment.topCenter,
-              heightFactor: 1,
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 560),
-                child: SafeArea(
-                  top: false,
-                  child: Padding(
-                    padding: const EdgeInsets.fromLTRB(20, 0, 20, 16),
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        Row(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Container(
-                              width: 40,
-                              height: 40,
-                              decoration: BoxDecoration(
-                                color: colors.primaryContainer,
-                                borderRadius: BorderRadius.circular(12),
-                              ),
-                              child: Icon(
-                                Icons.inventory_2_outlined,
-                                color: colors.onPrimaryContainer,
-                              ),
-                            ),
-                            const SizedBox(width: 12),
-                            Expanded(
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Text(
-                                    context.l10n.workOrderPartsConfirmTitle,
-                                    style: Theme.of(context)
-                                        .textTheme
-                                        .titleLarge
-                                        ?.copyWith(fontWeight: FontWeight.w600),
-                                  ),
-                                  const SizedBox(height: 2),
-                                  Text(
-                                    '${state.order.jobNo} · ${state.order.customerName}',
-                                    style: Theme.of(context).textTheme.bodySmall
-                                        ?.copyWith(
-                                          color: colors.onSurfaceVariant,
-                                        ),
-                                  ),
-                                ],
-                              ),
-                            ),
-                          ],
-                        ),
-                        const SizedBox(height: 12),
-                        Text(
-                          context.l10n.workOrderPartsConfirmHint,
-                          style: Theme.of(context).textTheme.bodyMedium
-                              ?.copyWith(color: colors.onSurfaceVariant),
-                        ),
-                        const SizedBox(height: 12),
-                        Flexible(
-                          child: ListView.separated(
-                            shrinkWrap: true,
-                            itemCount: parts.length,
-                            separatorBuilder: (_, _) =>
-                                const Divider(height: 1),
-                            itemBuilder: (context, index) {
-                              final part = parts[index];
-                              final selected = checked.contains(part.partId);
-                              return AnimatedContainer(
-                                duration: const Duration(milliseconds: 120),
-                                margin: const EdgeInsets.only(bottom: 8),
-                                decoration: BoxDecoration(
-                                  color: selected
-                                      ? colors.primaryContainer.withValues(
-                                          alpha: 0.35,
-                                        )
-                                      : colors.surfaceContainerHighest
-                                            .withValues(alpha: 0.45),
-                                  borderRadius: BorderRadius.circular(12),
-                                ),
-                                child: InkWell(
-                                  borderRadius: BorderRadius.circular(12),
-                                  onTap: () => setSheetState(() {
-                                    if (selected) {
-                                      checked.remove(part.partId);
-                                    } else {
-                                      checked.add(part.partId);
-                                    }
-                                  }),
-                                  child: Padding(
-                                    padding: const EdgeInsets.symmetric(
-                                      horizontal: 8,
-                                      vertical: 6,
-                                    ),
-                                    child: Row(
-                                      children: [
-                                        Checkbox(
-                                          value: selected,
-                                          onChanged: (_) => setSheetState(() {
-                                            if (selected) {
-                                              checked.remove(part.partId);
-                                            } else {
-                                              checked.add(part.partId);
-                                            }
-                                          }),
-                                        ),
-                                        Expanded(
-                                          child: Column(
-                                            crossAxisAlignment:
-                                                CrossAxisAlignment.start,
-                                            children: [
-                                              Text(
-                                                part.nameFor(
-                                                  Localizations.localeOf(
-                                                    context,
-                                                  ).toLanguageTag(),
-                                                ),
-                                                style: Theme.of(
-                                                  context,
-                                                ).textTheme.bodyLarge,
-                                              ),
-                                              const SizedBox(height: 2),
-                                              Text(
-                                                '${part.partNo} · × ${part.quantity} ${part.unit}',
-                                                style: Theme.of(context)
-                                                    .textTheme
-                                                    .bodySmall
-                                                    ?.copyWith(
-                                                      color: colors
-                                                          .onSurfaceVariant,
-                                                    ),
-                                              ),
-                                            ],
-                                          ),
-                                        ),
-                                      ],
-                                    ),
-                                  ),
-                                ),
-                              );
-                            },
-                          ),
-                        ),
-                        const SizedBox(height: 8),
-                        Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 12,
-                            vertical: 10,
-                          ),
-                          decoration: BoxDecoration(
-                            color: colors.surfaceContainerHighest.withValues(
-                              alpha: 0.55,
-                            ),
-                            borderRadius: BorderRadius.circular(10),
-                          ),
-                          child: Row(
-                            children: [
-                              Text(
-                                '${checked.length} / ${parts.length}',
-                                style: Theme.of(context).textTheme.labelLarge
-                                    ?.copyWith(
-                                      color: colors.primary,
-                                      fontWeight: FontWeight.w700,
-                                    ),
-                              ),
-                              const SizedBox(width: 8),
-                              Expanded(
-                                child: Text(
-                                  allChecked
-                                      ? context.l10n.workOrderPartsConfirmReady
-                                      : context.l10n
-                                            .workOrderPartsConfirmPending(
-                                              parts.length - checked.length,
-                                            ),
-                                  style: Theme.of(context).textTheme.bodySmall
-                                      ?.copyWith(
-                                        color: colors.onSurfaceVariant,
-                                      ),
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                        const SizedBox(height: 12),
-                        Row(
-                          children: [
-                            TextButton(
-                              onPressed: () => Navigator.of(context).pop(false),
-                              child: Text(
-                                context.l10n.workOrderPartsConfirmCancel,
-                              ),
-                            ),
-                            const SizedBox(width: 8),
-                            Expanded(
-                              child: FilledButton(
-                                onPressed: allChecked
-                                    ? () => Navigator.of(context).pop(true)
-                                    : null,
-                                child: Text(
-                                  context.l10n.workOrderPartsConfirmAction,
-                                ),
-                              ),
-                            ),
-                          ],
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-              ),
-            ),
-          );
-        },
+      // 弹窗挂在 Navigator 覆盖层上，读不到页面级 BlocProvider，用 value 显式透传。
+      builder: (sheetContext) => BlocProvider<WorkOrderDetailBloc>.value(
+        value: bloc,
+        child: _PartsConfirmationSheet(order: state.order),
       ),
     );
     _partsSheetOpen = false;
     if (!mounted) return;
-    final bloc = context.read<WorkOrderDetailBloc>();
     bloc.add(
       confirmed == true
           ? const WorkOrderPartsConfirmed()
@@ -898,5 +681,235 @@ class _TimelineCard extends StatelessWidget {
         ),
       ),
     );
+  }
+}
+
+/// 出发前零件确认弹窗：勾选直接写回 Bloc，重新打开时从 State 恢复。
+class _PartsConfirmationSheet extends StatelessWidget {
+  const _PartsConfirmationSheet({required this.order});
+
+  final WorkOrder order;
+
+  @override
+  Widget build(BuildContext context) {
+    final parts = order.parts;
+    return BlocSelector<WorkOrderDetailBloc, WorkOrderDetailState, Set<String>>(
+      selector: (state) => state.confirmedPartIds,
+      builder: (context, confirmedIds) {
+        final checkedCount = parts
+            .where((part) => confirmedIds.contains(part.partId))
+            .length;
+        final allChecked = checkedCount == parts.length;
+        final colors = Theme.of(context).colorScheme;
+        return ConstrainedBox(
+          constraints: BoxConstraints(
+            maxHeight: MediaQuery.sizeOf(context).height * 0.72,
+          ),
+          child: Align(
+            alignment: Alignment.topCenter,
+            heightFactor: 1,
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 560),
+              child: SafeArea(
+                top: false,
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(20, 0, 20, 16),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Container(
+                            width: 40,
+                            height: 40,
+                            decoration: BoxDecoration(
+                              color: colors.primaryContainer,
+                              borderRadius: BorderRadius.circular(12),
+                            ),
+                            child: Icon(
+                              Icons.inventory_2_outlined,
+                              color: colors.onPrimaryContainer,
+                            ),
+                          ),
+                          const SizedBox(width: 12),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  context.l10n.workOrderPartsConfirmTitle,
+                                  style: Theme.of(context).textTheme.titleLarge
+                                      ?.copyWith(fontWeight: FontWeight.w600),
+                                ),
+                                const SizedBox(height: 2),
+                                Text(
+                                  '${order.jobNo} · ${order.customerName}',
+                                  style: Theme.of(context).textTheme.bodySmall
+                                      ?.copyWith(
+                                        color: colors.onSurfaceVariant,
+                                      ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 12),
+                      Text(
+                        context.l10n.workOrderPartsConfirmHint,
+                        style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                          color: colors.onSurfaceVariant,
+                        ),
+                      ),
+                      const SizedBox(height: 12),
+                      Flexible(
+                        child: ListView.separated(
+                          shrinkWrap: true,
+                          itemCount: parts.length,
+                          separatorBuilder: (_, _) => const Divider(height: 1),
+                          itemBuilder: (context, index) {
+                            final part = parts[index];
+                            final selected = confirmedIds.contains(part.partId);
+                            return AnimatedContainer(
+                              duration: const Duration(milliseconds: 120),
+                              margin: const EdgeInsets.only(bottom: 8),
+                              decoration: BoxDecoration(
+                                color: selected
+                                    ? colors.primaryContainer.withValues(
+                                        alpha: 0.35,
+                                      )
+                                    : colors.surfaceContainerHighest.withValues(
+                                        alpha: 0.45,
+                                      ),
+                                borderRadius: BorderRadius.circular(12),
+                              ),
+                              child: InkWell(
+                                borderRadius: BorderRadius.circular(12),
+                                onTap: () => _toggle(context, part.partId),
+                                child: Padding(
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 8,
+                                    vertical: 6,
+                                  ),
+                                  child: Row(
+                                    children: [
+                                      Checkbox(
+                                        value: selected,
+                                        onChanged: (_) =>
+                                            _toggle(context, part.partId),
+                                      ),
+                                      Expanded(
+                                        child: Column(
+                                          crossAxisAlignment:
+                                              CrossAxisAlignment.start,
+                                          children: [
+                                            Text(
+                                              part.nameFor(
+                                                Localizations.localeOf(
+                                                  context,
+                                                ).toLanguageTag(),
+                                              ),
+                                              style: Theme.of(
+                                                context,
+                                              ).textTheme.bodyLarge,
+                                            ),
+                                            const SizedBox(height: 2),
+                                            Text(
+                                              '${part.partNo} · × ${part.quantity} ${part.unit}',
+                                              style: Theme.of(context)
+                                                  .textTheme
+                                                  .bodySmall
+                                                  ?.copyWith(
+                                                    color:
+                                                        colors.onSurfaceVariant,
+                                                  ),
+                                            ),
+                                          ],
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              ),
+                            );
+                          },
+                        ),
+                      ),
+                      const SizedBox(height: 8),
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 12,
+                          vertical: 10,
+                        ),
+                        decoration: BoxDecoration(
+                          color: colors.surfaceContainerHighest.withValues(
+                            alpha: 0.55,
+                          ),
+                          borderRadius: BorderRadius.circular(10),
+                        ),
+                        child: Row(
+                          children: [
+                            Text(
+                              '$checkedCount / ${parts.length}',
+                              style: Theme.of(context).textTheme.labelLarge
+                                  ?.copyWith(
+                                    color: colors.primary,
+                                    fontWeight: FontWeight.w700,
+                                  ),
+                            ),
+                            const SizedBox(width: 8),
+                            Expanded(
+                              child: Text(
+                                allChecked
+                                    ? context.l10n.workOrderPartsConfirmReady
+                                    : context.l10n.workOrderPartsConfirmPending(
+                                        parts.length - checkedCount,
+                                      ),
+                                style: Theme.of(context).textTheme.bodySmall
+                                    ?.copyWith(
+                                      color: colors.onSurfaceVariant,
+                                    ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      const SizedBox(height: 12),
+                      Row(
+                        children: [
+                          TextButton(
+                            onPressed: () => Navigator.of(context).pop(false),
+                            child: Text(
+                              context.l10n.workOrderPartsConfirmCancel,
+                            ),
+                          ),
+                          const SizedBox(width: 8),
+                          Expanded(
+                            child: FilledButton(
+                              onPressed: allChecked
+                                  ? () => Navigator.of(context).pop(true)
+                                  : null,
+                              child: Text(
+                                context.l10n.workOrderPartsConfirmAction,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ),
+        );
+      },
+    );
+  }
+
+  void _toggle(BuildContext context, String partId) {
+    context.read<WorkOrderDetailBloc>().add(WorkOrderPartToggled(partId));
   }
 }

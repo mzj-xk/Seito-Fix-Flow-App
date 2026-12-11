@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:seito_fix_flow/features/auth/domain/repositories/auth_repository.dart';
 import 'package:seito_fix_flow/shared/auth/session_store.dart';
 
@@ -8,12 +10,12 @@ class Logout {
   final SessionStore _session;
   final AuthRepository? repository;
 
-  /// Extra cleanup (e.g. closing the realtime socket).
-  final void Function()? onLoggedOut;
+  /// Extra cleanup (e.g. closing the realtime socket, clearing local drafts).
+  final FutureOr<void> Function()? onLoggedOut;
 
   Future<void> call() async {
     await repository?.logout();
     await _session.clear();
-    onLoggedOut?.call();
+    await onLoggedOut?.call();
   }
 }
